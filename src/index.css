@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light dark;
+
+  --sp-bg-light: #ffffff;
+  --sp-bg-dark: #121316;
+  --sp-surface-light: #f8f9fa;
+  --sp-surface-dark: #1e1f22;
+  --sp-surface-2-light: #f0f4f9;
+  --sp-surface-2-dark: #282a2e;
+  --sp-surface-3-light: #e8eef6;
+  --sp-surface-3-dark: #32353a;
+
+  --sp-text-light: #1f1f1f;
+  --sp-text-dark: #e3e3e3;
+  --sp-text-muted-light: #444746;
+  --sp-text-muted-dark: #c4c7c5;
+  --sp-text-subtle-light: #747775;
+  --sp-text-subtle-dark: #8e918f;
+
+  --sp-border-light: #e0e2e0;
+  --sp-border-dark: #333537;
+
+  --sp-primary-light: #0b57d0;
+  --sp-primary-dark: #a8c7fa;
+  --sp-primary-container-light: #d3e3fd;
+  --sp-primary-container-dark: #004a77;
+  --sp-on-primary-container-light: #041e49;
+  --sp-on-primary-container-dark: #c2e7ff;
+  --sp-on-primary-light: #ffffff;
+  --sp-on-primary-dark: #062e6f;
+
+  --sp-success-light: #146c2e;
+  --sp-success-dark: #6dd58c;
+  --sp-success-bg-light: #e7f8ed;
+  --sp-success-bg-dark: #0f381c;
+
+  --sp-warning-light: #b06000;
+  --sp-warning-dark: #fbbc04;
+  --sp-warning-bg-light: #fef3c7;
+  --sp-warning-bg-dark: #3a2700;
+
+  --sp-danger-light: #b3261e;
+  --sp-danger-dark: #f2b8b5;
+  --sp-danger-bg-light: #fce8e6;
+  --sp-danger-bg-dark: #601410;
+
+  --sp-bg: light-dark(var(--sp-bg-light), var(--sp-bg-dark));
+  --sp-surface: light-dark(var(--sp-surface-light), var(--sp-surface-dark));
+  --sp-surface-2: light-dark(var(--sp-surface-2-light), var(--sp-surface-2-dark));
+  --sp-surface-3: light-dark(var(--sp-surface-3-light), var(--sp-surface-3-dark));
+  --sp-text: light-dark(var(--sp-text-light), var(--sp-text-dark));
+  --sp-text-muted: light-dark(var(--sp-text-muted-light), var(--sp-text-muted-dark));
+  --sp-text-subtle: light-dark(var(--sp-text-subtle-light), var(--sp-text-subtle-dark));
+  --sp-border: light-dark(var(--sp-border-light), var(--sp-border-dark));
+  --sp-primary: light-dark(var(--sp-primary-light), var(--sp-primary-dark));
+  --sp-primary-container: light-dark(var(--sp-primary-container-light), var(--sp-primary-container-dark));
+  --sp-on-primary-container: light-dark(var(--sp-on-primary-container-light), var(--sp-on-primary-container-dark));
+  --sp-on-primary: light-dark(var(--sp-on-primary-light), var(--sp-on-primary-dark));
+  --sp-success: light-dark(var(--sp-success-light), var(--sp-success-dark));
+  --sp-success-bg: light-dark(var(--sp-success-bg-light), var(--sp-success-bg-dark));
+  --sp-warning: light-dark(var(--sp-warning-light), var(--sp-warning-dark));
+  --sp-warning-bg: light-dark(var(--sp-warning-bg-light), var(--sp-warning-bg-dark));
+  --sp-danger: light-dark(var(--sp-danger-light), var(--sp-danger-dark));
+  --sp-danger-bg: light-dark(var(--sp-danger-bg-light), var(--sp-danger-bg-dark));
+
+  accent-color: var(--sp-primary);
+  scrollbar-color: light-dark(#c4c7c5, #444746) transparent;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--sp-bg);
+    color: var(--sp-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--sp-primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Native dialog scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 0.48);
+  backdrop-filter: blur(2px);
+}
+
+/* Form validation after interaction */
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--sp-danger) !important;
+}
+
+:is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: var(--sp-success);
+}
+
+/* Swipeable horizontal scrollers */
+.sp-hscroll {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.sp-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle press feel */
+.sp-press {
+  transition: transform 140ms ease-out, background-color 140ms ease-out;
+}
+.sp-press:active {
+  transform: scale(0.97);
+}
+
+/* Visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Safe area padding for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

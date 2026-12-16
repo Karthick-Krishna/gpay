@@ -44,7 +44,7 @@ export const MoneyPage: React.FC = () => {
         >
           <MoreVertical className="h-5 w-5" />
         </button>
-        <h1 className="absolute bottom-3 left-5 text-[28px] font-bold text-[#1F1F1F] dark:text-white">
+        <h1 className="absolute bottom-3 left-5 text-[28px] font-normal text-[#1F1F1F] dark:text-white">
           Money
         </h1>
       </div>

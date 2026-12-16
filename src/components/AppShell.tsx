@@ -51,7 +51,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     <div className="min-h-dvh bg-[#EFF2F6] dark:bg-[#0B0C0E] flex flex-col items-center">
       <main
         className={`w-full max-w-[430px] min-h-dvh bg-[var(--sp-bg)] shadow-[0_0_28px_rgba(0,0,0,0.08)] overflow-x-hidden flex flex-col ${
-          showBottomNav ? 'pb-16' : ''
+          showBottomNav ? 'pb-12' : ''
         }`}
       >
         <div className="flex-1">{children}</div>
@@ -61,14 +61,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {showBottomNav && (
         <nav
           aria-label="Bottom navigation"
-          className="fixed bottom-0 inset-x-0 mx-auto w-full max-w-[430px] z-40 bg-[var(--sp-bg)] border-t border-[var(--sp-border)]/70 pb-safe"
+          className="fixed bottom-0 inset-x-0 mx-auto w-full max-w-[430px] z-40 bg-[var(--sp-bg)] border-t border-[var(--sp-border)]/70"
         >
-          <div className="grid grid-cols-3 px-4 pt-1.5 pb-0.5">
+          <div className="grid grid-cols-3 px-4 pt-1 pb-1">
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center py-0.5 text-xs ${
+                `flex flex-col items-center justify-center text-[11px] leading-none ${
                   isActive
                     ? 'text-[var(--sp-text)] font-semibold'
                     : 'text-[var(--sp-text-muted)] font-medium'
@@ -78,7 +78,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               {({ isActive }) => (
                 <>
                   <div
-                    className={`px-5 py-1 rounded-full transition-colors ${
+                    className={`px-4 py-0.5 rounded-full transition-colors ${
                       isActive ? 'bg-[var(--sp-primary-container)]' : ''
                     }`}
                   >
@@ -105,7 +105,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       </svg>
                     )}
                   </div>
-                  <span className="mt-1">Home</span>
+                  <span className="mt-0.5">Home</span>
                 </>
               )}
             </NavLink>
@@ -114,7 +114,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               to="/money"
               end
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center py-0.5 text-xs ${
+                `flex flex-col items-center justify-center text-[11px] leading-none ${
                   isActive
                     ? 'text-[var(--sp-text)] font-semibold'
                     : 'text-[var(--sp-text-muted)] font-medium'
@@ -124,7 +124,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               {({ isActive }) => (
                 <>
                   <div
-                    className={`px-5 py-1 rounded-full transition-colors ${
+                    className={`px-4 py-0.5 rounded-full transition-colors ${
                       isActive ? 'bg-[var(--sp-primary-container)]' : ''
                     }`}
                   >
@@ -138,7 +138,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       <IndianRupee className="h-3 w-3 stroke-[2.4]" />
                     </div>
                   </div>
-                  <span className="mt-1">Money</span>
+                  <span className="mt-0.5">Money</span>
                 </>
               )}
             </NavLink>
@@ -147,7 +147,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               to="/you"
               end
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center py-0.5 text-xs ${
+                `flex flex-col items-center justify-center text-[11px] leading-none ${
                   isActive
                     ? 'text-[var(--sp-text)] font-semibold'
                     : 'text-[var(--sp-text-muted)] font-medium'
@@ -157,7 +157,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               {({ isActive }) => (
                 <>
                   <div
-                    className={`px-5 py-0.5 rounded-full transition-colors ${
+                    className={`px-4 py-0.5 rounded-full transition-colors ${
                       isActive ? 'bg-[var(--sp-primary-container)]' : ''
                     }`}
                   >
@@ -166,10 +166,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       color={profile.avatarColor}
                       image={profile.avatarImage}
                       size="xs"
-                      className="!h-6 !w-6"
+                      className="!h-5 !w-5"
+                      circleClassName="!text-[11px]"
                     />
                   </div>
-                  <span className="mt-1">You</span>
+                  <span className="mt-0.5">You</span>
                 </>
               )}
             </NavLink>

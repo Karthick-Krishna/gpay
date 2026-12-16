@@ -278,11 +278,10 @@ export const MobileRechargePage: React.FC = () => {
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`shrink-0 px-3.5 py-3 text-[14px] font-medium relative whitespace-nowrap transition-colors ${
-                      isActive
-                        ? 'text-[#0B57D0] dark:text-[#A8C7FA]'
-                        : 'text-[var(--sp-text-muted)] hover:text-[var(--sp-text)]'
-                    }`}
+                    className={`shrink-0 px-3.5 py-3 text-[14px] font-medium relative whitespace-nowrap transition-colors ${isActive
+                      ? 'text-[#0B57D0] dark:text-[#A8C7FA]'
+                      : 'text-[var(--sp-text-muted)] hover:text-[var(--sp-text)]'
+                      }`}
                   >
                     {tab}
                     {isActive && (

@@ -36,7 +36,7 @@ import {
 } from '../data/mockData';
 import { generateUpiRef } from '../utils/format';
 
-const STORAGE_KEY = 'gpay_india_state_v4';
+const STORAGE_KEY = 'gpay_india_state_v6';
 
 interface PersistedState {
   profile: UserProfile;

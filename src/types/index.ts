@@ -106,6 +106,7 @@ export interface Transaction {
   note?: string;
   timestamp: string; // ISO string
   failureReason?: string;
+  sourceApp?: string;
 }
 
 export interface UpiLiteState {
@@ -122,13 +123,14 @@ export interface UpiLiteState {
 export interface RechargePlan {
   id: string;
   operator: 'Jio' | 'Airtel' | 'Vi' | 'BSNL';
-  category: 'Popular' | 'Unlimited 5G' | 'Data' | 'Validity' | 'Top-up';
+  category: 'Popular' | 'Unlimited 4G+5G' | 'Cricket/data' | 'Annual' | 'Top-up';
   price: number;
   data: string;
   validity: string;
   calls: string;
   sms?: string;
   perks?: string[];
+  perkSummary?: string;
   badge?: string;
 }
 

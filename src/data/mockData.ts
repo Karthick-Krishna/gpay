@@ -31,10 +31,10 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
 
 export const INITIAL_CONTACTS: Contact[] = [
   { id: 'c-1', name: 'malar vizhi', phone: '+91 98421 55102', upiId: 'malar.vi@okaxis', subtitle: 'Vi SSCELLCOM', avatarColor: '#E60000', initials: 'Vi', isRecent: true },
-  { id: 'c-2', name: 'Karthick Krishna M S', phone: '+91 94430 88210', upiId: 'karthick.ms@okicici', avatarColor: '#7B1FA2', initials: 'K', isRecent: true },
+  { id: 'c-2', name: 'Karthick Krishna M S', phone: '+91 94430 88210', upiId: 'karthick.ms@famapp', subtitle: 'FamApp by Trio • karthic...', avatarColor: '#7B1FA2', initials: 'K', isRecent: true },
   { id: 'c-3', name: 'kalai', phone: '+91 97890 33289', upiId: 'kalai.selvan@oksbi', avatarColor: '#5C6BC0', initials: 'k', isRecent: true },
-  { id: 'c-4', name: 'Udhaya', phone: '+91 99402 78123', upiId: 'udhaya.kumar@okhdfcbank', avatarColor: '#37474F', initials: 'UK', isRecent: true },
-  { id: 'c-5', name: 'Sathia', phone: '+91 98450 61234', upiId: 'sathia.aroma@okaxis', subtitle: 'Aroma Bakery', avatarColor: '#EC407A', initials: 'SA', isRecent: true },
+  { id: 'c-4', name: 'Udhaya', phone: '+91 99402 78123', upiId: 'udhaya.kumar@okhdfcbank', avatarColor: '#37474F', initials: 'U', isRecent: true },
+  { id: 'c-5', name: 'Sathia', phone: '+91 98450 61234', upiId: 'sathia.aroma@okaxis', subtitle: 'Aroma Bakery', avatarColor: '#EC407A', initials: 'S', isRecent: true },
   { id: 'c-6', name: 'VEERASAMY S', phone: '+91 90081 55421', upiId: 'veerasamy@oksbi', avatarColor: '#0277BD', initials: 'V', isRecent: true },
   { id: 'c-7', name: 'Madhavan K', phone: '+91 98220 91456', upiId: 'madhavan.k@okicici', avatarColor: '#5D4037', initials: 'M', isRecent: true },
   { id: 'c-8', name: 'Ananya Nair', phone: '+91 98201 44512', upiId: 'ananya.nair@okhdfcbank', avatarColor: '#0F9D58', initials: 'A', isRecent: false },
@@ -46,15 +46,15 @@ export const INITIAL_CONTACTS: Contact[] = [
 
 export const INITIAL_MERCHANTS: Merchant[] = [
   { id: 'm-1', name: 'Pinky Readymade Junction', category: 'Shopping', upiId: 'pinky.junction@okaxis', tagline: 'Apparel & Clothing Store', badgeColor: '#1976D2', initials: 'P', verifiedDemo: true, location: 'Chennai' },
-  { id: 'm-2', name: 'Swiggy', category: 'Food', upiId: 'swiggy@okicici', tagline: 'Food delivery & Instamart', badgeColor: '#FC8019', initials: 'SW', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-3', name: 'Zomato', category: 'Food', upiId: 'zomato@okhdfcbank', tagline: 'Food & Dining out', badgeColor: '#E23744', initials: 'ZM', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-4', name: 'Blinkit', category: 'Grocery', upiId: 'blinkit@okaxis', tagline: '10-minute groceries', badgeColor: '#F8CB46', initials: 'BK', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-5', name: 'BigBasket', category: 'Grocery', upiId: 'bigbasket@oksbi', tagline: 'Supermarket & Fresh produce', badgeColor: '#689F38', initials: 'BB', verifiedDemo: true, location: 'Bengaluru & Chennai' },
-  { id: 'm-6', name: 'IndianOil Fuel', category: 'Fuel', upiId: 'indianoil@okaxis', tagline: 'Petrol & Diesel Pump', badgeColor: '#F37021', initials: 'IO', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-7', name: 'Chennai Metro', category: 'Transport', upiId: 'cmrl.qr@oksbi', tagline: 'QR Metro Tickets & Card', badgeColor: '#00838F', initials: 'CM', verifiedDemo: true, location: 'Chennai Metro' },
-  { id: 'm-8', name: 'Uber India', category: 'Transport', upiId: 'uber.india@okhdfcbank', tagline: 'Rides, Auto & Intercity', badgeColor: '#1F1F1F', initials: 'UB', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-9', name: 'Amazon Pay', category: 'Shopping', upiId: 'amazonpay@okicici', tagline: 'Online shopping & Prime', badgeColor: '#FF9900', initials: 'AZ', verifiedDemo: true, location: 'Online' },
-  { id: 'm-10', name: 'BookMyShow', category: 'Online services', upiId: 'bookmyshow@okhdfcbank', tagline: 'Movies, Events & Concerts', badgeColor: '#C4242B', initials: 'BM', verifiedDemo: true, location: 'Online' },
+  { id: 'm-2', name: 'Swiggy', category: 'Food', upiId: 'swiggy@okicici', tagline: 'Food delivery & Instamart', badgeColor: '#FC8019', initials: 'S', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-3', name: 'Zomato', category: 'Food', upiId: 'zomato@okhdfcbank', tagline: 'Food & Dining out', badgeColor: '#E23744', initials: 'Z', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-4', name: 'Blinkit', category: 'Grocery', upiId: 'blinkit@okaxis', tagline: '10-minute groceries', badgeColor: '#F8CB46', initials: 'B', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-5', name: 'BigBasket', category: 'Grocery', upiId: 'bigbasket@oksbi', tagline: 'Supermarket & Fresh produce', badgeColor: '#689F38', initials: 'B', verifiedDemo: true, location: 'Bengaluru & Chennai' },
+  { id: 'm-6', name: 'IndianOil Fuel', category: 'Fuel', upiId: 'indianoil@okaxis', tagline: 'Petrol & Diesel Pump', badgeColor: '#F37021', initials: 'I', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-7', name: 'Chennai Metro', category: 'Transport', upiId: 'cmrl.qr@oksbi', tagline: 'QR Metro Tickets & Card', badgeColor: '#00838F', initials: 'C', verifiedDemo: true, location: 'Chennai Metro' },
+  { id: 'm-8', name: 'Uber India', category: 'Transport', upiId: 'uber.india@okhdfcbank', tagline: 'Rides, Auto & Intercity', badgeColor: '#1F1F1F', initials: 'U', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-9', name: 'Amazon Pay', category: 'Shopping', upiId: 'amazonpay@okicici', tagline: 'Online shopping & Prime', badgeColor: '#FF9900', initials: 'A', verifiedDemo: true, location: 'Online' },
+  { id: 'm-10', name: 'BookMyShow', category: 'Online services', upiId: 'bookmyshow@okhdfcbank', tagline: 'Movies, Events & Concerts', badgeColor: '#C4242B', initials: 'B', verifiedDemo: true, location: 'Online' },
 ];
 
 export const INITIAL_BANK_ACCOUNTS: BankAccount[] = [
@@ -76,7 +76,7 @@ export const INITIAL_BANK_ACCOUNTS: BankAccount[] = [
 
 export const INITIAL_UPI_IDS: UpiIdEntry[] = [
   { id: 'upi-1', upiId: 'k.k.x.777.7.xx@okhdfcbank', bankAccountId: 'bank-1', isPrimary: true, handle: '@okhdfcbank' },
-  { id: 'upi-2', upiId: 'karthick.iob@oksbi', bankAccountId: 'bank-1', isPrimary: false, handle: '@oksbi' },
+  { id: 'upi-2', upiId: 'karthick.hsbc@oksbi', bankAccountId: 'bank-1', isPrimary: false, handle: '@oksbi' },
 ];
 
 export const INITIAL_UPI_NUMBERS: UpiNumberEntry[] = [
@@ -94,7 +94,7 @@ export const INITIAL_UPI_LITE: UpiLiteState = {
   linkedBankId: 'bank-1',
 };
 
-export const INITIAL_TRANSACTIONS: Transaction[] = [
+const FEATURED_RECENT_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-101',
     referenceId: '635012948712',
@@ -171,7 +171,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     referenceId: '634272615243',
     counterpartyId: 'c-2',
     counterpartyName: 'Karthick Krishna M S',
-    counterpartyUpiId: 'karthick.ms@okicici',
+    counterpartyUpiId: 'karthick.ms@famapp',
     counterpartyPhone: '+91 94430 88210',
     counterpartyInitials: 'K',
     counterpartyColor: '#7B1FA2',
@@ -182,64 +182,129 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     bankAccountId: 'bank-1',
     sourceLabel: 'HSBC Bank ••••5366',
     category: 'p2p',
-    note: 'Test transfer',
-    timestamp: '2026-12-08T10:15:00+05:30',
+    sourceApp: 'FamApp',
+    timestamp: '2026-12-08T01:38:00+05:30',
   },
   {
     id: 'tx-106',
-    referenceId: '634161524398',
-    counterpartyName: 'TANGEDCO Electricity',
-    counterpartyUpiId: 'tangedco.bbps@oksbi',
-    counterpartyInitials: 'TN',
-    counterpartyColor: '#E37400',
-    amount: 1120,
+    referenceId: '634018273645',
+    counterpartyId: 'c-2',
+    counterpartyName: 'Karthick Krishna M S',
+    counterpartyUpiId: 'karthick.ms@famapp',
+    counterpartyPhone: '+91 94430 88210',
+    counterpartyInitials: 'K',
+    counterpartyColor: '#7B1FA2',
+    amount: 999,
     direction: 'sent',
     status: 'success',
     sourceType: 'bank',
     bankAccountId: 'bank-1',
     sourceLabel: 'HSBC Bank ••••5366',
-    category: 'bill',
-    billCategory: 'electricity',
-    note: 'Monthly electricity bill',
-    timestamp: '2026-12-03T16:40:00+05:30',
+    category: 'p2p',
+    note: 'Monthly split',
+    timestamp: '2026-12-02T21:07:00+05:30',
   },
-  {
-    id: 'tx-107',
-    referenceId: '633950413287',
-    counterpartyId: 'm-2',
-    counterpartyName: 'Swiggy',
-    counterpartyUpiId: 'swiggy@okicici',
-    counterpartyInitials: 'SW',
-    counterpartyColor: '#FC8019',
-    amount: 249,
-    direction: 'sent',
-    status: 'pending',
-    sourceType: 'bank',
-    bankAccountId: 'bank-1',
-    sourceLabel: 'HSBC Bank ••••5366',
-    category: 'merchant',
-    note: 'Lunch order',
-    timestamp: '2026-11-28T13:18:00+05:30',
-  },
-  {
-    id: 'tx-108',
-    referenceId: '633332198475',
-    counterpartyId: 'm-6',
-    counterpartyName: 'IndianOil Fuel',
-    counterpartyUpiId: 'indianoil@okaxis',
-    counterpartyInitials: 'IO',
-    counterpartyColor: '#F37021',
-    amount: 500,
-    direction: 'sent',
-    status: 'failed',
-    sourceType: 'bank',
-    bankAccountId: 'bank-1',
-    sourceLabel: 'HSBC Bank ••••5366',
-    category: 'merchant',
-    note: 'Petrol',
-    failureReason: 'Bank server took too long to respond (Error U30)',
-    timestamp: '2026-11-21T09:45:00+05:30',
-  },
+];
+
+function buildHistoricalTransactions(): Transaction[] {
+  const people = INITIAL_CONTACTS;
+  const businesses = INITIAL_MERCHANTS;
+
+  const peopleAmounts = [250, 480, 120, 950, 600, 1500, 320, 750, 1100, 199, 420, 880];
+  const peopleNotes = [
+    'Lunch split',
+    'Tea & snacks',
+    'Cab fare share',
+    'Movie tickets',
+    'Dinner',
+    'Grocery split',
+    'Trip advance',
+    'Badminton court',
+    'Birthday gift',
+    'Coffee',
+  ];
+  const sourceApps = ['Google Pay', 'FamApp', 'PhonePe', 'Paytm', 'BHIM UPI'];
+
+  const merchantAmounts = [145, 348, 620, 219, 1250, 89, 499, 780, 1640, 310];
+  const merchantNotes = [
+    'Order payment',
+    'Store purchase',
+    'Quick checkout',
+    'QR scan payment',
+    'Fuel / travel',
+  ];
+
+  // Generate 100 historical entries from Dec 1, 2026 back to Aug 2, 2026 across all people & businesses
+  const startMs = new Date('2026-12-01T19:00:00+05:30').getTime();
+  const endMs = new Date('2026-08-02T09:15:00+05:30').getTime();
+  const count = 100;
+  const generated: Transaction[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const ratio = i / (count - 1);
+    const tsMs = Math.round(startMs - ratio * (startMs - endMs) - (i % 5) * 1900000);
+    const timestamp = new Date(tsMs).toISOString();
+    const ref = `63${String(4990000000 - i * 137891).slice(0, 10)}`;
+
+    const isPerson = i % 2 === 0;
+    if (isPerson) {
+      const person = people[(i / 2) % people.length];
+      const isReceived = i % 6 === 0;
+      const status = i === 22 ? 'pending' : i === 44 ? 'failed' : 'success';
+      generated.push({
+        id: `tx-hist-${200 + i}`,
+        referenceId: ref,
+        counterpartyId: person.id,
+        counterpartyName: person.name,
+        counterpartyUpiId: person.upiId,
+        counterpartyPhone: person.phone,
+        counterpartyInitials: person.initials,
+        counterpartyColor: person.avatarColor,
+        amount: peopleAmounts[(i + person.name.length) % peopleAmounts.length],
+        direction: isReceived ? 'received' : 'sent',
+        status,
+        sourceType: 'bank',
+        bankAccountId: 'bank-1',
+        sourceLabel: 'HSBC Bank ••••5366',
+        category: 'p2p',
+        note: peopleNotes[(i + 3) % peopleNotes.length],
+        sourceApp: isReceived ? sourceApps[i % sourceApps.length] : undefined,
+        timestamp,
+        failureReason:
+          status === 'failed' ? 'Bank server took too long to respond (Error U30)' : undefined,
+      });
+    } else {
+      const merch = businesses[((i - 1) / 2) % businesses.length];
+      const status = i === 33 ? 'failed' : i === 61 ? 'pending' : 'success';
+      generated.push({
+        id: `tx-hist-${200 + i}`,
+        referenceId: ref,
+        counterpartyId: merch.id,
+        counterpartyName: merch.name,
+        counterpartyUpiId: merch.upiId,
+        counterpartyInitials: merch.initials,
+        counterpartyColor: merch.badgeColor,
+        amount: merchantAmounts[(i + merch.name.length) % merchantAmounts.length],
+        direction: 'sent',
+        status,
+        sourceType: 'bank',
+        bankAccountId: 'bank-1',
+        sourceLabel: 'HSBC Bank ••••5366',
+        category: 'merchant',
+        note: merchantNotes[i % merchantNotes.length],
+        timestamp,
+        failureReason:
+          status === 'failed' ? 'Transaction timed out at merchant gateway' : undefined,
+      });
+    }
+  }
+
+  return generated;
+}
+
+export const INITIAL_TRANSACTIONS: Transaction[] = [
+  ...FEATURED_RECENT_TRANSACTIONS,
+  ...buildHistoricalTransactions(),
 ];
 
 export const INDIAN_BANKS_CATALOG = [
@@ -271,29 +336,67 @@ export const TELECOM_CIRCLES = [
 ];
 
 export const RECHARGE_PLANS: RechargePlan[] = [
-  { id: 'rp-1', operator: 'Jio', category: 'Popular', price: 299, data: '1.5 GB/day', validity: '28 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['JioTV', 'JioCinema'], badge: 'Bestseller' },
-  { id: 'rp-2', operator: 'Jio', category: 'Unlimited 5G', price: 349, data: '2 GB/day', validity: '28 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['True 5G Unlimited', 'JioTV'], badge: 'True 5G' },
-  { id: 'rp-3', operator: 'Jio', category: 'Unlimited 5G', price: 859, data: '2 GB/day', validity: '84 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['True 5G Unlimited', 'JioCloud'], badge: 'Value 84D' },
-  { id: 'rp-4', operator: 'Jio', category: 'Data', price: 19, data: '1 GB', validity: '1 Day', calls: 'NA', perks: ['Data Booster'] },
-  { id: 'rp-5', operator: 'Jio', category: 'Data', price: 69, data: '6 GB', validity: '7 Days', calls: 'NA', perks: ['Data Pack'] },
-  { id: 'rp-6', operator: 'Jio', category: 'Validity', price: 3599, data: '2.5 GB/day', validity: '365 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['True 5G Unlimited', 'Annual Plan'], badge: '365 Days' },
-  { id: 'rp-7', operator: 'Jio', category: 'Top-up', price: 100, data: 'NA', validity: 'NA', calls: '₹81.75 Talktime', perks: ['Standard Talktime'] },
+  // JIO PLANS
+  { id: 'jio-349', operator: 'Jio', category: 'Popular', price: 349, data: 'Unlimited 5G + 2 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'JioTV', 'JioHotstar', 'JioCloud'], perkSummary: 'Unlimited True 5G & JioApps' },
+  { id: 'jio-200', operator: 'Jio', category: 'Popular', price: 200, data: 'Unlimited 5G + 30GB', validity: '28 days', calls: 'NA', perks: ['OTT', 'JioTV', 'JioHotstar'], perkSummary: '15 OTT Apps + JioTV Premium' },
+  { id: 'jio-399', operator: 'Jio', category: 'Popular', price: 399, data: 'Unlimited 4G + 5G (2.5 GB/day)', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'JioTV', 'JioCloud'], perkSummary: 'Unlimited True 5G' },
+  { id: 'jio-299', operator: 'Jio', category: 'Popular', price: 299, data: '1.5 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['JioTV', 'JioCloud'], perkSummary: 'JioTV & JioAICloud' },
+  { id: 'jio-249', operator: 'Jio', category: 'Popular', price: 249, data: '1 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['JioTV'], perkSummary: 'JioTV + JioCloud' },
+  { id: 'jio-189', operator: 'Jio', category: 'Popular', price: 189, data: '2 GB Total', validity: '28 days', calls: 'Unlimited Calls', sms: '300 SMS', perks: ['JioTV'], perkSummary: 'Affordable Voice + Data' },
+  { id: 'jio-666', operator: 'Jio', category: 'Unlimited 4G+5G', price: 666, data: '1.5 GB/day', validity: '70 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['JioTV', 'JioCloud'], perkSummary: '70 Days Value Pack' },
+  { id: 'jio-799', operator: 'Jio', category: 'Unlimited 4G+5G', price: 799, data: '1.5 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['JioTV', 'JioCloud'], perkSummary: 'Popular 84 Days Plan' },
+  { id: 'jio-859', operator: 'Jio', category: 'Unlimited 4G+5G', price: 859, data: 'Unlimited 5G + 2 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'JioTV', 'JioHotstar'], perkSummary: 'Unlimited True 5G + Hotstar' },
+  { id: 'jio-1029', operator: 'Jio', category: 'Unlimited 4G+5G', price: 1029, data: 'Unlimited 5G + 2 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Prime', 'JioTV'], perkSummary: 'Amazon Prime Lite Included' },
+  { id: 'jio-19', operator: 'Jio', category: 'Cricket/data', price: 19, data: '1 GB', validity: '1 day', calls: 'NA', perks: ['4G/5G'], perkSummary: '1 Day Data Booster' },
+  { id: 'jio-29', operator: 'Jio', category: 'Cricket/data', price: 29, data: '2 GB', validity: '2 days', calls: 'NA', perks: ['4G/5G'], perkSummary: '2 Days Data Booster' },
+  { id: 'jio-69', operator: 'Jio', category: 'Cricket/data', price: 69, data: '6 GB', validity: '7 days', calls: 'NA', perks: ['4G/5G'], perkSummary: 'Weekly Data Pack' },
+  { id: 'jio-175', operator: 'Jio', category: 'Cricket/data', price: 175, data: '10 GB', validity: '28 days', calls: 'NA', perks: ['OTT', 'SonyLIV', 'ZEE5'], perkSummary: '10 OTT Apps + 10GB Data' },
+  { id: 'jio-3599', operator: 'Jio', category: 'Annual', price: 3599, data: 'Unlimited 5G + 2.5 GB/day', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'JioTV', 'JioCloud'], perkSummary: '365 Days Unlimited True 5G' },
+  { id: 'jio-3999', operator: 'Jio', category: 'Annual', price: 3999, data: 'Unlimited 5G + 2.5 GB/day', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'FanCode', 'JioTV'], perkSummary: 'FanCode + Unlimited True 5G' },
+  { id: 'jio-10', operator: 'Jio', category: 'Top-up', price: 10, data: 'NA', validity: 'NA', calls: '₹7.47 Talktime', perkSummary: 'Standard Talktime' },
+  { id: 'jio-100', operator: 'Jio', category: 'Top-up', price: 100, data: 'NA', validity: 'NA', calls: '₹81.75 Talktime', perkSummary: 'Standard Talktime' },
 
-  { id: 'rp-8', operator: 'BSNL', category: 'Popular', price: 173.9, data: '2 GB/day', validity: '28 Days', calls: 'Unlimited', sms: '100 SMS/day', badge: 'Popular' },
-  { id: 'rp-9', operator: 'BSNL', category: 'Popular', price: 199, data: '2 GB/day', validity: '30 Days', calls: 'Unlimited', sms: '100 SMS/day', badge: 'Value Saver' },
-  { id: 'rp-10', operator: 'BSNL', category: 'Top-up', price: 10, data: 'NA', validity: 'NA', calls: '₹7.47 Talktime' },
-  { id: 'rp-11', operator: 'BSNL', category: 'Validity', price: 1999, data: '600 GB', validity: '365 Days', calls: 'Unlimited', sms: '100 SMS/day' },
-  { id: 'rp-12', operator: 'BSNL', category: 'Data', price: 16, data: '2 GB', validity: '1 Day', calls: 'NA' },
+  // AIRTEL PLANS
+  { id: 'airtel-349', operator: 'Airtel', category: 'Popular', price: 349, data: 'Unlimited 5G + 1.5 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Xstream', 'Apollo'], perkSummary: 'Unlimited 5G + Airtel Xstream' },
+  { id: 'airtel-379', operator: 'Airtel', category: 'Popular', price: 379, data: 'Unlimited 5G + 2 GB/day', validity: '1 month', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Xstream', 'Wynk'], perkSummary: 'Unlimited 5G + Free Hellotunes' },
+  { id: 'airtel-299', operator: 'Airtel', category: 'Popular', price: 299, data: '1 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Apollo', 'Hellotunes'], perkSummary: 'Apollo 24|7 + Free Hellotunes' },
+  { id: 'airtel-199', operator: 'Airtel', category: 'Popular', price: 199, data: '2 GB Total', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Hellotunes'], perkSummary: 'Basic Voice & Data Pack' },
+  { id: 'airtel-409', operator: 'Airtel', category: 'Unlimited 4G+5G', price: 409, data: 'Unlimited 5G + 2.5 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Xstream'], perkSummary: 'Xstream Play 22+ OTTs' },
+  { id: 'airtel-859', operator: 'Airtel', category: 'Unlimited 4G+5G', price: 859, data: 'Unlimited 5G + 1.5 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Apollo'], perkSummary: 'RewardsMini + Unlimited 5G' },
+  { id: 'airtel-979', operator: 'Airtel', category: 'Unlimited 4G+5G', price: 979, data: 'Unlimited 5G + 2 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Xstream', 'Prime'], perkSummary: 'Airtel Xstream Play (22+ OTTs)' },
+  { id: 'airtel-22', operator: 'Airtel', category: 'Cricket/data', price: 22, data: '1 GB', validity: '1 day', calls: 'NA', perks: ['4G/5G'], perkSummary: '1 Day Data Add-on' },
+  { id: 'airtel-49', operator: 'Airtel', category: 'Cricket/data', price: 49, data: 'Unlimited (20GB FUP)', validity: '1 day', calls: 'NA', perks: ['Cricket'], perkSummary: '1 Day Unlimited Data' },
+  { id: 'airtel-149', operator: 'Airtel', category: 'Cricket/data', price: 149, data: '1 GB', validity: 'Existing', calls: 'NA', perks: ['Xstream'], perkSummary: 'Xstream Play 22+ OTTs (30D)' },
+  { id: 'airtel-1999', operator: 'Airtel', category: 'Annual', price: 1999, data: '24 GB Total', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Apollo'], perkSummary: 'Annual Voice + Data Pack' },
+  { id: 'airtel-3599', operator: 'Airtel', category: 'Annual', price: 3599, data: 'Unlimited 5G + 2 GB/day', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Xstream'], perkSummary: 'Annual Unlimited 5G Plan' },
+  { id: 'airtel-50', operator: 'Airtel', category: 'Top-up', price: 50, data: 'NA', validity: 'NA', calls: '₹39.37 Talktime', perkSummary: 'Standard Talktime' },
 
-  { id: 'rp-13', operator: 'Vi', category: 'Popular', price: 349, data: '1.5 GB/day', validity: '28 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['Binge All Night', 'Weekend Data Rollover'], badge: 'Hero Unlimited' },
-  { id: 'rp-14', operator: 'Vi', category: 'Unlimited 5G', price: 859, data: '1.5 GB/day', validity: '84 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['Night Free Data'] },
-  { id: 'rp-15', operator: 'Vi', category: 'Data', price: 26, data: '1.5 GB', validity: '1 Day', calls: 'NA' },
+  // VI (VODAFONE IDEA) PLANS
+  { id: 'vi-349', operator: 'Vi', category: 'Popular', price: 349, data: '1.5 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Binge', 'Rollover', 'ViMovies'], perkSummary: 'Binge All Night + Weekend Rollover' },
+  { id: 'vi-365', operator: 'Vi', category: 'Popular', price: 365, data: '2 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Binge', 'Rollover'], perkSummary: 'Half-Day Unlimited Data' },
+  { id: 'vi-299', operator: 'Vi', category: 'Popular', price: 299, data: '1 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['ViMovies'], perkSummary: 'Vi Movies & TV Access' },
+  { id: 'vi-199', operator: 'Vi', category: 'Popular', price: 199, data: '2 GB Total', validity: '28 days', calls: 'Unlimited Calls', sms: '300 SMS', perkSummary: 'Entry Voice + Data Plan' },
+  { id: 'vi-579', operator: 'Vi', category: 'Unlimited 4G+5G', price: 579, data: '1.5 GB/day', validity: '56 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Binge', 'Rollover'], perkSummary: 'Hero Unlimited 56 Days' },
+  { id: 'vi-859', operator: 'Vi', category: 'Unlimited 4G+5G', price: 859, data: '1.5 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Binge', 'Rollover'], perkSummary: 'Night Free Data + Rollover' },
+  { id: 'vi-996', operator: 'Vi', category: 'Unlimited 4G+5G', price: 996, data: '2 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Prime', 'Binge'], perkSummary: 'Amazon Prime Lite + Hero' },
+  { id: 'vi-26', operator: 'Vi', category: 'Cricket/data', price: 26, data: '1.5 GB', validity: '1 day', calls: 'NA', perks: ['4G'], perkSummary: '1 Day Data Add-on' },
+  { id: 'vi-95', operator: 'Vi', category: 'Cricket/data', price: 95, data: '4 GB', validity: '14 days', calls: 'NA', perks: ['SonyLIV'], perkSummary: 'SonyLIV Mobile + 4GB' },
+  { id: 'vi-3499', operator: 'Vi', category: 'Annual', price: 3499, data: '1.5 GB/day', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Binge', 'Rollover'], perkSummary: 'Annual Hero Unlimited' },
+  { id: 'vi-50', operator: 'Vi', category: 'Top-up', price: 50, data: 'NA', validity: 'NA', calls: '₹39.37 Talktime', perkSummary: 'Standard Talktime' },
 
-  { id: 'rp-16', operator: 'Airtel', category: 'Popular', price: 299, data: '1 GB/day', validity: '28 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['Apollo 24|7', 'Wynk Music'] },
-  { id: 'rp-17', operator: 'Airtel', category: 'Unlimited 5G', price: 379, data: '2 GB/day', validity: '1 Month', calls: 'Unlimited', sms: '100 SMS/day', perks: ['Unlimited 5G Data', 'Xstream Play'], badge: '5G Choice' },
-  { id: 'rp-18', operator: 'Airtel', category: 'Unlimited 5G', price: 979, data: '2 GB/day', validity: '84 Days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['Unlimited 5G', 'Airtel Xstream Play'], badge: 'OTT Pack' },
-  { id: 'rp-19', operator: 'Airtel', category: 'Data', price: 22, data: '1 GB', validity: '1 Day', calls: 'NA' },
-  { id: 'rp-20', operator: 'Airtel', category: 'Validity', price: 1999, data: '24 GB Total', validity: '365 Days', calls: 'Unlimited', sms: '100 SMS/day' },
+  // BSNL PLANS
+  { id: 'bsnl-173', operator: 'BSNL', category: 'Popular', price: 173.9, data: '2 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G', 'BSNL'], perkSummary: 'Value Voice + Daily Data' },
+  { id: 'bsnl-199', operator: 'BSNL', category: 'Popular', price: 199, data: '2 GB/day', validity: '30 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G'], perkSummary: 'Full 30 Days Unlimited' },
+  { id: 'bsnl-147', operator: 'BSNL', category: 'Popular', price: 147, data: '10 GB Total', validity: '30 days', calls: 'Unlimited Calls', perks: ['BSNL'], perkSummary: 'BSNL Tunes + 10GB Data' },
+  { id: 'bsnl-229', operator: 'BSNL', category: 'Popular', price: 229, data: '2 GB/day', validity: '1 month', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Gaming'], perkSummary: 'Calendar Month Validity' },
+  { id: 'bsnl-485', operator: 'BSNL', category: 'Unlimited 4G+5G', price: 485, data: '1.5 GB/day', validity: '82 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G'], perkSummary: '82 Days Budget Plan' },
+  { id: 'bsnl-599', operator: 'BSNL', category: 'Unlimited 4G+5G', price: 599, data: '3 GB/day', validity: '84 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G', 'Zing'], perkSummary: 'High Data 3GB/day Pack' },
+  { id: 'bsnl-16', operator: 'BSNL', category: 'Cricket/data', price: 16, data: '2 GB', validity: '1 day', calls: 'NA', perks: ['4G'], perkSummary: '1 Day Data Pack' },
+  { id: 'bsnl-98', operator: 'BSNL', category: 'Cricket/data', price: 98, data: '2 GB/day', validity: '18 days', calls: 'NA', perks: ['4G'], perkSummary: '18 Days Data Voucher' },
+  { id: 'bsnl-1999', operator: 'BSNL', category: 'Annual', price: 1999, data: '600 GB Total', validity: '365 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G'], perkSummary: 'Annual 600GB Mega Pack' },
+  { id: 'bsnl-2399', operator: 'BSNL', category: 'Annual', price: 2399, data: '2 GB/day', validity: '395 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['4G'], perkSummary: '395 Days Super Annual' },
+  { id: 'bsnl-10', operator: 'BSNL', category: 'Top-up', price: 10, data: 'NA', validity: 'NA', calls: '₹7.47 Talktime', perkSummary: 'Standard Talktime' },
+  { id: 'bsnl-100', operator: 'BSNL', category: 'Top-up', price: 100, data: 'NA', validity: 'NA', calls: '₹81.75 Talktime', perkSummary: 'Standard Talktime' },
 ];
 
 export const BILL_CATEGORIES: {
@@ -303,17 +406,17 @@ export const BILL_CATEGORIES: {
   description: string;
   accent: string;
 }[] = [
-  { id: 'electricity', label: 'Electricity', shortLabel: 'Electricity', description: 'Pay state power boards & utilities', accent: '#0B57D0' },
-  { id: 'dth', label: 'DTH / Cable TV', shortLabel: 'DTH / Cable TV', description: 'Tata Play, Airtel Digital TV & more', accent: '#0B57D0' },
-  { id: 'fastag', label: 'FASTag recharge', shortLabel: 'FASTag', description: 'Instant highway toll tag top-up', accent: '#0B57D0' },
-  { id: 'broadband', label: 'Broadband', shortLabel: 'Broadband', description: 'JioFiber, Airtel Xstream, ACT', accent: '#0B57D0' },
-  { id: 'water', label: 'Water', shortLabel: 'Water', description: 'Municipal & Jal Board water bills', accent: '#0B57D0' },
-  { id: 'gas', label: 'Piped Gas', shortLabel: 'Gas', description: 'MGL, IGL, Adani & PNG gas', accent: '#0B57D0' },
-  { id: 'postpaid', label: 'Postpaid Mobile', shortLabel: 'Postpaid', description: 'Monthly cellular postpaid bills', accent: '#0B57D0' },
-  { id: 'insurance', label: 'Insurance', shortLabel: 'Insurance', description: 'LIC, health & term policy renewals', accent: '#0B57D0' },
-  { id: 'loan', label: 'Loan Repayment', shortLabel: 'Loan EMI', description: 'Home, personal & consumer EMIs', accent: '#0B57D0' },
-  { id: 'municipal', label: 'Municipal Services', shortLabel: 'Municipal', description: 'Property tax & civic body dues', accent: '#0B57D0' },
-];
+    { id: 'electricity', label: 'Electricity', shortLabel: 'Electricity', description: 'Pay state power boards & utilities', accent: '#0B57D0' },
+    { id: 'dth', label: 'DTH / Cable TV', shortLabel: 'DTH / Cable TV', description: 'Tata Play, Airtel Digital TV & more', accent: '#0B57D0' },
+    { id: 'fastag', label: 'FASTag recharge', shortLabel: 'FASTag', description: 'Instant highway toll tag top-up', accent: '#0B57D0' },
+    { id: 'broadband', label: 'Broadband', shortLabel: 'Broadband', description: 'JioFiber, Airtel Xstream, ACT', accent: '#0B57D0' },
+    { id: 'water', label: 'Water', shortLabel: 'Water', description: 'Municipal & Jal Board water bills', accent: '#0B57D0' },
+    { id: 'gas', label: 'Piped Gas', shortLabel: 'Gas', description: 'MGL, IGL, Adani & PNG gas', accent: '#0B57D0' },
+    { id: 'postpaid', label: 'Postpaid Mobile', shortLabel: 'Postpaid', description: 'Monthly cellular postpaid bills', accent: '#0B57D0' },
+    { id: 'insurance', label: 'Insurance', shortLabel: 'Insurance', description: 'LIC, health & term policy renewals', accent: '#0B57D0' },
+    { id: 'loan', label: 'Loan Repayment', shortLabel: 'Loan EMI', description: 'Home, personal & consumer EMIs', accent: '#0B57D0' },
+    { id: 'municipal', label: 'Municipal Services', shortLabel: 'Municipal', description: 'Property tax & civic body dues', accent: '#0B57D0' },
+  ];
 
 export const BILL_PROVIDERS: BillProvider[] = [
   { id: 'bp-elec-1', name: 'TANGEDCO (Tamil Nadu Electricity)', category: 'electricity', stateOrRegion: 'Tamil Nadu', fieldLabel: 'Consumer Number', fieldPlaceholder: 'e.g. 091020304050', fieldPattern: '^[0-9]{8,14}$', sampleId: '091020304050', shortCode: 'TN' },
@@ -351,7 +454,7 @@ export const BILL_PROVIDERS: BillProvider[] = [
 
   { id: 'bp-loan-1', name: 'Bajaj Finserv EMI', category: 'loan', stateOrRegion: 'Pan India', fieldLabel: 'Loan Account Number', fieldPlaceholder: 'e.g. 402192837465', fieldPattern: '^[A-Za-z0-9]{8,16}$', sampleId: '402192837465', shortCode: 'BF' },
   { id: 'bp-loan-2', name: 'HDFC Home Loans', category: 'loan', stateOrRegion: 'Pan India', fieldLabel: 'Loan Account Number', fieldPlaceholder: 'e.g. 601928374', fieldPattern: '^[0-9]{8,14}$', sampleId: '601928374', shortCode: 'HH' },
-  { id: 'bp-loan-3', name: 'IOB Personal & Home Loan', category: 'loan', stateOrRegion: 'Pan India', fieldLabel: 'Loan Account Number', fieldPlaceholder: 'e.g. 142010293847', fieldPattern: '^[0-9]{10,14}$', sampleId: '142010293847', shortCode: 'IL' },
+  { id: 'bp-loan-3', name: 'HSBC Personal Loan', category: 'loan', stateOrRegion: 'Pan India', fieldLabel: 'Loan Account Number', fieldPlaceholder: 'e.g. 142010293847', fieldPattern: '^[0-9]{10,14}$', sampleId: '142010293847', shortCode: 'HS' },
 
   { id: 'bp-mun-1', name: 'Greater Chennai Corporation', category: 'municipal', stateOrRegion: 'Chennai', fieldLabel: 'Property Assessment No.', fieldPlaceholder: 'e.g. 0504100234', fieldPattern: '^[A-Za-z0-9]{6,14}$', sampleId: '0504100234', shortCode: 'GC' },
   { id: 'bp-mun-2', name: 'BBMP Property Tax', category: 'municipal', stateOrRegion: 'Bengaluru', fieldLabel: 'SAS Application No.', fieldPlaceholder: 'e.g. SAS202619283', fieldPattern: '^[A-Za-z0-9]{6,14}$', sampleId: 'SAS202619283', shortCode: 'BB' },
@@ -507,7 +610,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     id: 'notif-2',
     title: 'Received ₹1 from Karthick Krishna M S',
     body: 'Credited to HSBC Bank ••••5366.',
-    timestamp: '2026-12-08T10:15:00+05:30',
+    timestamp: '2026-12-08T01:38:00+05:30',
     read: true,
     type: 'payment',
     route: '/transactions/tx-105',

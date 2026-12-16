@@ -36,18 +36,20 @@ export const RewardsPage: React.FC = () => {
       <SubPageHeader title="Rewards" />
 
       <div className="p-4 space-y-5">
-        <div className="rounded-3xl bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] p-5 flex items-center justify-between gap-4">
+        <div className="rounded-[28px] bg-[#F4E7FE] dark:bg-[#2F213B] text-[#1F1F1F] dark:text-white p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-85">
-              Total Rewards Earned
+            <p className="text-xs font-medium text-[#7B1FA2] dark:text-[#D7AEFB]">
+              Total rewards earned
             </p>
-            <p className="text-4xl font-bold mt-1 tabular-nums">{formatINR(totalCashback)}</p>
+            <p className="text-[36px] font-normal mt-0.5 tabular-nums leading-tight">
+              {formatINR(totalCashback)}
+            </p>
             <p className="text-xs opacity-80 mt-1">
               Scratch cards & cashback unlocked on UPI payments
             </p>
           </div>
-          <div className="h-14 w-14 rounded-2xl bg-[var(--sp-primary)] text-[var(--sp-on-primary)] flex items-center justify-center shrink-0">
-            <Trophy className="h-7 w-7" />
+          <div className="h-13 w-13 rounded-full bg-white/70 dark:bg-white/10 text-[#7B1FA2] dark:text-[#D7AEFB] flex items-center justify-center shrink-0">
+            <Trophy className="h-6 w-6" />
           </div>
         </div>
 
@@ -57,7 +59,7 @@ export const RewardsPage: React.FC = () => {
             <Sparkles className="h-4 w-4 text-[var(--sp-primary)]" />
             Scratch Cards ({scratchCards.length})
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {scratchCards.map((card) => (
               <motion.button
                 key={card.id}

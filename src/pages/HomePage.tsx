@@ -145,8 +145,8 @@ export const HomePage: React.FC = () => {
         {searchResults && (
           <div className="mt-2 rounded-3xl border border-[var(--sp-border)] bg-[var(--sp-bg)] shadow-xl max-h-[60dvh] overflow-y-auto divide-y divide-[var(--sp-border)] relative z-30">
             {searchResults.contacts.length === 0 &&
-            searchResults.merchants.length === 0 &&
-            searchResults.transactions.length === 0 ? (
+              searchResults.merchants.length === 0 &&
+              searchResults.transactions.length === 0 ? (
               <div className="p-4 text-center space-y-2">
                 <p className="text-sm text-[var(--sp-text-muted)]">
                   No contacts found for “{query}”
@@ -351,7 +351,7 @@ export const HomePage: React.FC = () => {
                   initials={person.initials}
                   color={person.avatarColor}
                   size="lg"
-                  className="!h-14 !w-14 !text-xl !font-normal group-hover:scale-105 transition-transform"
+                  circleClassName="!text-[26px] !font-normal group-hover:scale-105 transition-transform"
                 />
                 <span className="mt-1.5 text-[13px] text-[var(--sp-text)] line-clamp-1 w-full">
                   {person.name.length > 10 ? `${person.name.slice(0, 9)}...` : person.name}
@@ -460,7 +460,7 @@ export const HomePage: React.FC = () => {
                   initials={m.initials}
                   color={m.badgeColor}
                   size="lg"
-                  className="!h-14 !w-14 !text-lg"
+                  circleClassName="!text-[26px] !font-normal group-hover:scale-105 transition-transform"
                 />
                 <span className="mt-1.5 text-[13px] text-[var(--sp-text)] line-clamp-1 w-full">
                   {m.name}

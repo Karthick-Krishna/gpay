@@ -76,7 +76,7 @@ export const BillsHubPage: React.FC = () => {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)] mb-3">
             All Bill Categories (10)
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="space-y-2">
             {BILL_CATEGORIES.map((cat) => {
               const Icon = ICON_MAP[cat.id];
               return (

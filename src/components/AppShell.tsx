@@ -15,7 +15,7 @@ export const SubPageHeader: React.FC<{
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--sp-bg)]/95 backdrop-blur-md px-2 py-2.5 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-30 bg-[var(--sp-bg)] px-2 py-2.5 flex items-center justify-between gap-2">
       <div className="flex items-center gap-1.5 min-w-0">
         <button
           type="button"
@@ -26,7 +26,7 @@ export const SubPageHeader: React.FC<{
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0">
-          <h1 className="text-[19px] font-medium text-[var(--sp-text)] truncate">{title}</h1>
+          <h1 className="text-[19px] font-normal text-[var(--sp-text)] truncate">{title}</h1>
           {subtitle && (
             <p className="text-xs text-[var(--sp-text-muted)] truncate">{subtitle}</p>
           )}
@@ -47,35 +47,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const showBottomNav = MAIN_TABS.has(location.pathname);
 
-  const isWide =
-    location.pathname.startsWith('/history') ||
-    location.pathname.startsWith('/settings') ||
-    location.pathname.startsWith('/bills') ||
-    location.pathname.startsWith('/contacts') ||
-    location.pathname.startsWith('/banks') ||
-    location.pathname.startsWith('/autopay') ||
-    location.pathname.startsWith('/rewards') ||
-    location.pathname.startsWith('/help');
-
   return (
-    <div className="min-h-dvh bg-[var(--sp-surface)] flex flex-col items-center">
+    <div className="min-h-dvh bg-[#EFF2F6] dark:bg-[#0B0C0E] flex flex-col items-center">
       <main
-        className={`w-full min-h-dvh bg-[var(--sp-bg)] lg:my-4 lg:min-h-[calc(100dvh-2rem)] lg:rounded-3xl lg:border lg:border-[var(--sp-border)] lg:shadow-sm overflow-x-hidden flex flex-col ${
-          isWide ? 'max-w-[780px]' : 'max-w-[430px]'
-        } ${showBottomNav ? 'pb-20' : ''}`}
+        className={`w-full max-w-[430px] min-h-dvh bg-[var(--sp-bg)] shadow-[0_0_28px_rgba(0,0,0,0.08)] overflow-x-hidden flex flex-col ${
+          showBottomNav ? 'pb-20' : ''
+        }`}
       >
         <div className="flex-1">{children}</div>
       </main>
 
-      {/* Exact 3-Tab Bottom Bar matching screenshots: Home | Money | You */}
+      {/* Mobile 3-Tab Bottom Bar: Home | Money | You */}
       {showBottomNav && (
         <nav
           aria-label="Bottom navigation"
-          className={`fixed bottom-0 lg:bottom-4 inset-x-0 mx-auto w-full z-40 bg-[var(--sp-bg)] border-t border-[var(--sp-border)]/70 lg:border lg:border-[var(--sp-border)] lg:rounded-b-3xl pb-safe ${
-            isWide ? 'max-w-[780px]' : 'max-w-[430px]'
-          }`}
+          className="fixed bottom-0 inset-x-0 mx-auto w-full max-w-[430px] z-40 bg-[var(--sp-bg)] border-t border-[var(--sp-border)]/70 pb-safe"
         >
-          <div className="max-w-[430px] mx-auto grid grid-cols-3 px-4 pt-2 pb-1">
+          <div className="grid grid-cols-3 px-4 pt-2 pb-1">
             <NavLink
               to="/"
               end

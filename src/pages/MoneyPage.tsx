@@ -19,7 +19,7 @@ export const MoneyPage: React.FC = () => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [cibilOpen, setCibilOpen] = useState(false);
-  const [cibilScore, setCibilScore] = useState<number | null>(null);
+  const [cibilScore, setCibilScore] = useState<number>(732);
   const [creditModal, setCreditModal] = useState<'loan' | 'flex' | null>(null);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export const MoneyPage: React.FC = () => {
               <div>
                 <p className="text-[16px] font-medium text-[var(--sp-text)]">CIBIL score</p>
                 <p className="text-[13px] text-[var(--sp-text-muted)]">
-                  {cibilScore ? `${cibilScore} • Good` : 'No score yet'}
+                  {cibilScore} • Good
                 </p>
               </div>
             </div>
@@ -94,7 +94,7 @@ export const MoneyPage: React.FC = () => {
               onClick={() => setCibilOpen(true)}
               className="text-[14px] font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:underline"
             >
-              {cibilScore ? 'View' : 'Learn why'}
+              View
             </button>
           </div>
         </section>
@@ -231,20 +231,26 @@ export const MoneyPage: React.FC = () => {
       {/* CIBIL Score Sheet */}
       <BottomSheet open={cibilOpen} onClose={() => setCibilOpen(false)} title="CIBIL Score">
         <div className="space-y-4">
+          <div className="rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 text-center">
+            <p className="text-xs text-[var(--sp-text-muted)]">Current score</p>
+            <p className="text-4xl font-semibold text-[var(--sp-success)] mt-1 tabular-nums">
+              {cibilScore}
+            </p>
+            <p className="text-xs font-medium text-[var(--sp-text)] mt-1">Out of 900 • Good</p>
+          </div>
           <p className="text-sm text-[var(--sp-text-muted)] leading-relaxed">
-            {cibilScore
-              ? `Your credit score is ${cibilScore} (out of 900). Maintaining timely bill and EMI payments helps keep your score strong.`
-              : 'You currently have no active credit history on record. Check your updated score anytime with zero impact to your credit report.'}
+            Your CIBIL score is {cibilScore}. Maintaining on-time bill and EMI payments helps keep your credit profile healthy.
           </p>
           <button
             type="button"
             onClick={() => {
-              setCibilScore(778);
-              showToast('CIBIL score refreshed', 'success');
+              setCibilScore(732);
+              showToast('CIBIL score refreshed: 732', 'success');
+              setCibilOpen(false);
             }}
             className="w-full rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] py-3 text-sm font-semibold"
           >
-            {cibilScore ? 'Refresh Score' : 'Check CIBIL Score Now'}
+            Done
           </button>
         </div>
       </BottomSheet>

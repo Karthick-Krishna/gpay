@@ -6,6 +6,7 @@ import {
   ChevronRight,
   HelpCircle,
   Info,
+  Landmark,
   Lock,
   Monitor,
   Moon,
@@ -58,9 +59,16 @@ const ToggleRow: React.FC<{
 
 export const SettingsHubPage: React.FC = () => {
   const navigate = useNavigate();
-  const { settings, profile } = useApp();
+  const { settings, profile, bankAccounts } = useApp();
+  const primaryBank = bankAccounts.find((b) => b.isDefault) ?? bankAccounts[0];
 
   const items = [
+    {
+      label: 'Bank account',
+      subtitle: `${primaryBank?.bankName} ${primaryBank?.maskedAccount} • Payment methods`,
+      icon: Landmark,
+      to: '/banks',
+    },
     {
       label: 'Personal info',
       subtitle: `${profile.name} • ${profile.email}`,
@@ -108,33 +116,31 @@ export const SettingsHubPage: React.FC = () => {
   return (
     <div>
       <SubPageHeader title="Settings" />
-      <div className="p-4">
-        <div className="rounded-3xl border border-[var(--sp-border)] bg-[var(--sp-bg)] divide-y divide-[var(--sp-border)]/60 overflow-hidden">
-          {items.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.to}
-                type="button"
-                onClick={() => navigate(item.to)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-4 hover:bg-[var(--sp-surface)] text-left"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="h-9 w-9 rounded-xl bg-[var(--sp-surface-2)] text-[var(--sp-primary)] flex items-center justify-center shrink-0">
-                    <Icon className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--sp-text)]">{item.label}</p>
-                    <p className="text-xs text-[var(--sp-text-muted)] truncate capitalize">
-                      {item.subtitle}
-                    </p>
-                  </div>
+      <div className="px-4 pb-6 space-y-1">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.to}
+              type="button"
+              onClick={() => navigate(item.to)}
+              className="w-full flex items-center justify-between gap-3 px-2 py-3.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="h-10 w-10 rounded-full bg-[#D3E3FD] dark:bg-[#004A77] text-[#041E49] dark:text-[#C2E7FF] flex items-center justify-center shrink-0">
+                  <Icon className="h-5 w-5" />
                 </div>
-                <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
-              </button>
-            );
-          })}
-        </div>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium text-[var(--sp-text)]">{item.label}</p>
+                  <p className="text-xs text-[var(--sp-text-muted)] truncate capitalize">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

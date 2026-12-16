@@ -1,12 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, ChevronDown, Search, Smartphone, Users } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  MoreVertical,
+  Search,
+  Smartphone,
+  Users,
+} from 'lucide-react';
 import { RECHARGE_PLANS, TELECOM_CIRCLES } from '../data/mockData';
 import { useApp } from '../context/AppContext';
 import { PaymentSourceType, RechargePlan, Transaction, TransactionStatus } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { BottomSheet } from '../components/BottomSheet';
 import { ContactAvatar } from '../components/ContactAvatar';
+import { TelecomBadge } from '../components/GpayArtwork';
 import {
   ConfirmationScreen,
   PaymentAccountSheet,
@@ -16,11 +25,13 @@ import {
 const OPERATORS: RechargePlan['operator'][] = ['Jio', 'Airtel', 'Vi', 'BSNL'];
 const PLAN_TABS: RechargePlan['category'][] = [
   'Popular',
-  'Unlimited 5G',
-  'Data',
-  'Validity',
+  'Unlimited 4G+5G',
+  'Cricket/data',
+  'Annual',
   'Top-up',
 ];
+
+const PERK_COLORS = ['#1A73E8', '#00ACC1', '#8E24AA', '#E53935'];
 
 export const MobileRechargePage: React.FC = () => {
   const navigate = useNavigate();
@@ -37,9 +48,13 @@ export const MobileRechargePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<RechargePlan['category']>('Popular');
   const [planQuery, setPlanQuery] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<RechargePlan | null>(null);
+  const [detailPlan, setDetailPlan] = useState<RechargePlan | null>(null);
 
   const [contactsModalOpen, setContactsModalOpen] = useState(false);
   const [circleModalOpen, setCircleModalOpen] = useState(false);
+  const [operatorModalOpen, setOperatorModalOpen] = useState(false);
+  const [numberModalOpen, setNumberModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const defaultBank = bankAccounts.find((b) => b.isDefault) ?? bankAccounts[0];
@@ -60,7 +75,8 @@ export const MobileRechargePage: React.FC = () => {
           String(p.price).includes(q) ||
           p.data.toLowerCase().includes(q) ||
           p.validity.toLowerCase().includes(q) ||
-          (p.perks ?? []).some((pk) => pk.toLowerCase().includes(q))
+          (p.perks ?? []).some((pk) => pk.toLowerCase().includes(q)) ||
+          (p.perkSummary ?? '').toLowerCase().includes(q)
         );
       }
       return p.category === activeTab;
@@ -77,8 +93,10 @@ export const MobileRechargePage: React.FC = () => {
     const cleanPhone = mobileNumber.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       showToast('Enter a valid 10-digit Indian mobile number', 'error');
+      setNumberModalOpen(true);
       return;
     }
+    setDetailPlan(null);
     setSelectedPlan(plan);
     setStep('confirm');
   };
@@ -88,28 +106,28 @@ export const MobileRechargePage: React.FC = () => {
     setIsProcessing(true);
     setTimeout(() => {
       const tx = simulatePayment({
-        counterpartyName: `${operator} Prepaid (${mobileNumber})`,
-        counterpartyUpiId: `${operator.toLowerCase()}.recharge@setupay`,
+        counterpartyName: `${operator} Prepaid`,
+        counterpartyUpiId: `${operator.toLowerCase()}.recharge@oksbi`,
         counterpartyInitials: operator.slice(0, 2).toUpperCase(),
         counterpartyColor:
           operator === 'Jio'
-            ? '#0A2885'
+            ? '#0A4DA2'
             : operator === 'Airtel'
               ? '#E40000'
               : operator === 'Vi'
-                ? '#EE2737'
+                ? '#E60000'
                 : '#0066B2',
         amount: selectedPlan.price,
         sourceType: source.type,
         bankAccountId: source.bankId,
         category: 'recharge',
-        note: `${selectedPlan.data} • ${selectedPlan.validity} (${circle})`,
+        note: `${mobileNumber} • ${selectedPlan.data} • ${selectedPlan.validity}`,
         outcome,
       });
       setIsProcessing(false);
       setResultTx(tx);
       setStep('result');
-    }, 850);
+    }, 800);
   };
 
   if (step === 'result' && resultTx) {
@@ -142,7 +160,7 @@ export const MobileRechargePage: React.FC = () => {
           recipientName={`${operator} Prepaid • ${mobileNumber}`}
           recipientUpiId={`${circle} • ${selectedPlan.validity} • ${selectedPlan.data}`}
           recipientInitials={operator.slice(0, 2).toUpperCase()}
-          recipientColor="#0B57D0"
+          recipientColor={operator === 'Jio' ? '#0A4DA2' : operator === 'BSNL' ? '#0066B2' : '#E40000'}
           amount={selectedPlan.price}
           note={selectedPlan.calls}
           sourceLabel={sourceLabel}
@@ -165,159 +183,328 @@ export const MobileRechargePage: React.FC = () => {
   }
 
   return (
-    <div>
-      <SubPageHeader title="Mobile recharge" />
+    <div className="min-h-dvh bg-[var(--sp-surface)] flex flex-col">
+      {/* Top Bar matching Image 3: ⌄ chevron + Operator Logo + Operator Prepaid + ⋮ */}
+      <header className="px-3 pt-3 pb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Close"
+            className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-black/5 shrink-0"
+          >
+            <ChevronDown className="h-5 w-5" />
+          </button>
 
-      <div className="p-4 space-y-4">
-        <div className="rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <label htmlFor="recharge-phone" className="text-xs font-semibold text-[var(--sp-text-muted)]">
-              Enter mobile number
-            </label>
+          <button
+            type="button"
+            onClick={() => setOperatorModalOpen(true)}
+            className="flex items-center gap-2.5 text-left min-w-0"
+          >
+            <div className="scale-75 -mx-1.5 shrink-0">
+              <TelecomBadge brand={operator} />
+            </div>
+            <h1 className="text-[19px] font-normal text-[var(--sp-text)] truncate">
+              {operator} Prepaid
+            </h1>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="More options"
+          className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-black/5 shrink-0"
+        >
+          <MoreVertical className="h-5 w-5" />
+        </button>
+      </header>
+
+      {/* Rounded White Plan Sheet matching Image 3 */}
+      <div className="flex-1 rounded-t-[28px] bg-[var(--sp-bg)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)] pt-2.5 pb-6 flex flex-col">
+        <div className="w-8 h-1 rounded-full bg-[var(--sp-border)] mx-auto mb-3" />
+
+        {/* Subtle Number + Operator Switch Bar */}
+        <div className="px-4 pb-3 flex items-center justify-between gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setNumberModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text)]"
+          >
+            <span>+91 {mobileNumber}</span>
+            <span className="text-[var(--sp-primary)] font-semibold">Edit</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOperatorModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text)]"
+            >
+              {operator} <ChevronDown className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCircleModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text-muted)] truncate max-w-[115px]"
+            >
+              <span className="truncate">{circle}</span>
+            </button>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-base font-semibold text-[var(--sp-text-muted)]">+91</span>
+        </div>
+
+        {/* Pill Search Input matching Image 3 */}
+        <div className="px-4 pb-2">
+          <div className="relative">
+            <Search className="h-4.5 w-4.5 text-[var(--sp-text-muted)] absolute left-4 top-1/2 -translate-y-1/2" />
             <input
-              id="recharge-phone"
+              type="search"
+              value={planQuery}
+              onChange={(e) => setPlanQuery(e.target.value)}
+              placeholder="Search for a plan or enter amount"
+              className="w-full h-11 rounded-full bg-[var(--sp-bg)] border border-[#747775]/55 pl-11 pr-4 text-[14px] text-[var(--sp-text)] placeholder:text-[#747775] focus:border-[#0B57D0] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Underline Category Tabs matching Image 3 */}
+        {!planQuery && (
+          <div className="border-b border-[var(--sp-border)] px-2">
+            <div className="sp-hscroll gap-1">
+              {PLAN_TABS.map((tab) => {
+                const isActive = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`shrink-0 px-3.5 py-3 text-[14px] font-medium relative whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'text-[#0B57D0] dark:text-[#A8C7FA]'
+                        : 'text-[var(--sp-text-muted)] hover:text-[var(--sp-text)]'
+                    }`}
+                  >
+                    {tab}
+                    {isActive && (
+                      <span className="absolute bottom-0 inset-x-3 h-[3px] rounded-t-full bg-[#0B57D0] dark:bg-[#A8C7FA]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Plan Cards List matching Image 3 */}
+        <div className="px-4 pt-4 space-y-3.5">
+          {filteredPlans.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--sp-border)] p-8 text-center">
+              <Smartphone className="h-8 w-8 text-[var(--sp-text-subtle)] mx-auto" />
+              <p className="text-sm text-[var(--sp-text-muted)] mt-2">
+                No {operator} plans found matching your filter.
+              </p>
+            </div>
+          ) : (
+            filteredPlans.map((plan) => (
+              <div
+                key={plan.id}
+                className="rounded-2xl border border-[#E8EAED] dark:border-[var(--sp-border)] bg-[var(--sp-bg)] dark:bg-[var(--sp-surface)] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden"
+              >
+                {/* Top Card Body */}
+                <div className="p-4 flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPlan(plan)}
+                    className="flex-1 flex items-start gap-3 text-left min-w-0"
+                  >
+                    <span className="text-[26px] font-normal tracking-tight text-[var(--sp-text)] tabular-nums w-[76px] shrink-0 leading-none pt-0.5">
+                      ₹{plan.price}
+                    </span>
+
+                    <div className="grid grid-cols-[58px_1fr] gap-y-2 gap-x-2 text-[13px] flex-1 min-w-0">
+                      <span className="text-[var(--sp-text-muted)]">Data</span>
+                      <span className="font-medium text-[var(--sp-text)] leading-snug">
+                        {plan.data}
+                      </span>
+
+                      <span className="text-[var(--sp-text-muted)]">Validity</span>
+                      <span className="font-medium text-[var(--sp-text)] leading-snug">
+                        {plan.validity}
+                      </span>
+
+                      <span className="text-[var(--sp-text-muted)]">Calls</span>
+                      <span className="font-medium text-[var(--sp-text)] truncate">
+                        {plan.calls}
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPlan(plan)}
+                    aria-label={`Select ₹${plan.price} plan`}
+                    className="h-7 w-7 rounded-full bg-[#0B57D0] text-white flex items-center justify-center shrink-0 hover:opacity-95 sp-press"
+                  >
+                    <ChevronRight className="h-4 w-4 stroke-[2.5]" />
+                  </button>
+                </div>
+
+                {/* Bottom Perks Footer Strip matching Image 3 */}
+                {(plan.perks?.length || plan.perkSummary) && (
+                  <button
+                    type="button"
+                    onClick={() => setDetailPlan(plan)}
+                    className="w-full bg-[#F8FAFD] dark:bg-[var(--sp-surface-2)] px-4 py-2.5 border-t border-[#F0F2F5] dark:border-[var(--sp-border)] flex items-center justify-between gap-2 text-left hover:brightness-97"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {plan.perks && plan.perks.length > 0 && (
+                        <div className="flex items-center -space-x-1.5 shrink-0">
+                          {plan.perks.slice(0, 3).map((perk, idx) => (
+                            <span
+                              key={perk}
+                              style={{ backgroundColor: PERK_COLORS[idx % PERK_COLORS.length] }}
+                              className="h-5 w-5 rounded-full text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-[#F8FAFD] dark:ring-[var(--sp-surface-2)]"
+                            >
+                              {perk.slice(0, 2).toUpperCase()}
+                            </span>
+                          ))}
+                          {plan.perks.length > 3 && (
+                            <span className="h-5 w-5 rounded-full bg-[#E0E2E0] text-[#1F1F1F] text-[9px] font-bold flex items-center justify-center ring-2 ring-[#F8FAFD]">
+                              +{plan.perks.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <span className="text-[12px] text-[var(--sp-text-muted)] truncate">
+                        {plan.perkSummary || plan.perks?.join(', ')}
+                      </span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Plan Detail Bottom Sheet */}
+      <BottomSheet
+        open={Boolean(detailPlan)}
+        onClose={() => setDetailPlan(null)}
+        title={detailPlan ? `₹${detailPlan.price} • ${operator} Prepaid` : ''}
+        subtitle={detailPlan ? `${detailPlan.validity} • ${detailPlan.data}` : ''}
+      >
+        {detailPlan && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Data</span>
+                <span className="font-medium text-[var(--sp-text)]">{detailPlan.data}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Validity</span>
+                <span className="font-medium text-[var(--sp-text)]">{detailPlan.validity}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Voice Calls</span>
+                <span className="font-medium text-[var(--sp-text)]">{detailPlan.calls}</span>
+              </div>
+              {detailPlan.sms && (
+                <div className="flex justify-between">
+                  <span className="text-[var(--sp-text-muted)]">SMS</span>
+                  <span className="font-medium text-[var(--sp-text)]">{detailPlan.sms}</span>
+                </div>
+              )}
+              {detailPlan.perkSummary && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--sp-text-muted)]">Benefits</span>
+                  <span className="font-medium text-[var(--sp-text)] text-right">
+                    {detailPlan.perkSummary}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleSelectPlan(detailPlan)}
+              className="w-full rounded-full bg-[#0B57D0] text-white py-3 text-sm font-semibold"
+            >
+              Continue to pay ₹{detailPlan.price}
+            </button>
+          </div>
+        )}
+      </BottomSheet>
+
+      {/* Edit Mobile Number Sheet */}
+      <BottomSheet
+        open={numberModalOpen}
+        onClose={() => setNumberModalOpen(false)}
+        title="Mobile number"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)] px-3.5 py-2.5">
+            <span className="text-sm font-semibold text-[var(--sp-text-muted)]">+91</span>
+            <input
               type="tel"
               maxLength={10}
               value={mobileNumber}
               onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
               placeholder="10-digit mobile number"
-              className="flex-1 bg-transparent text-lg font-bold tracking-wide text-[var(--sp-text)] focus:outline-none"
+              className="flex-1 bg-transparent text-base font-semibold text-[var(--sp-text)] focus:outline-none"
             />
             <button
               type="button"
-              onClick={() => setContactsModalOpen(true)}
+              onClick={() => {
+                setNumberModalOpen(false);
+                setContactsModalOpen(true);
+              }}
               aria-label="Pick from contacts"
-              className="h-9 w-9 rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] flex items-center justify-center shrink-0"
+              className="h-8 w-8 rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] flex items-center justify-center"
             >
               <Users className="h-4 w-4" />
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setNumberModalOpen(false)}
+            className="w-full rounded-full bg-[#0B57D0] text-white py-3 text-sm font-semibold"
+          >
+            Done
+          </button>
+        </div>
+      </BottomSheet>
 
-          {/* Operator & Circle selectors */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--sp-border)]">
-            <div className="flex items-center gap-1.5">
-              {OPERATORS.map((op) => (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => setOperator(op)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                    operator === op
-                      ? 'bg-[var(--sp-primary)] text-[var(--sp-on-primary)]'
-                      : 'bg-[var(--sp-bg)] border border-[var(--sp-border)] text-[var(--sp-text-muted)]'
-                  }`}
-                >
-                  {op}
-                </button>
-              ))}
-            </div>
+      {/* Operator Picker */}
+      <BottomSheet
+        open={operatorModalOpen}
+        onClose={() => setOperatorModalOpen(false)}
+        title="Select operator"
+      >
+        <div className="space-y-2">
+          {OPERATORS.map((op) => (
             <button
+              key={op}
               type="button"
-              onClick={() => setCircleModalOpen(true)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--sp-primary)] truncate"
+              onClick={() => {
+                setOperator(op);
+                setActiveTab('Popular');
+                setOperatorModalOpen(false);
+              }}
+              className="w-full flex items-center justify-between p-3 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
             >
-              {circle} <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-            </button>
-          </div>
-        </div>
-
-        {/* Plan Search */}
-        <div className="relative">
-          <Search className="h-4 w-4 text-[var(--sp-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="search"
-            value={planQuery}
-            onChange={(e) => setPlanQuery(e.target.value)}
-            placeholder="Search a plan (e.g. 299, 5G, 84 days)"
-            className="w-full h-10 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] pl-9 pr-4 text-sm text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none"
-          />
-        </div>
-
-        {/* Category Tabs */}
-        {!planQuery && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sp-hscroll">
-            {PLAN_TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  activeTab === tab
-                    ? 'bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)]'
-                    : 'bg-[var(--sp-surface)] text-[var(--sp-text-muted)] hover:bg-[var(--sp-surface-2)]'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Plans List */}
-        <div className="space-y-2.5">
-          {filteredPlans.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--sp-border)] p-6 text-center">
-              <Smartphone className="h-8 w-8 text-[var(--sp-text-subtle)] mx-auto" />
-              <p className="text-sm text-[var(--sp-text-muted)] mt-2">
-                No {operator} plans found in this tab. Try Popular or Unlimited 5G.
-              </p>
-            </div>
-          ) : (
-            filteredPlans.map((plan) => (
-              <button
-                key={plan.id}
-                type="button"
-                onClick={() => handleSelectPlan(plan)}
-                className="w-full rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-bg)] hover:bg-[var(--sp-surface)] p-4 text-left transition-colors sp-press"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl font-bold text-[var(--sp-text)] tabular-nums">
-                        ₹{plan.price}
-                      </span>
-                      {plan.badge && (
-                        <span className="rounded-full bg-[var(--sp-success-bg)] text-[var(--sp-success)] px-2 py-0.5 text-[10px] font-semibold">
-                          {plan.badge}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2 flex items-center gap-4 text-xs text-[var(--sp-text)]">
-                      <span>
-                        <strong className="font-semibold">Data:</strong> {plan.data}
-                      </span>
-                      <span>
-                        <strong className="font-semibold">Validity:</strong> {plan.validity}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-[var(--sp-text-muted)]">
-                      Calls: {plan.calls} {plan.sms ? `• ${plan.sms}` : ''}
-                    </p>
-                    {plan.perks && plan.perks.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {plan.perks.map((perk) => (
-                          <span
-                            key={perk}
-                            className="rounded-md bg-[var(--sp-primary-container)]/60 px-2 py-0.5 text-[10px] font-medium text-[var(--sp-on-primary-container)]"
-                          >
-                            {perk}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <span className="rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] px-3.5 py-1.5 text-xs font-semibold shrink-0">
-                    Select
-                  </span>
+              <div className="flex items-center gap-3">
+                <div className="scale-75 -mx-1">
+                  <TelecomBadge brand={op} />
                 </div>
-              </button>
-            ))
-          )}
+                <span className="text-sm font-medium text-[var(--sp-text)]">{op} Prepaid</span>
+              </div>
+              {operator === op && <Check className="h-4 w-4 text-[var(--sp-primary)]" />}
+            </button>
+          ))}
         </div>
-      </div>
+      </BottomSheet>
 
       {/* Contacts Picker */}
       <BottomSheet
@@ -353,7 +540,7 @@ export const MobileRechargePage: React.FC = () => {
       <BottomSheet
         open={circleModalOpen}
         onClose={() => setCircleModalOpen(false)}
-        title="Select Telecom Circle"
+        title="Select circle"
       >
         <div className="space-y-1">
           {TELECOM_CIRCLES.map((c) => (
@@ -370,6 +557,42 @@ export const MobileRechargePage: React.FC = () => {
               {circle === c && <Check className="h-4 w-4 text-[var(--sp-primary)]" />}
             </button>
           ))}
+        </div>
+      </BottomSheet>
+
+      {/* Overflow Menu */}
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Recharge options">
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setNumberModalOpen(true);
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Change mobile number
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setOperatorModalOpen(true);
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Switch telecom operator
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setCircleModalOpen(true);
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Change circle ({circle})
+          </button>
         </div>
       </BottomSheet>
     </div>

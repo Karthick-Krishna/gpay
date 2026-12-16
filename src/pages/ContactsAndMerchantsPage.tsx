@@ -1,11 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Ban, CheckCircle2, MapPin, Search, ShieldCheck, Store, Users } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MoreVertical,
+  Search,
+  Sparkles,
+  Store,
+  Users,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { MerchantCategory } from '../types';
+import { MerchantCategory, Transaction } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { ContactAvatar } from '../components/ContactAvatar';
-import { formatDateTime, formatINR } from '../utils/format';
+import { BottomSheet } from '../components/BottomSheet';
+import { formatINR } from '../utils/format';
 
 const MERCHANT_CATEGORIES: ('All' | MerchantCategory)[] = [
   'All',
@@ -16,6 +28,251 @@ const MERCHANT_CATEGORIES: ('All' | MerchantCategory)[] = [
   'Transport',
   'Online services',
 ];
+
+function formatThreadTimestamp(iso: string): string {
+  const d = new Date(iso);
+  const datePart = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const timePart = d
+    .toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })
+    .replace(' ', '')
+    .toLowerCase();
+  return `${datePart}, ${timePart}`;
+}
+
+function formatShortDayMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+interface ThreadViewProps {
+  id: string;
+  name: string;
+  subtitle: string;
+  initials: string;
+  color: string;
+  history: Transaction[];
+  isBlocked?: boolean;
+  onToggleBlock?: () => void;
+  notFoundType: 'Contact' | 'Business';
+}
+
+const ThreadView: React.FC<ThreadViewProps> = ({
+  id,
+  name,
+  subtitle,
+  initials,
+  color,
+  history,
+  isBlocked = false,
+  onToggleBlock,
+}) => {
+  const navigate = useNavigate();
+  const { showToast } = useApp();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      bottomRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+    }, 30);
+    return () => clearTimeout(timer);
+  }, [id, history.length]);
+
+  const firstName = name.split(' ')[0];
+
+  return (
+    <div className="h-dvh bg-[var(--sp-bg)] flex flex-col overflow-hidden">
+      {/* Top Conversation Header matching Image 1 */}
+      <header className="shrink-0 bg-[var(--sp-bg)] border-b border-[var(--sp-border)]/60 px-2 py-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)] shrink-0"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <ContactAvatar
+            initials={initials}
+            color={color}
+            size="sm"
+            className="!h-9 !w-9 !text-base !font-normal"
+          />
+          <div className="min-w-0 ml-1">
+            <h1 className="text-[16px] font-medium text-[var(--sp-text)] truncate leading-snug">
+              {name}
+            </h1>
+            <p className="text-[12px] text-[var(--sp-text-muted)] truncate leading-tight">
+              {subtitle}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="More options"
+          className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)] shrink-0"
+        >
+          <MoreVertical className="h-5 w-5" />
+        </button>
+      </header>
+
+      {/* Scrollable Transaction Conversation Timeline */}
+      <div className="flex-1 px-4 py-4 space-y-5 overflow-y-auto">
+        {history.length === 0 ? (
+          <div className="py-16 text-center text-xs text-[var(--sp-text-muted)]">
+            No transactions with {name} yet. Tap Pay below to start.
+          </div>
+        ) : (
+          history.map((tx, idx) => {
+            const isSent = tx.direction === 'sent';
+            const showScratch = isSent && tx.status === 'success' && tx.amount >= 500;
+            const isRecentCard = idx === history.length - 1;
+
+            return (
+              <div key={tx.id} className="space-y-3">
+                {/* Centered Curved-Line Date Divider */}
+                <div className="flex items-center gap-3 py-1">
+                  <div className="flex-1 h-2.5 border-t border-l border-[var(--sp-border)]/80 rounded-tl-xl" />
+                  <span className="text-[12px] text-[var(--sp-text-muted)] whitespace-nowrap">
+                    {formatThreadTimestamp(tx.timestamp)}
+                  </span>
+                  <div className="flex-1 h-2.5 border-t border-r border-[var(--sp-border)]/80 rounded-tr-xl" />
+                </div>
+
+                {/* Payment Bubble Card */}
+                <div className={`flex ${isSent ? 'justify-end' : 'justify-start'}`}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/transactions/${tx.id}`)}
+                    className="w-[78%] max-w-[285px] rounded-[22px] bg-[var(--sp-bg)] dark:bg-[var(--sp-surface)] border border-[#E8EAED] dark:border-[var(--sp-border)] shadow-[0_2px_10px_rgba(0,0,0,0.05)] p-4 text-left hover:bg-[var(--sp-surface)] transition-colors sp-press"
+                  >
+                    <p className="text-[15px] font-medium text-[var(--sp-text)]">
+                      {isSent ? `Payment to ${firstName}` : 'Payment to you'}
+                    </p>
+
+                    {!isSent && (
+                      <p className="text-[13px] text-[var(--sp-text-muted)] mt-0.5 leading-snug">
+                        Paid securely via {tx.sourceApp || 'UPI'}
+                      </p>
+                    )}
+
+                    {isSent && tx.note && (
+                      <p className="text-[12px] text-[var(--sp-text-muted)] mt-0.5 truncate">
+                        {tx.note}
+                      </p>
+                    )}
+
+                    <p className="text-[32px] font-normal tracking-tight text-[var(--sp-text)] mt-2 tabular-nums leading-tight">
+                      {formatINR(tx.amount)}
+                    </p>
+
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--sp-text)]">
+                        {tx.status === 'success' ? (
+                          <span className="h-4 w-4 rounded-full bg-[#146C2E] text-white flex items-center justify-center shrink-0">
+                            <Check className="h-2.5 w-2.5 stroke-[3]" />
+                          </span>
+                        ) : tx.status === 'pending' ? (
+                          <Clock className="h-4 w-4 text-[var(--sp-warning)] shrink-0" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 text-[var(--sp-danger)] shrink-0" />
+                        )}
+                        <span>
+                          {tx.status === 'success'
+                            ? 'Paid'
+                            : tx.status === 'pending'
+                              ? 'Pending'
+                              : 'Failed'}{' '}
+                          • {formatShortDayMonth(tx.timestamp)}
+                        </span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
+                    </div>
+                  </button>
+                </div>
+
+                {/* Scratch Card Bubble matching Image 1 */}
+                {showScratch && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/rewards')}
+                      className="w-[78%] max-w-[285px] rounded-[20px] bg-[#F4F6F9] dark:bg-[var(--sp-surface-2)] px-4 py-3 flex items-center justify-between gap-3 text-left hover:brightness-97 transition-all"
+                    >
+                      <div>
+                        <p className="text-[15px] font-normal text-[var(--sp-text)]">
+                          Scratch card
+                        </p>
+                        <p className="text-[12px] text-[var(--sp-text-muted)] mt-0.5">
+                          {isRecentCard ? 'Tap to view' : 'Expired'}
+                        </p>
+                      </div>
+                      <div className="h-9 w-9 rounded-lg bg-[#DCE3FA] dark:bg-[#2E3A59] flex items-center justify-center text-[#8AB4F8] shrink-0">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Bottom Right Floating Pay Pill matching Image 1 */}
+      <div className="shrink-0 bg-[var(--sp-bg)] px-4 pt-2 pb-4 pb-safe flex items-center justify-end gap-2">
+        <button
+          type="button"
+          disabled={isBlocked}
+          onClick={() => navigate(`/pay/${id}`)}
+          className="rounded-full bg-[#0B57D0] text-white px-7 py-2.5 text-[15px] font-medium shadow-md hover:opacity-95 disabled:opacity-40 sp-press"
+        >
+          {isBlocked ? 'Blocked' : 'Pay'}
+        </button>
+      </div>
+
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title={name} subtitle={subtitle}>
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              navigate(`/pay/${id}`);
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Pay {name}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              showToast(`Payment request sent to ${name}`, 'success');
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Request money
+          </button>
+          {onToggleBlock && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onToggleBlock();
+              }}
+              className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-danger)]"
+            >
+              {isBlocked ? 'Unblock person' : 'Block person'}
+            </button>
+          )}
+        </div>
+      </BottomSheet>
+    </div>
+  );
+};
 
 export const ContactsListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -60,17 +317,20 @@ export const ContactsListPage: React.FC = () => {
               className="w-full flex items-center justify-between gap-3 p-3 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
+                <ContactAvatar
+                  initials={c.initials}
+                  color={c.avatarColor}
+                  size="md"
+                  className="!text-xl !font-normal"
+                />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--sp-text)] truncate">{c.name}</p>
+                  <p className="text-sm font-medium text-[var(--sp-text)] truncate">{c.name}</p>
                   <p className="text-xs text-[var(--sp-text-muted)] truncate">
                     {c.phone} • {c.upiId}
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] px-3 py-1 text-xs font-semibold shrink-0">
-                View
-              </span>
+              <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
             </button>
           ))}
         </div>
@@ -81,7 +341,6 @@ export const ContactsListPage: React.FC = () => {
 
 export const ContactDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { contacts, transactions, toggleBlockContact, showToast } = useApp();
 
   const contact = contacts.find((c) => c.id === id);
@@ -95,7 +354,7 @@ export const ContactDetailPage: React.FC = () => {
           t.counterpartyUpiId.toLowerCase() === contact.upiId.toLowerCase()
       )
       .slice()
-      .reverse();
+      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   }, [contact, transactions]);
 
   if (!contact) {
@@ -111,103 +370,20 @@ export const ContactDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col justify-between">
-      <div>
-        <SubPageHeader
-          title={contact.name}
-          subtitle={contact.phone}
-          rightSlot={
-            <button
-              type="button"
-              onClick={() => {
-                toggleBlockContact(contact.id);
-                showToast(
-                  contact.isBlocked ? `${contact.name} unblocked` : `${contact.name} blocked`
-                );
-              }}
-              aria-label={contact.isBlocked ? 'Unblock contact' : 'Block contact'}
-              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[var(--sp-surface-2)] text-[var(--sp-text-muted)]"
-            >
-              <Ban className="h-4 w-4" />
-            </button>
-          }
-        />
-
-        <div className="p-4 border-b border-[var(--sp-border)] bg-[var(--sp-surface)] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <ContactAvatar initials={contact.initials} color={contact.avatarColor} size="md" />
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-[var(--sp-text)] truncate">{contact.name}</p>
-              <p className="text-xs text-[var(--sp-text-muted)] truncate">{contact.upiId}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Chat-style Transaction Timeline (authentic GPay conversation thread!) */}
-        <div className="p-4 space-y-3">
-          {history.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--sp-border)] p-6 text-center text-xs text-[var(--sp-text-muted)]">
-              No previous payments with {contact.name}. Tap Pay below to start.
-            </div>
-          ) : (
-            history.map((tx) => {
-              const isSent = tx.direction === 'sent';
-              return (
-                <div
-                  key={tx.id}
-                  className={`flex ${isSent ? 'justify-end' : 'justify-start'}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/transactions/${tx.id}`)}
-                    className={`max-w-[78%] rounded-3xl border p-4 text-left transition-colors ${
-                      isSent
-                        ? 'bg-[var(--sp-primary-container)]/40 border-[var(--sp-primary)]/30'
-                        : 'bg-[var(--sp-surface)] border-[var(--sp-border)]'
-                    }`}
-                  >
-                    <p className="text-xs text-[var(--sp-text-muted)]">
-                      {isSent ? `Payment to ${contact.name.split(' ')[0]}` : 'Payment to you'}
-                    </p>
-                    <p className="text-2xl font-bold text-[var(--sp-text)] mt-0.5 tabular-nums">
-                      {formatINR(tx.amount)}
-                    </p>
-                    {tx.note && (
-                      <p className="text-xs text-[var(--sp-text)] mt-1">{tx.note}</p>
-                    )}
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[var(--sp-text-muted)]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--sp-success)]" />
-                      <span>
-                        {tx.status === 'success' ? 'Paid' : tx.status} • {formatDateTime(tx.timestamp)}
-                      </span>
-                    </div>
-                  </button>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Sticky Pay Bar */}
-      <div className="sticky bottom-0 bg-[var(--sp-bg)] border-t border-[var(--sp-border)] p-3 pb-safe flex items-center gap-2.5">
-        <button
-          type="button"
-          disabled={contact.isBlocked}
-          onClick={() => navigate(`/pay/${contact.id}`)}
-          className="flex-1 rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] py-3 font-semibold text-sm disabled:opacity-40 sp-press"
-        >
-          {contact.isBlocked ? 'Blocked Contact' : 'Pay'}
-        </button>
-        <button
-          type="button"
-          onClick={() => showToast(`Payment request sent to ${contact.name}`, 'success')}
-          className="flex-1 rounded-full border border-[var(--sp-border)] bg-[var(--sp-surface)] py-3 font-semibold text-sm text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)]"
-        >
-          Request
-        </button>
-      </div>
-    </div>
+    <ThreadView
+      id={contact.id}
+      name={contact.name}
+      subtitle={contact.subtitle || `${contact.phone} • ${contact.upiId}`}
+      initials={contact.initials}
+      color={contact.avatarColor}
+      history={history}
+      isBlocked={contact.isBlocked}
+      onToggleBlock={() => {
+        toggleBlockContact(contact.id);
+        showToast(contact.isBlocked ? `${contact.name} unblocked` : `${contact.name} blocked`);
+      }}
+      notFoundType="Contact"
+    />
   );
 };
 
@@ -249,18 +425,17 @@ export const BusinessesListPage: React.FC = () => {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border ${
-                category === cat
-                  ? 'border-[var(--sp-primary)] bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] font-semibold'
-                  : 'border-[var(--sp-border)] bg-[var(--sp-bg)] text-[var(--sp-text-muted)]'
-              }`}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border ${category === cat
+                ? 'border-[var(--sp-primary)] bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] font-semibold'
+                : 'border-[var(--sp-border)] bg-[var(--sp-bg)] text-[var(--sp-text-muted)]'
+                }`}
             >
               {cat}
             </button>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="space-y-2">
           {filtered.map((m) => (
             <button
               key={m.id}
@@ -273,19 +448,17 @@ export const BusinessesListPage: React.FC = () => {
                   initials={m.initials}
                   color={m.badgeColor}
                   size="md"
-                  verified={m.verifiedDemo}
+                  className="!text-xl !font-normal"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--sp-text)] truncate">{m.name}</p>
+                  <p className="text-sm font-medium text-[var(--sp-text)] truncate">{m.name}</p>
                   <p className="text-xs text-[var(--sp-text-muted)] truncate">{m.tagline}</p>
                   <p className="text-[10px] text-[var(--sp-primary)] font-medium mt-0.5">
                     {m.category}
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[var(--sp-surface-2)] px-3 py-1 text-xs font-semibold text-[var(--sp-text)] shrink-0">
-                Open
-              </span>
+              <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
             </button>
           ))}
         </div>
@@ -296,18 +469,20 @@ export const BusinessesListPage: React.FC = () => {
 
 export const MerchantDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { merchants, transactions } = useApp();
 
   const merchant = merchants.find((m) => m.id === id);
 
   const history = useMemo(() => {
     if (!merchant) return [];
-    return transactions.filter(
-      (t) =>
-        t.counterpartyId === merchant.id ||
-        t.counterpartyUpiId.toLowerCase() === merchant.upiId.toLowerCase()
-    );
+    return transactions
+      .filter(
+        (t) =>
+          t.counterpartyId === merchant.id ||
+          t.counterpartyUpiId.toLowerCase() === merchant.upiId.toLowerCase()
+      )
+      .slice()
+      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   }, [merchant, transactions]);
 
   if (!merchant) {
@@ -323,76 +498,14 @@ export const MerchantDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col justify-between">
-      <div>
-        <SubPageHeader title={merchant.name} subtitle={merchant.category} />
-
-        <div className="p-5 border-b border-[var(--sp-border)] bg-[var(--sp-surface)] flex flex-col items-center text-center space-y-2">
-          <ContactAvatar
-            initials={merchant.initials}
-            color={merchant.badgeColor}
-            size="xl"
-            verified={merchant.verifiedDemo}
-          />
-          <h2 className="text-lg font-bold text-[var(--sp-text)]">{merchant.name}</h2>
-          <p className="text-xs text-[var(--sp-text-muted)]">{merchant.tagline}</p>
-          <p className="text-xs font-mono text-[var(--sp-text-muted)]">{merchant.upiId}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-success-bg)] text-[var(--sp-success)] px-2.5 py-0.5 text-[11px] font-medium">
-              <ShieldCheck className="h-3.5 w-3.5" /> Verified Business
-            </span>
-            {merchant.location && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-surface-2)] text-[var(--sp-text-muted)] px-2.5 py-0.5 text-[11px]">
-                <MapPin className="h-3 w-3" /> {merchant.location}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="p-4 space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)]">
-            Your payments with {merchant.name}
-          </h3>
-          {history.length === 0 ? (
-            <p className="text-xs text-[var(--sp-text-muted)] py-4">
-              No previous payments with this business yet.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {history.map((tx) => (
-                <button
-                  key={tx.id}
-                  type="button"
-                  onClick={() => navigate(`/transactions/${tx.id}`)}
-                  className="w-full rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-bg)] p-3.5 flex items-center justify-between text-left"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--sp-text)]">
-                      {formatINR(tx.amount)}
-                    </p>
-                    <p className="text-xs text-[var(--sp-text-muted)]">
-                      {formatDateTime(tx.timestamp)}
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold capitalize text-[var(--sp-primary)]">
-                    {tx.status} →
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="sticky bottom-0 bg-[var(--sp-bg)] border-t border-[var(--sp-border)] p-4 pb-safe">
-        <button
-          type="button"
-          onClick={() => navigate(`/pay/${merchant.id}`)}
-          className="w-full rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] py-3.5 font-semibold text-sm sp-press"
-        >
-          Pay {merchant.name}
-        </button>
-      </div>
-    </div>
+    <ThreadView
+      id={merchant.id}
+      name={merchant.name}
+      subtitle={`${merchant.category} • ${merchant.upiId}`}
+      initials={merchant.initials}
+      color={merchant.badgeColor}
+      history={history}
+      notFoundType="Business"
+    />
   );
 };

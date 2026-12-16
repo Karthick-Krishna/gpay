@@ -16,7 +16,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   title,
   subtitle,
   children,
-  maxWidthClass = 'max-w-[480px]',
+  maxWidthClass = 'max-w-[430px]',
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -74,10 +74,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         }
         pressedOutsideRef.current = false;
       }}
-      className={`w-full ${maxWidthClass} fixed inset-x-0 bottom-0 sm:inset-auto sm:m-auto rounded-t-3xl sm:rounded-3xl bg-[var(--sp-bg)] text-[var(--sp-text)] shadow-2xl border border-[var(--sp-border)] overflow-hidden`}
+      className={`w-full ${maxWidthClass} fixed inset-x-0 bottom-0 mx-auto rounded-t-3xl bg-[var(--sp-bg)] text-[var(--sp-text)] shadow-2xl border-t border-[var(--sp-border)] overflow-hidden`}
     >
-      <div className="flex flex-col max-h-[88dvh]">
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+      <div className="flex flex-col max-h-[85dvh] bg-[var(--sp-bg)] text-[var(--sp-text)]">
+        <div className="flex justify-center pt-2.5 pb-1">
           <div className="h-1 w-10 rounded-full bg-[var(--sp-border)]" />
         </div>
         {(title || subtitle) && (

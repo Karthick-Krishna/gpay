@@ -356,10 +356,7 @@ export const PayAnyonePage: React.FC = () => {
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedRecipient(c);
-                      setStep('recipient');
-                    }}
+                    onClick={() => navigate(`/contacts/${c.id}`)}
                     className="flex flex-col items-center text-center sp-press"
                   >
                     <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
@@ -389,10 +386,7 @@ export const PayAnyonePage: React.FC = () => {
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedRecipient(c);
-                      setStep('recipient');
-                    }}
+                    onClick={() => navigate(`/contacts/${c.id}`)}
                     className="w-full flex items-center justify-between gap-3 px-2 py-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">

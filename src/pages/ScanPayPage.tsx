@@ -281,17 +281,17 @@ export const ScanPayPage: React.FC = () => {
           type="button"
           onClick={() => navigate(-1)}
           aria-label="Go back"
-          className="h-10 w-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center hover:bg-white/25"
+          className="h-10 w-10 rounded-full bg-[#24272E] flex items-center justify-center hover:bg-[#323640]"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <p className="text-sm font-medium text-white/90">Scan any QR code</p>
+        <p className="text-sm font-medium text-white">Scan any QR code</p>
         <button
           type="button"
           onClick={() => setTorchOn((v) => !v)}
           aria-label="Toggle flashlight"
-          className={`h-10 w-10 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
-            torchOn ? 'bg-amber-400 text-black' : 'bg-white/15 text-white hover:bg-white/25'
+          className={`h-10 w-10 rounded-full flex items-center justify-center transition-colors ${
+            torchOn ? 'bg-amber-400 text-black' : 'bg-[#24272E] text-white hover:bg-[#323640]'
           }`}
         >
           {torchOn ? <Flashlight className="h-5 w-5" /> : <FlashlightOff className="h-5 w-5" />}
@@ -299,7 +299,7 @@ export const ScanPayPage: React.FC = () => {
       </header>
 
       <div className="relative z-10 flex flex-col items-center justify-center px-6 py-4">
-        <div className="relative h-60 w-60 rounded-3xl border border-white/20 bg-black/25 backdrop-blur-[2px] flex items-center justify-center overflow-hidden">
+        <div className="relative h-60 w-60 rounded-3xl border border-white/25 bg-[#15181F] flex items-center justify-center overflow-hidden">
           <span className="absolute top-0 left-0 h-8 w-8 border-t-4 border-l-4 border-[#A8C7FA] rounded-tl-3xl" />
           <span className="absolute top-0 right-0 h-8 w-8 border-t-4 border-r-4 border-[#A8C7FA] rounded-tr-3xl" />
           <span className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-[#A8C7FA] rounded-bl-3xl" />
@@ -323,7 +323,7 @@ export const ScanPayPage: React.FC = () => {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md px-4 py-2 text-xs font-medium hover:bg-white/25"
+            className="inline-flex items-center gap-2 rounded-full bg-[#24272E] px-4 py-2 text-xs font-medium hover:bg-[#323640]"
           >
             <ImagePlus className="h-4 w-4" />
             Upload from gallery
@@ -331,7 +331,7 @@ export const ScanPayPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setManualModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md px-4 py-2 text-xs font-medium hover:bg-white/25"
+            className="inline-flex items-center gap-2 rounded-full bg-[#24272E] px-4 py-2 text-xs font-medium hover:bg-[#323640]"
           >
             <AtSign className="h-4 w-4" />
             Enter UPI ID
@@ -339,7 +339,7 @@ export const ScanPayPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/my-qr')}
-            className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md px-4 py-2 text-xs font-medium hover:bg-white/25"
+            className="inline-flex items-center gap-2 rounded-full bg-[#24272E] px-4 py-2 text-xs font-medium hover:bg-[#323640]"
           >
             <QrCode className="h-4 w-4" />
             Show my QR

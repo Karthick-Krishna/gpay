@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
-  Check,
   ChevronRight,
   Delete,
+  Info,
   Loader2,
   MoreVertical,
   X,
@@ -35,12 +35,14 @@ const UpiOfficialMark: React.FC = () => (
 );
 
 const CheckingBalanceBadgeIcon: React.FC = () => (
-  <svg viewBox="0 0 36 32" className="w-8 h-7 shrink-0" fill="none" aria-hidden="true">
-    <rect x="3" y="4" width="24" height="18" rx="3" stroke="#1F1F1F" strokeWidth="1.8" />
-    <path d="M11 9.5h6M11 12.5h6M13.5 9.5c1.5 0 2.3.7 2.3 1.6s-.9 1.6-2.3 1.6h-1.8l3.6 3.5" stroke="#1F1F1F" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="28" cy="22" r="6" fill="#FFFFFF" stroke="#1F1F1F" strokeWidth="1.6" />
-    <text x="28" y="25.2" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1F1F1F">?</text>
-  </svg>
+  <div className="h-11 w-11 rounded-full bg-white/45 dark:bg-white/10 flex items-center justify-center shrink-0">
+    <svg viewBox="0 0 36 32" className="w-7 h-6" fill="none" aria-hidden="true">
+      <rect x="3" y="4" width="24" height="18" rx="3.5" stroke="#1C2E6B" strokeWidth="2" />
+      <path d="M11 9.5h6M11 12.5h6M13.5 9.5c1.5 0 2.3.7 2.3 1.6s-.9 1.6-2.3 1.6h-1.8l3.6 3.5" stroke="#1C2E6B" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="28" cy="22" r="6" fill="#E1E4F0" stroke="#1C2E6B" strokeWidth="1.8" />
+      <text x="28" y="25.2" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1C2E6B">?</text>
+    </svg>
+  </div>
 );
 
 const BankCardLogoChip: React.FC<{ shortName: string; accentColor: string }> = ({
@@ -252,15 +254,15 @@ export const CheckBalancePage: React.FC = () => {
     );
   }
 
-  /* Exact UI of Image 3: UPI PIN Entry Screen */
+  /* Exact UI of Image 1: Pure White UPI PIN Entry Screen */
   return (
-    <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col justify-between select-none">
+    <div className="min-h-dvh bg-[#FFFFFF] dark:bg-[var(--sp-bg)] flex flex-col justify-between select-none">
       <div>
         {/* Top Row: UPI Logo + Bank Name on left, X button on right */}
-        <header className="px-5 pt-4 pb-3 flex items-start justify-between">
+        <header className="px-5 pt-4 pb-3 flex items-start justify-between border-b border-[#E3E5EE] dark:border-[var(--sp-border)]">
           <div>
             <UpiOfficialMark />
-            <p className="mt-2.5 text-[15px] font-semibold text-[var(--sp-text)]">
+            <p className="mt-2 text-[15px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)]">
               {bank.bankName}
             </p>
           </div>
@@ -268,15 +270,15 @@ export const CheckBalancePage: React.FC = () => {
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Close"
-            className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)]"
+            className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5 stroke-[1.75]" />
           </button>
         </header>
 
-        {/* Soft Lavender Banner matching Image 3 */}
-        <div className="mx-4 mt-1 rounded-2xl bg-[#F3F0FA] dark:bg-[#23202E] px-4 py-3.5 flex items-center justify-between gap-3">
-          <p className="text-[14px] font-medium text-[#1F1F1F] dark:text-[#E3E3E3] leading-snug">
+        {/* Soft Periwinkle Card Banner matching Image 1 */}
+        <div className="mx-4 mt-3 rounded-xl bg-[#E1E4F0] dark:bg-[#232635] px-4 py-3.5 flex items-center justify-between gap-3">
+          <p className="text-[14px] font-semibold text-[#1F1F1F] dark:text-[#E3E3E3] leading-snug">
             You are checking your
             <br />
             account balance
@@ -285,12 +287,12 @@ export const CheckBalancePage: React.FC = () => {
         </div>
 
         {/* Center PIN Prompt & 6 Circular Dots */}
-        <div className="px-6 pt-12 pb-6 flex flex-col items-center text-center">
-          <p className="text-[14px] font-semibold text-[var(--sp-text)]">
-            Enter your PIN
+        <div className="px-6 pt-16 pb-6 flex flex-col items-center text-center">
+          <p className="text-[13px] font-semibold tracking-wide text-[#1F1F1F] dark:text-[var(--sp-text)] uppercase">
+            ENTER 6-DIGIT UPI PIN
           </p>
 
-          <div className="mt-5 flex items-center justify-center gap-3.5">
+          <div className="mt-5 flex items-center justify-center gap-4">
             {Array.from({ length: 6 }).map((_, idx) => {
               const filled = idx < pin.length;
               return (
@@ -299,7 +301,7 @@ export const CheckBalancePage: React.FC = () => {
                   className={`h-4.5 w-4.5 rounded-full border transition-all ${
                     filled
                       ? 'bg-[#1F1F1F] dark:bg-white border-[#1F1F1F] dark:border-white scale-105'
-                      : 'bg-transparent border-[#8E918F]'
+                      : 'bg-transparent border-[#3C4043] dark:border-[#8E918F]'
                   }`}
                 />
               );
@@ -308,14 +310,17 @@ export const CheckBalancePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Warning Line + Soft Keypad matching Image 3 */}
+      {/* Warning Line + Pill Keypad matching Image 1 */}
       <div>
-        <p className="text-center text-[11px] text-[#5F6368] dark:text-[#9AA0A6] pb-3 px-4">
-          Never enter your UPI PIN to receive money
-        </p>
+        <div className="flex items-center justify-center gap-2 pb-3 px-4">
+          <Info className="h-4 w-4 text-[#C68B2C] shrink-0" />
+          <p className="text-[12px] text-[#3C4043] dark:text-[#9AA0A6]">
+            Never enter your UPI PIN to receive money
+          </p>
+        </div>
 
-        <div className="px-2 pb-2 pb-safe">
-          <div className="grid grid-cols-3 gap-1.5">
+        <div className="bg-[#FFFFFF] dark:bg-[var(--sp-surface)] px-3 pt-3 pb-4 pb-safe">
+          <div className="grid grid-cols-3 gap-2.5">
             {KEYS.map((key) => {
               if (key === 'submit') {
                 const ready = pin.length === 6;
@@ -325,14 +330,14 @@ export const CheckBalancePage: React.FC = () => {
                     type="button"
                     disabled={!ready}
                     onClick={() => handleKey('submit')}
-                    aria-label="Submit PIN"
-                    className={`h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                    aria-label="Check balance"
+                    className={`h-13 rounded-full flex items-center justify-center text-[13px] font-semibold tracking-wide transition-opacity ${
                       ready
-                        ? 'bg-[#0B57D0] text-white'
-                        : 'bg-[#F6F5FA] dark:bg-[var(--sp-surface)] text-[#9AA0A6]'
+                        ? 'bg-[#1C2E6B] text-white opacity-100'
+                        : 'bg-[#1C2E6B] text-white opacity-70'
                     }`}
                   >
-                    <Check className="h-5 w-5 stroke-[2.5]" />
+                    CHECK
                   </button>
                 );
               }
@@ -343,9 +348,9 @@ export const CheckBalancePage: React.FC = () => {
                     type="button"
                     onClick={() => handleKey('del')}
                     aria-label="Delete"
-                    className="h-14 rounded-2xl bg-[#F6F5FA] dark:bg-[var(--sp-surface)] flex items-center justify-center text-[var(--sp-text)] active:bg-[#EAE8F2] dark:active:bg-[var(--sp-surface-2)]"
+                    className="h-13 rounded-full bg-[#DCE1EF] dark:bg-[var(--sp-surface-2)] flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] active:brightness-95"
                   >
-                    <Delete className="h-5 w-5" />
+                    <Delete className="h-5 w-5 fill-current stroke-[1.5]" />
                   </button>
                 );
               }
@@ -354,7 +359,7 @@ export const CheckBalancePage: React.FC = () => {
                   key={key}
                   type="button"
                   onClick={() => handleKey(key)}
-                  className="h-14 rounded-2xl bg-[#F6F5FA] dark:bg-[var(--sp-surface)] flex items-center justify-center text-[22px] font-medium text-[var(--sp-text)] active:bg-[#EAE8F2] dark:active:bg-[var(--sp-surface-2)] transition-colors"
+                  className="h-13 rounded-full bg-[#F5F7FB] dark:bg-[var(--sp-surface-2)] flex items-center justify-center text-[22px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] active:bg-[#E4E7F0] dark:active:bg-[var(--sp-surface-3)] transition-colors"
                 >
                   {key}
                 </button>

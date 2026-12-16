@@ -168,7 +168,7 @@ export const CheckBalancePage: React.FC = () => {
           </header>
 
           <div className="px-4 pt-1 pb-4 space-y-6">
-            <h1 className="text-[26px] font-normal text-[var(--sp-text)] px-1">
+            <h1 className="text-[26px] font-bold text-[var(--sp-text)] px-1">
               Bank balance
             </h1>
 
@@ -206,7 +206,7 @@ export const CheckBalancePage: React.FC = () => {
             {/* Transaction history section */}
             <section className="pt-1">
               <div className="flex items-center justify-between px-1 mb-2">
-                <h2 className="text-[21px] font-normal text-[var(--sp-text)]">
+                <h2 className="text-[21px] font-bold text-[var(--sp-text)]">
                   Transaction history
                 </h2>
                 <button

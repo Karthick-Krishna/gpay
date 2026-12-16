@@ -44,7 +44,7 @@ export const MoneyPage: React.FC = () => {
         >
           <MoreVertical className="h-5 w-5" />
         </button>
-        <h1 className="absolute bottom-3 left-5 text-[28px] font-normal text-[#1F1F1F] dark:text-white">
+        <h1 className="absolute bottom-3 left-5 text-[28px] font-bold text-[#1F1F1F] dark:text-white">
           Money
         </h1>
       </div>
@@ -101,7 +101,7 @@ export const MoneyPage: React.FC = () => {
 
         {/* Credit for you Section */}
         <section aria-labelledby="credit-heading">
-          <h2 id="credit-heading" className="text-[22px] font-normal text-[var(--sp-text)] mb-3.5">
+          <h2 id="credit-heading" className="text-[21px] font-bold text-[var(--sp-text)] mb-3.5">
             Credit for you
           </h2>
           <div className="grid grid-cols-2 gap-3">
@@ -162,7 +162,7 @@ export const MoneyPage: React.FC = () => {
         {/* Transaction history Section matching Screenshot 5 */}
         <section id="tx-history-section" aria-labelledby="tx-history-heading">
           <div className="flex items-center justify-between mb-2">
-            <h2 id="tx-history-heading" className="text-[22px] font-normal text-[var(--sp-text)]">
+            <h2 id="tx-history-heading" className="text-[21px] font-bold text-[var(--sp-text)]">
               Transaction history
             </h2>
             <button

@@ -26,7 +26,7 @@ export const SubPageHeader: React.FC<{
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0">
-          <h1 className="text-[19px] font-normal text-[var(--sp-text)] truncate">{title}</h1>
+          <h1 className="text-[19px] font-bold text-[var(--sp-text)] truncate">{title}</h1>
           {subtitle && (
             <p className="text-xs text-[var(--sp-text-muted)] truncate">{subtitle}</p>
           )}
@@ -51,7 +51,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     <div className="min-h-dvh bg-[#EFF2F6] dark:bg-[#0B0C0E] flex flex-col items-center">
       <main
         className={`w-full max-w-[430px] min-h-dvh bg-[var(--sp-bg)] shadow-[0_0_28px_rgba(0,0,0,0.08)] overflow-x-hidden flex flex-col ${
-          showBottomNav ? 'pb-20' : ''
+          showBottomNav ? 'pb-16' : ''
         }`}
       >
         <div className="flex-1">{children}</div>
@@ -63,7 +63,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           aria-label="Bottom navigation"
           className="fixed bottom-0 inset-x-0 mx-auto w-full max-w-[430px] z-40 bg-[var(--sp-bg)] border-t border-[var(--sp-border)]/70 pb-safe"
         >
-          <div className="grid grid-cols-3 px-4 pt-2 pb-1">
+          <div className="grid grid-cols-3 px-4 pt-1.5 pb-0.5">
             <NavLink
               to="/"
               end

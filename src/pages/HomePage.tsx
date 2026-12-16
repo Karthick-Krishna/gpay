@@ -105,8 +105,8 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-full bg-[var(--sp-bg)]">
-      {/* Top Sky-Blue Hero Header exactly matching Screenshot 1 */}
-      <div className="bg-gradient-to-b from-[#BDE0FF] via-[#D8EDFF] to-[var(--sp-bg)] dark:from-[#0D2B4E] dark:via-[#142338] dark:to-[var(--sp-bg)] pt-3 pb-4 px-4">
+      {/* Top Sky-Blue Hero Header */}
+      <div className="bg-gradient-to-b from-[#BDE0FF] via-[#D8EDFF] to-[var(--sp-bg)] dark:from-[#0D2B4E] dark:via-[#142338] dark:to-[var(--sp-bg)] pt-3 pb-3 px-4">
         {/* Search Pill + Top-Right Avatar */}
         <div className="flex items-center gap-3 relative z-30">
           <div className="relative flex-1">
@@ -245,7 +245,7 @@ export const HomePage: React.FC = () => {
           className="mt-4 flex items-center justify-between gap-2 cursor-pointer"
         >
           <div className="pl-1">
-            <h1 className="text-[19px] font-medium leading-snug text-[#1F1F1F] dark:text-white">
+            <h1 className="text-[19px] font-bold leading-snug text-[#1F1F1F] dark:text-white">
               Instant loan with flat
               <br />
               ₹1,000 cashback
@@ -264,7 +264,7 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* Main White Body */}
-      <div className="px-4 pt-2 pb-6 space-y-6">
+      <div className="px-4 pt-1 pb-4 space-y-4">
         {/* 4 Payment Shortcuts */}
         <section aria-label="Payment actions">
           <div className="grid grid-cols-4 gap-2">
@@ -288,8 +288,8 @@ export const HomePage: React.FC = () => {
             })}
           </div>
 
-          {/* Horizontal Scrollable Pill Strip: UPI Lite | Rewards | Tap & Pay */}
-          <div className="mt-5 sp-hscroll gap-2.5 pb-1">
+          {/* Horizontal Scrollable Pill Strip: UPI Lite | Rewards | My QR */}
+          <div className="mt-3.5 sp-hscroll gap-2.5 pb-0.5">
             <button
               type="button"
               onClick={() => navigate('/upi-lite')}
@@ -342,10 +342,10 @@ export const HomePage: React.FC = () => {
 
         {/* People Section */}
         <section aria-labelledby="people-heading">
-          <h2 id="people-heading" className="text-[22px] font-normal text-[var(--sp-text)] mb-4">
+          <h2 id="people-heading" className="text-[21px] font-bold text-[var(--sp-text)] mb-3">
             People
           </h2>
-          <div className="grid grid-cols-4 gap-y-4 gap-x-2">
+          <div className="grid grid-cols-4 gap-y-3 gap-x-2">
             {visiblePeople.map((person) => (
               <button
                 key={person.id}
@@ -380,10 +380,10 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Bills & recharges Section (exact Image 2 layout) */}
+        {/* Bills & recharges Section */}
         <section aria-labelledby="bills-heading">
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="bills-heading" className="text-[22px] font-normal text-[var(--sp-text)]">
+          <div className="flex items-center justify-between mb-3">
+            <h2 id="bills-heading" className="text-[21px] font-bold text-[var(--sp-text)]">
               Bills & recharges
             </h2>
             <button
@@ -442,8 +442,8 @@ export const HomePage: React.FC = () => {
 
         {/* Businesses Section */}
         <section aria-labelledby="businesses-heading">
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="businesses-heading" className="text-[22px] font-normal text-[var(--sp-text)]">
+          <div className="flex items-center justify-between mb-3">
+            <h2 id="businesses-heading" className="text-[21px] font-bold text-[var(--sp-text)]">
               Businesses
             </h2>
             <button
@@ -488,9 +488,9 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Manage Your Money (Authentic Bottom List) */}
-        <section aria-labelledby="manage-money-heading" className="pt-2">
-          <h2 id="manage-money-heading" className="text-[22px] font-normal text-[var(--sp-text)] mb-3">
+        {/* Manage Your Money */}
+        <section aria-labelledby="manage-money-heading" className="pt-1">
+          <h2 id="manage-money-heading" className="text-[21px] font-bold text-[var(--sp-text)] mb-2">
             Manage your money
           </h2>
           <div className="space-y-1">

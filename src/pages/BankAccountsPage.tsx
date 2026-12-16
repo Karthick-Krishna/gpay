@@ -126,7 +126,7 @@ export const BankAccountsPage: React.FC = () => {
       </header>
 
       <div className="px-5 pt-1 pb-8 space-y-6">
-        <h1 className="text-[26px] font-normal text-[var(--sp-text)]">
+        <h1 className="text-[26px] font-bold text-[var(--sp-text)]">
           Payment methods
         </h1>
 

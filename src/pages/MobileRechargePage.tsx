@@ -204,7 +204,7 @@ export const MobileRechargePage: React.FC = () => {
             <div className="scale-75 -mx-1.5 shrink-0">
               <TelecomBadge brand={operator} />
             </div>
-            <h1 className="text-[19px] font-normal text-[var(--sp-text)] truncate">
+            <h1 className="text-[19px] font-bold text-[var(--sp-text)] truncate">
               {operator} Prepaid
             </h1>
           </button>

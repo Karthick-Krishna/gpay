@@ -59,7 +59,7 @@ export const YouPage: React.FC = () => {
 
           <div className="mt-2 flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-[28px] font-normal text-[#1F1F1F] dark:text-white leading-tight">
+              <h1 className="text-[28px] font-bold text-[#1F1F1F] dark:text-white leading-tight">
                 {profile.name}
               </h1>
               <button
@@ -155,7 +155,7 @@ export const YouPage: React.FC = () => {
             onClick={() => navigate('/banks')}
             className="w-full flex items-center justify-between text-left mb-4"
           >
-            <h2 className="text-[17px] font-normal text-[var(--sp-text)]">
+            <h2 className="text-[17px] font-bold text-[var(--sp-text)]">
               Set up payment methods {Math.min(3, setupCount)}/3
             </h2>
             <ChevronRight className="h-5 w-5 text-[#0B57D0] dark:text-[#A8C7FA]" />

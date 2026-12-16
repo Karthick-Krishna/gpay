@@ -99,7 +99,7 @@ const ThreadView: React.FC<ThreadViewProps> = ({
             className="!h-9 !w-9 !text-base !font-normal"
           />
           <div className="min-w-0 ml-1">
-            <h1 className="text-[16px] font-medium text-[var(--sp-text)] truncate leading-snug">
+            <h1 className="text-[16px] font-bold text-[var(--sp-text)] truncate leading-snug">
               {name}
             </h1>
             <p className="text-[12px] text-[var(--sp-text-muted)] truncate leading-tight">

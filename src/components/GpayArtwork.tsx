@@ -81,14 +81,20 @@ export const YouBannerArtwork: React.FC = () => (
 export const TelecomBadge: React.FC<{ brand: 'Jio' | 'BSNL' | 'Vi' | 'Airtel' }> = ({ brand }) => {
   if (brand === 'Jio') {
     return (
-      <div className="h-13 w-13 rounded-full bg-[#0A4DA2] text-white flex items-center justify-center font-bold text-base shadow-xs border border-[#0A4DA2]">
-        Jio
+      <div className="h-13 w-13 rounded-full bg-white border border-[#E0E2E0] p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+        <svg viewBox="0 0 24 24" className="w-full h-full" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#0F4C9C" />
+          <path
+            fill="#FFFFFF"
+            d="M17.587 14.559c-.883 0-1.49-.648-1.49-1.574 0-.912.62-1.56 1.49-1.56s1.491.648 1.491 1.573c0 .897-.634 1.56-1.49 1.56zm.03-5.152c-2.265 0-3.772 1.437-3.772 3.576 0 2.195 1.451 3.604 3.729 3.604 2.264 0 3.755-1.409 3.755-3.59 0-2.153-1.475-3.59-3.713-3.59zM11.78 6.272c-.856 0-1.395.483-1.395 1.243 0 .774.552 1.257 1.435 1.257.857 0 1.395-.483 1.395-1.257 0-.773-.552-1.243-1.435-1.243zm.152 3.204h-.277c-.675 0-1.187.317-1.187 1.285v4.42c0 .98.496 1.284 1.216 1.284h.275c.677 0 1.16-.33 1.16-1.285v-4.419c0-.995-.47-1.285-1.187-1.285zM8.316 7.392h-.4c-.76 0-1.174.43-1.174 1.285v4.13c0 1.063-.36 1.436-1.2 1.436-.662 0-1.201-.29-1.63-.816C3.87 13.373 3 13.786 3 14.81c0 1.104 1.035 1.781 2.955 1.781 2.334 0 3.563-1.173 3.563-3.742V8.675c0-.856-.413-1.283-1.202-1.283z"
+          />
+        </svg>
       </div>
     );
   }
   if (brand === 'Vi') {
     return (
-      <div className="h-13 w-13 rounded-full bg-[#E60000] text-white flex items-center justify-center font-extrabold text-xl tracking-tight relative shadow-xs">
+      <div className="h-13 w-13 rounded-full bg-[#E60000] text-white flex items-center justify-center font-extrabold text-xl tracking-tight relative shrink-0 shadow-xs">
         Vi
         <span className="absolute top-3 right-3.5 h-2 w-2 rounded-full bg-[#FFD500]" />
       </div>
@@ -96,21 +102,45 @@ export const TelecomBadge: React.FC<{ brand: 'Jio' | 'BSNL' | 'Vi' | 'Airtel' }>
   }
   if (brand === 'Airtel') {
     return (
-      <div className="h-13 w-13 rounded-full bg-[#E40000] text-white flex flex-col items-center justify-center shadow-xs">
-        <svg viewBox="0 0 24 16" className="w-6 h-4" fill="none">
-          <path d="M5 12C5 6 12 2 17 5C20 7 18 12 13 11C10 10.5 11 7 14 7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+      <div className="h-13 w-13 rounded-full bg-[#E40000] text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <path
+            fill="#FFFFFF"
+            d="M7.137 23.862c.79 0 1.708-.19 2.751-.554 1.55-.538 2.784-1.281 3.986-2.009l.316-.205a30 30 0 0 0 3.764-2.72 16.57 16.57 0 0 0 5.457-7.529c.395-1.138.949-3.384.268-5.487a7.12 7.12 0 0 0-2.862-3.749c-.158-.126-1.898-1.47-5.203-1.47-3.005 0-6.31 1.107-9.806 3.32l-.11.08-.317.205a20 20 0 0 0-2.309 1.693C1.585 6.813-.091 9.106.004 11.067c.031.79.427 1.534 1.075 2.008a3.47 3.47 0 0 0 2.214.68c1.803 0 3.765-.948 5.109-1.74l.253-.157.696-.443.237-.158c1.898-1.234 3.875-2.515 6.105-3.258a5.3 5.3 0 0 1 1.55-.285 3 3 0 0 1 .664.08 2.11 2.11 0 0 1 1.47 1.106c.523 1.012.396 2.61-.316 4.08a17.9 17.9 0 0 1-4.887 5.836 19.5 19.5 0 0 1-3.194 2.215l-.095.031a9.6 9.6 0 0 1-1.471.696l-.08.032-.41.158c-2.23.57-.87-1.329-.87-1.329.474-.537.98-1.028 1.518-1.502.316-.269.633-.554.933-.854l.064-.063c.395-.38.933-.902.901-1.645-.047-.98-1.075-1.582-2.056-1.613h-.063c-.95 0-1.819.522-2.404.98a7.3 7.3 0 0 0-1.598 1.74c-.6.901-1.85 3.226-.632 5.077.49.743 1.313 1.123 2.42 1.123"
+          />
         </svg>
-        <span className="text-[10px] font-bold leading-none -mt-0.5">airtel</span>
+        <span className="text-[10px] font-bold leading-none -mt-0.5 tracking-tight">airtel</span>
       </div>
     );
   }
   return (
-    <div className="h-13 w-13 rounded-full bg-white border border-[#E0E2E0] flex items-center justify-center shadow-xs">
-      <svg viewBox="0 0 36 36" className="w-9 h-9" fill="none">
-        <circle cx="18" cy="18" r="14" stroke="#CBD5E1" strokeWidth="1.5" />
-        <path d="M9 22 L23 11 L19 19 L27 14 L13 25 L17 17 Z" fill="#0066B2" />
-        <path d="M8 14 C12 9 23 9 27 14" stroke="#E40000" strokeWidth="2" strokeLinecap="round" />
-        <path d="M28 22 C24 27 13 27 9 22" stroke="#E40000" strokeWidth="2" strokeLinecap="round" />
+    <div className="h-13 w-13 rounded-full bg-white border border-[#D8DCE0] flex items-center justify-center shrink-0 shadow-xs">
+      <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="14.5" fill="#D5D8DC" />
+        {/* Top-left to bottom-right red arc */}
+        <path
+          d="M9 28C8.5 18 16 10 26 10.5C30 10.7 33.5 12.2 36 14.5"
+          stroke="#ED1C24"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Bottom-right to top-left blue arc */}
+        <path
+          d="M39 20C39.5 30 32 38 22 37.5C18 37.3 14.5 35.8 12 33.5"
+          stroke="#005BAA"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Red diagonal arrow pointing up-right */}
+        <path
+          d="M11.5 31L26 16.5L23.2 13.7L33 12L31.3 21.8L28.5 19L14 33.5L11.5 31Z"
+          fill="#ED1C24"
+        />
+        {/* Blue diagonal arrow pointing down-left */}
+        <path
+          d="M36.5 17L22 31.5L24.8 34.3L15 36L16.7 26.2L19.5 29L34 14.5L36.5 17Z"
+          fill="#005BAA"
+        />
       </svg>
     </div>
   );

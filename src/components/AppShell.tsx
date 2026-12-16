@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Home, IndianRupee } from 'lucide-react';
+import { ArrowLeft, IndianRupee } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ContactAvatar } from './ContactAvatar';
 
@@ -82,11 +82,28 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       isActive ? 'bg-[var(--sp-primary-container)]' : ''
                     }`}
                   >
-                    <Home
-                      className={`h-5 w-5 ${
-                        isActive ? 'text-[var(--sp-primary)] fill-[var(--sp-primary)]' : ''
-                      }`}
-                    />
+                    {isActive ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5 text-[#041E49] dark:text-[#C2E7FF]"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7H4Z" />
+                      </svg>
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5 text-[var(--sp-text-muted)]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 20.5V9.5L12 3.5l8 6v11h-5.5v-6.5h-5v6.5H4Z" />
+                      </svg>
+                    )}
                   </div>
                   <span className="mt-1">Home</span>
                 </>

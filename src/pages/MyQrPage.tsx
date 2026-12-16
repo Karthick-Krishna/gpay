@@ -16,12 +16,48 @@ import { BottomSheet } from '../components/BottomSheet';
 import { formatINR } from '../utils/format';
 
 const CenterQrRibbonBadge: React.FC = () => (
-  <div className="h-11 w-11 rounded-full bg-white shadow-sm flex items-center justify-center border border-[#F0F2F5]">
-    <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none" aria-hidden="true">
-      <path d="M18.2 6.8c1.5-1.5 4-1.5 5.5 0s1.5 4 0 5.5l-6.6 6.6c-1.5 1.5-4 1.5-5.5 0" stroke="#EA4335" strokeWidth="4.2" strokeLinecap="round" />
-      <path d="M21 15.6c1.5-1.5 1.5-4 0-5.5s-4-1.5-5.5 0l-6.6 6.6c-1.5 1.5-1.5 4 0 5.5" stroke="#FBBC04" strokeWidth="4.2" strokeLinecap="round" />
-      <path d="M13.8 25.2c-1.5 1.5-4 1.5-5.5 0s-1.5-4 0-5.5l6.6-6.6" stroke="#34A853" strokeWidth="4.2" strokeLinecap="round" />
-      <path d="M11 16.4c-1.5 1.5-1.5 4 0 5.5s4 1.5 5.5 0l6.6-6.6" stroke="#4285F4" strokeWidth="4.2" strokeLinecap="round" />
+  <div className="h-12 w-12 rounded-full bg-white shadow-sm flex items-center justify-center border border-[#F0F2F5]">
+    <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" aria-hidden="true">
+      {/* Blue left diagonal ribbon */}
+      <rect
+        x="11"
+        y="9"
+        width="7.5"
+        height="19"
+        rx="3.75"
+        transform="rotate(35 14.75 18.5)"
+        fill="#4285F4"
+      />
+      {/* Green upper-middle ribbon */}
+      <rect
+        x="17.5"
+        y="7.5"
+        width="7.5"
+        height="18"
+        rx="3.75"
+        transform="rotate(35 21.25 16.5)"
+        fill="#34A853"
+      />
+      {/* Yellow lower-middle ribbon */}
+      <rect
+        x="15"
+        y="14.5"
+        width="7.5"
+        height="18"
+        rx="3.75"
+        transform="rotate(35 18.75 23.5)"
+        fill="#FBBC04"
+      />
+      {/* Red right diagonal ribbon */}
+      <rect
+        x="21.5"
+        y="12"
+        width="7.5"
+        height="19"
+        rx="3.75"
+        transform="rotate(35 25.25 21.5)"
+        fill="#EA4335"
+      />
     </svg>
   </div>
 );

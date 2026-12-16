@@ -36,6 +36,7 @@ export const HomePage: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [showAllPeople, setShowAllPeople] = useState(false);
+  const [showAllBusinesses, setShowAllBusinesses] = useState(false);
 
   const unrevealedCards = scratchCards.filter((c) => !c.scratched && !c.expired).length;
 
@@ -43,6 +44,11 @@ export const HomePage: React.FC = () => {
     const active = contacts.filter((c) => !c.isBlocked);
     return showAllPeople ? active : active.slice(0, 7);
   }, [contacts, showAllPeople]);
+
+  const visibleBusinesses = useMemo(
+    () => (showAllBusinesses ? merchants : merchants.slice(0, 7)),
+    [merchants, showAllBusinesses]
+  );
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -449,12 +455,12 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
           <div className="grid grid-cols-4 gap-y-4 gap-x-2">
-            {merchants.slice(0, 7).map((m) => (
+            {visibleBusinesses.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => navigate(`/merchants/${m.id}`)}
-                className="flex flex-col items-center text-center sp-press"
+                className="flex flex-col items-center text-center group sp-press"
               >
                 <ContactAvatar
                   initials={m.initials}
@@ -469,13 +475,15 @@ export const HomePage: React.FC = () => {
             ))}
             <button
               type="button"
-              onClick={() => navigate('/businesses')}
+              onClick={() => setShowAllBusinesses((v) => !v)}
               className="flex flex-col items-center text-center sp-press"
             >
-              <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA]">
-                <ChevronDown className="h-5 w-5" />
+              <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[var(--sp-surface)]">
+                {showAllBusinesses ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
               </div>
-              <span className="mt-1.5 text-[13px] text-[var(--sp-text)]">More</span>
+              <span className="mt-1.5 text-[13px] text-[var(--sp-text)]">
+                {showAllBusinesses ? 'Less' : 'More'}
+              </span>
             </button>
           </div>
         </section>

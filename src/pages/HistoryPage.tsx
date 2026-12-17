@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { Transaction, TransactionCategory } from '../types';
+import { TransactionCategory } from '../types';
 import { SubPageHeader } from '../components/AppShell';
-import { TransactionItem } from '../components/TransactionItem';
+import { MonthlyTransactionList } from '../components/MonthlyTransactionList';
 import { BottomSheet } from '../components/BottomSheet';
-import { formatINR, formatMonthYear } from '../utils/format';
 
 type QuickFilter =
   | 'all'
@@ -80,23 +79,6 @@ export const HistoryPage: React.FC = () => {
       return true;
     });
   }, [transactions, query, quickFilter, dateRange, categoryFilter, minAmount, maxAmount]);
-
-  const groupedByMonth = useMemo(() => {
-    const groups: { month: string; totalSpent: number; items: Transaction[] }[] = [];
-    for (const tx of filtered) {
-      const m = formatMonthYear(tx.timestamp);
-      let g = groups.find((item) => item.month === m);
-      if (!g) {
-        g = { month: m, totalSpent: 0, items: [] };
-        groups.push(g);
-      }
-      g.items.push(tx);
-      if (tx.direction === 'sent' && tx.status === 'success') {
-        g.totalSpent += tx.amount;
-      }
-    }
-    return groups;
-  }, [filtered]);
 
   const quickPills: { id: QuickFilter; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -176,7 +158,7 @@ export const HistoryPage: React.FC = () => {
           ))}
         </div>
 
-        {groupedByMonth.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <Filter className="h-8 w-8 text-[var(--sp-text-subtle)] mx-auto" />
             <p className="text-sm font-medium text-[var(--sp-text)]">No transactions found</p>
@@ -196,23 +178,10 @@ export const HistoryPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="space-y-5">
-            {groupedByMonth.map((group) => (
-              <section key={group.month}>
-                <div className="flex items-center justify-between px-1 mb-1">
-                  <h2 className="text-[16px] font-semibold text-[var(--sp-text)]">{group.month}</h2>
-                  <span className="text-[13px] font-medium text-[var(--sp-text-muted)] tabular-nums">
-                    {formatINR(group.totalSpent)}
-                  </span>
-                </div>
-                <div className="-mx-4">
-                  {group.items.map((tx) => (
-                    <TransactionItem key={tx.id} transaction={tx} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+          <MonthlyTransactionList
+            transactions={filtered}
+            stickyHeaderTopClass="top-[60px]"
+          />
         )}
       </div>
 

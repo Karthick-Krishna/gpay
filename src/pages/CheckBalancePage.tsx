@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { TransactionItem } from '../components/TransactionItem';
+import { MonthlyTransactionList } from '../components/MonthlyTransactionList';
 import { BottomSheet } from '../components/BottomSheet';
 import { UpiOfficialLogo } from '../components/UpiOfficialLogo';
 import { formatINR } from '../utils/format';
@@ -252,11 +252,7 @@ export const CheckBalancePage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="-mx-3">
-                {bankTransactions.map((tx) => (
-                  <TransactionItem key={tx.id} transaction={tx} />
-                ))}
-              </div>
+              <MonthlyTransactionList transactions={bankTransactions} />
             </section>
           </div>
         </div>

@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
+import { getMonthlyCibilSummary } from '../utils/cibil';
 
-const TARGET_SCORE = 732;
 const MIN_SCORE = 300;
 const MAX_SCORE = 900;
 const START_ANGLE = 155;
@@ -38,7 +38,12 @@ const describeArc = (cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 };
 
-const CibilGauge: React.FC<{ score: number; onInfoClick: () => void }> = ({ score, onInfoClick }) => {
+const CibilGauge: React.FC<{
+  score: number;
+  monthLabel: string;
+  rating: string;
+  onInfoClick: () => void;
+}> = ({ score, monthLabel, rating, onInfoClick }) => {
   const [displayScore, setDisplayScore] = useState(MIN_SCORE);
 
   useEffect(() => {
@@ -136,7 +141,7 @@ const CibilGauge: React.FC<{ score: number; onInfoClick: () => void }> = ({ scor
       {/* Center Readout matching screenshot */}
       <div className="absolute inset-x-0 top-[46px] flex flex-col items-center text-center">
         <span className="text-[12px] text-[#5F6368] dark:text-[var(--sp-text-muted)]">
-          Dec 2026
+          {monthLabel}
         </span>
         <span className="mt-0.5 text-[42px] font-normal leading-none tracking-tight text-[#1F1F1F] dark:text-white tabular-nums">
           {displayScore}
@@ -146,7 +151,7 @@ const CibilGauge: React.FC<{ score: number; onInfoClick: () => void }> = ({ scor
           onClick={onInfoClick}
           className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#EDF2FA] dark:bg-[var(--sp-surface)] px-3 py-1 text-[13px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] hover:brightness-95 transition"
         >
-          <span>Good</span>
+          <span>{rating}</span>
           <Info className="h-3.5 w-3.5 text-[#444746] dark:text-[#C4C7C5]" />
         </button>
       </div>
@@ -237,11 +242,24 @@ export const CibilScorePage: React.FC = () => {
   const navigate = useNavigate();
   const { profile, showToast } = useApp();
 
+  const [cibil, setCibil] = useState(() => getMonthlyCibilSummary());
   const [step, setStep] = useState<'form' | 'loading' | 'report'>('form');
   const [fullName, setFullName] = useState(profile.name || 'Karthick');
   const [panNumber, setPanNumber] = useState('');
   const [consent, setConsent] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    const syncMonth = () => setCibil(getMonthlyCibilSummary());
+    window.addEventListener('focus', syncMonth);
+    document.addEventListener('visibilitychange', syncMonth);
+    const interval = window.setInterval(syncMonth, 60000);
+    return () => {
+      window.removeEventListener('focus', syncMonth);
+      document.removeEventListener('visibilitychange', syncMonth);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [bandModalOpen, setBandModalOpen] = useState(false);
@@ -508,9 +526,14 @@ export const CibilScorePage: React.FC = () => {
         </button>
       </header>
 
-      {/* Gauge + Score + Top 15% */}
+      {/* Gauge + Score + Top percentile */}
       <div className="px-4 pt-2">
-        <CibilGauge score={TARGET_SCORE} onInfoClick={() => setBandModalOpen(true)} />
+        <CibilGauge
+          score={cibil.score}
+          monthLabel={cibil.monthLabel}
+          rating={cibil.rating}
+          onInfoClick={() => setBandModalOpen(true)}
+        />
 
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -522,7 +545,7 @@ export const CibilScorePage: React.FC = () => {
           <p>
             Your score is in the{' '}
             <span className="font-semibold underline decoration-[#FABB05]/70 decoration-2 underline-offset-2">
-              top 15%
+              {cibil.percentileText}
             </span>{' '}
             in India as per CIBIL
           </p>
@@ -609,7 +632,7 @@ export const CibilScorePage: React.FC = () => {
             See full report
           </button>
           <p className="mt-2.5 text-[12px] text-[#5F6368] dark:text-[var(--sp-text-muted)]">
-            Next credit report in 30 days
+            Next credit report in {cibil.daysUntilNextReport} {cibil.daysUntilNextReport === 1 ? 'day' : 'days'}
           </p>
         </motion.div>
 
@@ -723,10 +746,31 @@ export const CibilScorePage: React.FC = () => {
       <BottomSheet open={bandModalOpen} onClose={() => setBandModalOpen(false)} title="CIBIL score range">
         <div className="space-y-2.5">
           {[
-            { label: '750 – 900', tag: 'Excellent', color: '#1D7A36' },
-            { label: '700 – 749', tag: 'Good (Your score: 732)', color: '#1D7A36', current: true },
-            { label: '650 – 699', tag: 'Average', color: '#F2AD3D' },
-            { label: '300 – 649', tag: 'Needs improvement', color: '#D95B55' },
+            {
+              label: '750 – 900',
+              tag: cibil.score >= 750 ? `Excellent (Your score: ${cibil.score})` : 'Excellent',
+              color: '#1D7A36',
+              current: cibil.score >= 750,
+            },
+            {
+              label: '700 – 749',
+              tag:
+                cibil.score >= 700 && cibil.score < 750
+                  ? `Good (Your score: ${cibil.score})`
+                  : 'Good',
+              color: '#1D7A36',
+              current: cibil.score >= 700 && cibil.score < 750,
+            },
+            {
+              label: '650 – 699',
+              tag:
+                cibil.score >= 650 && cibil.score < 700
+                  ? `Average (Your score: ${cibil.score})`
+                  : 'Average',
+              color: '#F2AD3D',
+              current: cibil.score >= 650 && cibil.score < 700,
+            },
+            { label: '300 – 649', tag: 'Needs improvement', color: '#D95B55', current: cibil.score < 650 },
           ].map((b) => (
             <div
               key={b.label}
@@ -769,7 +813,7 @@ export const CibilScorePage: React.FC = () => {
                     : '1 Enquiry in last 6 months'}
               </p>
               <p className="text-xs text-[#444746] dark:text-[#C4C7C5] mt-0.5">
-                High positive impact on your CIBIL score of {TARGET_SCORE}.
+                High positive impact on your CIBIL score of {cibil.score}.
               </p>
             </div>
           </div>
@@ -797,7 +841,7 @@ export const CibilScorePage: React.FC = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--sp-text-muted)]">CIBIL Score</span>
-              <span className="font-semibold text-[#1D7A36]">{TARGET_SCORE} / 900</span>
+              <span className="font-semibold text-[#1D7A36]">{cibil.score} / 900</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--sp-text-muted)]">Active Accounts</span>
@@ -809,7 +853,7 @@ export const CibilScorePage: React.FC = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--sp-text-muted)]">Report Date</span>
-              <span className="font-medium text-[var(--sp-text)]">17 Dec 2026</span>
+              <span className="font-medium text-[var(--sp-text)]">{cibil.reportDateLabel}</span>
             </div>
           </div>
           <button
@@ -890,7 +934,7 @@ export const CibilScorePage: React.FC = () => {
       <BottomSheet open={loanSheetOpen} onClose={() => setLoanSheetOpen(false)} title="Instant loans up to ₹8 lakh">
         <div className="space-y-4">
           <p className="text-sm text-[var(--sp-text-muted)] leading-relaxed">
-            Based on your CIBIL score of <strong className="text-[var(--sp-text)]">{TARGET_SCORE}</strong>, you are pre-qualified for instant digital personal loan offers up to ₹8,00,000 with zero physical paperwork.
+            Based on your CIBIL score of <strong className="text-[var(--sp-text)]">{cibil.score}</strong>, you are pre-qualified for instant digital personal loan offers up to ₹8,00,000 with zero physical paperwork.
           </p>
           <button
             type="button"

@@ -11,6 +11,7 @@ import { useApp } from '../context/AppContext';
 import { BankEmblem, MoneyBannerArtwork } from '../components/GpayArtwork';
 import { TransactionItem } from '../components/TransactionItem';
 import { BottomSheet } from '../components/BottomSheet';
+import { getMonthlyCibilSummary } from '../utils/cibil';
 
 export const MoneyPage: React.FC = () => {
   const navigate = useNavigate();
@@ -18,8 +19,18 @@ export const MoneyPage: React.FC = () => {
   const { bankAccounts, transactions, showToast } = useApp();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cibilScore] = useState<number>(732);
+  const [cibil, setCibil] = useState(() => getMonthlyCibilSummary());
   const [creditModal, setCreditModal] = useState<'loan' | 'flex' | null>(null);
+
+  useEffect(() => {
+    const syncMonth = () => setCibil(getMonthlyCibilSummary());
+    window.addEventListener('focus', syncMonth);
+    document.addEventListener('visibilitychange', syncMonth);
+    return () => {
+      window.removeEventListener('focus', syncMonth);
+      document.removeEventListener('visibilitychange', syncMonth);
+    };
+  }, []);
 
   useEffect(() => {
     if (location.hash === '#history') {
@@ -84,7 +95,7 @@ export const MoneyPage: React.FC = () => {
               <div>
                 <p className="text-[16px] font-medium text-[var(--sp-text)]">CIBIL score</p>
                 <p className="text-[13px] text-[var(--sp-text-muted)]">
-                  {cibilScore} • Good
+                  {cibil.score} • {cibil.rating}
                 </p>
               </div>
             </div>

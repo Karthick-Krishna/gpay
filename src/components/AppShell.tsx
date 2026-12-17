@@ -50,7 +50,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
     <div className="min-h-dvh bg-[#EFF2F6] dark:bg-[#0B0C0E] flex flex-col items-center">
       <main
-        className={`w-full max-w-[430px] min-h-dvh bg-[var(--sp-bg)] shadow-[0_0_28px_rgba(0,0,0,0.08)] overflow-x-hidden flex flex-col ${
+        className={`w-full max-w-[430px] min-h-dvh bg-[var(--sp-bg)] shadow-[0_0_28px_rgba(0,0,0,0.08)] overflow-x-clip flex flex-col ${
           showBottomNav ? 'pb-12' : ''
         }`}
       >

@@ -2,12 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
   ChevronDown,
   ChevronRight,
   ChevronUp,
   Gauge,
   History,
+  Landmark,
   Lightbulb,
   Search,
   Tv,
@@ -542,7 +542,7 @@ export const HomePage: React.FC = () => {
               className="w-full flex items-center justify-between py-3 px-2 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
             >
               <span className="flex items-center gap-3.5 text-[15px] font-medium text-[var(--sp-text)]">
-                <Building2 className="h-5 w-5 text-[#0B57D0] dark:text-[#A8C7FA]" />
+                <Landmark className="h-5 w-5 text-[#0B57D0] dark:text-[#A8C7FA]" />
                 Check bank balance
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)]" />

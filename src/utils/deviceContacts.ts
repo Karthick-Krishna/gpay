@@ -1,4 +1,4 @@
-import { Contact } from '../types';
+import { BankAccount, Contact, UpiIdEntry, UpiNumberEntry } from '../types';
 
 const PERM_STORAGE_KEY = 'gpay_contacts_permission_v1';
 
@@ -47,24 +47,20 @@ export async function pickNativeDeviceContact(): Promise<{ name: string; phone: 
   const digits = rawTel.replace(/\D/g, '').slice(-10);
   if (!/^[6-9]\d{9}$/.test(digits)) return null;
 
-  const name = (entry.name?.[0] || `Mobile ${digits}`).trim();
+  const name = (entry.name?.[0] || '').trim();
   return { name, phone: digits };
 }
 
 export interface UpiLookupResult {
   linked: boolean;
   phone: string;
-  name: string;
+  name?: string;
   upiId?: string;
   bankLabel?: string;
   initials: string;
   avatarColor: string;
   matchedContact?: Contact;
 }
-
-const UPI_HANDLES = ['@okhdfcbank', '@oksbi', '@okaxis', '@okicici'];
-const BANK_LABELS = ['HDFC Bank', 'State Bank of India', 'Axis Bank', 'ICICI Bank'];
-const AVATAR_COLORS = ['#0B57D0', '#7B1FA2', '#00796B', '#C62828', '#1565C0', '#6A1B9A'];
 
 function toInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -73,77 +69,80 @@ function toInitials(name: string): string {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
+function inferBankFromUpiHandle(upiId: string): string {
+  const handle = (upiId.split('@')[1] || '').toLowerCase();
+  if (handle.includes('hdfc')) return 'HDFC Bank';
+  if (handle.includes('sbi')) return 'State Bank of India';
+  if (handle.includes('icici')) return 'ICICI Bank';
+  if (handle.includes('axis')) return 'Axis Bank';
+  if (handle.includes('hsbc')) return 'HSBC Bank';
+  if (handle.includes('famapp') || handle.includes('trio')) return 'FamApp / IDFC';
+  if (handle.includes('ybl') || handle.includes('ibl')) return 'YES Bank';
+  return 'Verified UPI Bank';
+}
+
 /**
- * Checks whether a 10-digit Indian mobile number is linked to a UPI ID.
- * Matches existing contacts & user's own UPI number first; numbers ending in 00 or 99
- * simulate unregistered mobile numbers so users can test the "not on UPI" state too.
+ * Verifies whether a 10-digit Indian mobile number is actually linked to a UPI ID.
+ * Checks linked UPI numbers, user's own profile number, and registered contacts.
+ * If no UPI ID is linked to the phone number, returns `{ linked: false }` with no name or UPI ID.
  */
 export function lookupPhoneUpiStatus(
   rawPhone: string,
   contacts: Contact[],
-  hintName?: string,
-  ownPhone = '6379791151',
-  ownName = 'Karthick',
-  ownUpiId = 'k.k.x.777.7.xx@okhdfcbank'
+  options?: {
+    ownPhone?: string;
+    ownName?: string;
+    ownUpiId?: string;
+    upiNumbers?: UpiNumberEntry[];
+    upiIds?: UpiIdEntry[];
+    bankAccounts?: BankAccount[];
+  }
 ): UpiLookupResult {
   const digits = rawPhone.replace(/\D/g, '').slice(-10);
+  const ownDigits = (options?.ownPhone ?? '6379791151').replace(/\D/g, '').slice(-10);
 
-  if (digits === ownPhone.replace(/\D/g, '').slice(-10)) {
+  // 1. Check active user-registered UPI numbers
+  const activeUpiNum = options?.upiNumbers?.find(
+    (u) => u.status === 'active' && u.number.replace(/\D/g, '').slice(-10) === digits
+  );
+  if (activeUpiNum || digits === ownDigits) {
+    const linkedBank = options?.bankAccounts?.find((b) => b.id === activeUpiNum?.linkedBankId);
+    const linkedUpi = options?.upiIds?.find(
+      (u) => u.bankAccountId === activeUpiNum?.linkedBankId && u.isPrimary
+    );
+    const resolvedName = options?.ownName || 'Karthick';
+    const resolvedUpi = linkedUpi?.upiId || options?.ownUpiId || 'k.k.x.777.7.xx@okhdfcbank';
     return {
       linked: true,
       phone: `+91 ${digits}`,
-      name: ownName,
-      upiId: ownUpiId,
-      bankLabel: 'HSBC Bank',
-      initials: toInitials(ownName),
+      name: resolvedName,
+      upiId: resolvedUpi,
+      bankLabel: linkedBank?.bankName || 'HSBC Bank',
+      initials: toInitials(resolvedName),
       avatarColor: '#0B7A75',
     };
   }
 
+  // 2. Check registered UPI contacts
   const matched = contacts.find((c) => c.phone.replace(/\D/g, '').slice(-10) === digits);
-  if (matched) {
+  if (matched && matched.upiId) {
     return {
       linked: true,
       phone: matched.phone,
       name: matched.name,
       upiId: matched.upiId,
-      bankLabel: 'Verified Bank Account',
+      bankLabel: inferBankFromUpiHandle(matched.upiId),
       initials: matched.initials,
       avatarColor: matched.avatarColor,
       matchedContact: matched,
     };
   }
 
-  // Numbers ending in 00 or 99 simulate numbers not yet registered on UPI
-  if (digits.endsWith('00') || digits.endsWith('99')) {
-    const displayName = hintName?.trim() || `+91 ${digits}`;
-    return {
-      linked: false,
-      phone: `+91 ${digits}`,
-      name: displayName,
-      initials: toInitials(displayName),
-      avatarColor: '#5F6368',
-    };
-  }
-
-  const seed = Number(digits.slice(-4) || '1');
-  const handleIdx = seed % UPI_HANDLES.length;
-  const colorIdx = seed % AVATAR_COLORS.length;
-  const displayName = hintName?.trim() || `UPI User ${digits.slice(-4)}`;
-  const slug = hintName
-    ? hintName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '.')
-        .replace(/^\.+|\.+$/g, '')
-    : digits;
-
+  // 3. No UPI ID is linked to this mobile number
   return {
-    linked: true,
+    linked: false,
     phone: `+91 ${digits}`,
-    name: displayName,
-    upiId: `${slug || digits}${UPI_HANDLES[handleIdx]}`,
-    bankLabel: BANK_LABELS[handleIdx],
-    initials: toInitials(displayName),
-    avatarColor: AVATAR_COLORS[colorIdx],
+    initials: '!',
+    avatarColor: '#5F6368',
   };
 }

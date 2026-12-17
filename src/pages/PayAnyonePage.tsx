@@ -44,7 +44,7 @@ export const PayAnyonePage: React.FC = () => {
   const initialQuery = searchParams.get('q') ?? '';
   const initialMode = searchParams.get('mode');
 
-  const { profile, contacts, merchants, bankAccounts, upiLite, simulatePayment, showToast } = useApp();
+  const { profile, contacts, merchants, bankAccounts, upiIds, upiNumbers, upiLite, simulatePayment, showToast } = useApp();
 
   const preselectedContact = useMemo(() => {
     if (!recipientId) return null;
@@ -127,7 +127,7 @@ export const PayAnyonePage: React.FC = () => {
     return { valid: isPhone || isUpi, isPhone, isUpi, raw: q, digits: digitsOnly };
   }, [query]);
 
-  const verifyAndProceedPhone = (rawPhone: string, hintName?: string) => {
+  const verifyAndProceedPhone = (rawPhone: string) => {
     const digits = rawPhone.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(digits)) {
       showToast('Enter a valid 10-digit Indian mobile number', 'error');
@@ -138,17 +138,18 @@ export const PayAnyonePage: React.FC = () => {
     setStep('verifying');
 
     setTimeout(() => {
-      const result = lookupPhoneUpiStatus(
-        digits,
-        contacts,
-        hintName,
-        profile.phone,
-        profile.name,
-        profile.primaryUpiId
-      );
+      const result = lookupPhoneUpiStatus(digits, contacts, {
+        ownPhone: profile.phone,
+        ownName: profile.name,
+        ownUpiId: profile.primaryUpiId,
+        upiNumbers,
+        upiIds,
+        bankAccounts,
+      });
       setLookupResult(result);
 
-      if (!result.linked || !result.upiId) {
+      if (!result.linked || !result.upiId || !result.name) {
+        setSelectedRecipient(null);
         setStep('not_linked');
         return;
       }
@@ -240,7 +241,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone, picked.name);
+          verifyAndProceedPhone(picked.phone);
         }
       } catch {
         // user dismissed native picker; keep synced list open
@@ -263,7 +264,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone, picked.name);
+          verifyAndProceedPhone(picked.phone);
           return;
         }
         showToast('No valid Indian mobile number found on selected contact', 'default');
@@ -341,10 +342,10 @@ export const PayAnyonePage: React.FC = () => {
             <Smartphone className="h-7 w-7 text-[#0B57D0] absolute" />
           </motion.div>
           <p className="mt-5 text-[17px] font-medium text-[var(--sp-text)]">
-            Checking if linked with UPI ID...
+            Verifying banking name &amp; UPI ID...
           </p>
           <p className="mt-1.5 text-[13px] text-[var(--sp-text-muted)]">
-            Verifying {verifyingTarget} across UPI-enabled banks
+            Checking {verifyingTarget} with NPCI UPI registry
           </p>
         </div>
       </div>
@@ -355,24 +356,24 @@ export const PayAnyonePage: React.FC = () => {
     return (
       <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col justify-between">
         <div>
-          <SubPageHeader title="Number not linked" />
+          <SubPageHeader title="No UPI ID linked" />
           <div className="p-6 flex flex-col items-center text-center space-y-4">
             <div className="h-16 w-16 rounded-full bg-[#FCE8E6] text-[#C5221F] flex items-center justify-center">
               <AlertCircle className="h-8 w-8" />
             </div>
             <div>
               <h2 className="text-[20px] font-medium text-[var(--sp-text)]">
-                Not linked to any UPI ID
+                No UPI ID linked
               </h2>
               <p className="text-sm text-[var(--sp-text-muted)] mt-1">
-                {lookupResult.phone} is not registered for UPI payments yet.
+                {lookupResult.phone} is not linked to any UPI ID. Payment cannot be completed to this number via UPI.
               </p>
             </div>
 
             <div className="w-full rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 text-left space-y-1.5 text-xs text-[var(--sp-text-muted)]">
-              <p className="font-semibold text-[var(--sp-text)]">You can still:</p>
-              <p>• Send money directly using their bank account &amp; IFSC</p>
-              <p>• Invite them to link their mobile number with Google Pay</p>
+              <p className="font-semibold text-[var(--sp-text)]">Alternative options:</p>
+              <p>• Transfer directly using their bank account number &amp; IFSC</p>
+              <p>• Invite {lookupResult.phone} to link a bank account on Google Pay</p>
             </div>
           </div>
         </div>
@@ -506,7 +507,7 @@ export const PayAnyonePage: React.FC = () => {
   if (step === 'recipient' && selectedRecipient) {
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-        <SubPageHeader title="UPI Verification" />
+        <SubPageHeader title="Verified UPI Recipient" />
         <div className="p-6 flex flex-col items-center text-center space-y-4">
           <ContactAvatar
             initials={selectedRecipient.initials}
@@ -514,7 +515,12 @@ export const PayAnyonePage: React.FC = () => {
             size="xl"
           />
           <div>
-            <h2 className="text-xl font-bold text-[var(--sp-text)]">{selectedRecipient.name}</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#137333] dark:text-[#81C995]">
+              Verified banking name
+            </p>
+            <h2 className="text-xl font-bold text-[var(--sp-text)] mt-0.5">
+              {selectedRecipient.name}
+            </h2>
             <p className="text-sm font-medium text-[#0B57D0] dark:text-[#A8C7FA] mt-1">
               {selectedRecipient.upiId}
             </p>
@@ -528,7 +534,7 @@ export const PayAnyonePage: React.FC = () => {
           <div className="w-full rounded-2xl bg-[#E6F4EA] dark:bg-[#102A1B] px-4 py-3 flex items-center justify-center gap-2 text-xs font-medium text-[#137333] dark:text-[#81C995]">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>
-              Linked with UPI ID
+              UPI ID linked &amp; verified
               {lookupResult?.bankLabel ? ` • ${lookupResult.bankLabel}` : ''}
             </span>
           </div>
@@ -562,7 +568,13 @@ export const PayAnyonePage: React.FC = () => {
       />
 
       <div className="p-4 space-y-5">
-        <div className="relative">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (isCustomPayable.valid) startCustomPayment();
+          }}
+          className="relative"
+        >
           <Search className="h-4.5 w-4.5 text-[var(--sp-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -582,7 +594,7 @@ export const PayAnyonePage: React.FC = () => {
               <X className="h-4 w-4" />
             </button>
           )}
-        </div>
+        </form>
 
         {/* Device Phone Contact Picker Action */}
         <button
@@ -669,7 +681,7 @@ export const PayAnyonePage: React.FC = () => {
                       <button
                         key={c.id}
                         type="button"
-                        onClick={() => verifyAndProceedPhone(c.phone, c.name)}
+                        onClick={() => verifyAndProceedPhone(c.phone)}
                         className="flex flex-col items-center text-center sp-press"
                       >
                         <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
@@ -699,7 +711,7 @@ export const PayAnyonePage: React.FC = () => {
                       <button
                         key={c.id}
                         type="button"
-                        onClick={() => verifyAndProceedPhone(c.phone, c.name)}
+                        onClick={() => verifyAndProceedPhone(c.phone)}
                         className="w-full flex items-center justify-between gap-3 px-2 py-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
                       >
                         <div className="flex items-center gap-3 min-w-0">

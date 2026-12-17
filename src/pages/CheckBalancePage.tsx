@@ -253,7 +253,7 @@ export const CheckBalancePage: React.FC = () => {
               </div>
 
               <div className="-mx-3">
-                {bankTransactions.slice(0, 3).map((tx) => (
+                {bankTransactions.map((tx) => (
                   <TransactionItem key={tx.id} transaction={tx} />
                 ))}
               </div>

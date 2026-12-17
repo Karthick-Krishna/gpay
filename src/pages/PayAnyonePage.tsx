@@ -100,10 +100,12 @@ export const PayAnyonePage: React.FC = () => {
   const filteredContacts = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return activeContacts;
+    const qDigits = q.replace(/\D/g, '');
     return activeContacts.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.phone.toLowerCase().includes(q) ||
+        (qDigits.length >= 3 && c.phone.replace(/\D/g, '').includes(qDigits)) ||
         c.upiId.toLowerCase().includes(q)
     );
   }, [activeContacts, query]);
@@ -127,7 +129,7 @@ export const PayAnyonePage: React.FC = () => {
     return { valid: isPhone || isUpi, isPhone, isUpi, raw: q, digits: digitsOnly };
   }, [query]);
 
-  const verifyAndProceedPhone = (rawPhone: string) => {
+  const verifyAndProceedPhone = (rawPhone: string, hintName?: string) => {
     const digits = rawPhone.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(digits)) {
       showToast('Enter a valid 10-digit Indian mobile number', 'error');
@@ -139,6 +141,7 @@ export const PayAnyonePage: React.FC = () => {
 
     setTimeout(() => {
       const result = lookupPhoneUpiStatus(digits, contacts, {
+        hintName,
         ownPhone: profile.phone,
         ownName: profile.name,
         ownUpiId: profile.primaryUpiId,
@@ -241,7 +244,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone);
+          verifyAndProceedPhone(picked.phone, picked.name);
         }
       } catch {
         // user dismissed native picker; keep synced list open
@@ -264,7 +267,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone);
+          verifyAndProceedPhone(picked.phone, picked.name);
           return;
         }
         showToast('No valid Indian mobile number found on selected contact', 'default');
@@ -276,12 +279,31 @@ export const PayAnyonePage: React.FC = () => {
     }
   };
 
-  // Auto-open permission prompt if entering via Pay phone number mode with prompt pending
+  // Auto-open permission prompt if entering via Pay phone number mode with prompt pending,
+  // or auto-verify when coming from Home search (?q=<phone or UPI ID>)
   useEffect(() => {
+    const trimmed = initialQuery.trim();
+    if (trimmed) {
+      const digits = trimmed.replace(/\D/g, '').slice(-10);
+      const looksLikePhone =
+        /^[6-9]\d{9}$/.test(digits) && trimmed.replace(/[\s+\-()]/g, '').length <= 13;
+      const looksLikeUpi = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(trimmed);
+      if (looksLikePhone) {
+        setPermPromptOpen(false);
+        verifyAndProceedPhone(digits);
+        return;
+      }
+      if (looksLikeUpi) {
+        setPermPromptOpen(false);
+        verifyDirectUpiId(trimmed);
+        return;
+      }
+    }
     if (initialMode === 'phone' && contactsPerm === 'prompt') {
       setPermPromptOpen(true);
     }
-  }, [initialMode, contactsPerm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const parsedAmount = Number(amountStr || '0');
   const activeBank = bankAccounts.find((b) => b.id === source.bankId) ?? defaultBank;

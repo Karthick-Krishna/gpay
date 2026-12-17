@@ -53,12 +53,14 @@ export const HomePage: React.FC = () => {
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
+    const qDigits = q.replace(/\D/g, '');
 
     const matchedContacts = contacts.filter(
       (c) =>
         !c.isBlocked &&
         (c.name.toLowerCase().includes(q) ||
           c.phone.toLowerCase().includes(q) ||
+          (qDigits.length >= 3 && c.phone.replace(/\D/g, '').includes(qDigits)) ||
           c.upiId.toLowerCase().includes(q))
     );
     const matchedMerchants = merchants.filter(
@@ -154,16 +156,34 @@ export const HomePage: React.FC = () => {
               searchResults.merchants.length === 0 &&
               searchResults.transactions.length === 0 ? (
               <div className="p-4 text-center space-y-2">
-                <p className="text-sm text-[var(--sp-text-muted)]">
-                  No contacts found for “{query}”
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/pay?q=${encodeURIComponent(query)}`)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] px-4 py-1.5 text-xs font-semibold"
-                >
-                  Pay “{query}” on UPI <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                {/^[6-9]\d{9}$/.test(query.replace(/\D/g, '').slice(-10)) &&
+                query.replace(/[\s+\-()]/g, '').length <= 13 ? (
+                  <>
+                    <p className="text-sm text-[var(--sp-text)] font-medium">
+                      +91 {query.replace(/\D/g, '').slice(-10)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/pay?q=${encodeURIComponent(query)}`)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] px-4 py-1.5 text-xs font-semibold"
+                    >
+                      Verify UPI ID &amp; Pay <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-[var(--sp-text-muted)]">
+                      No contacts found for “{query}”
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/pay?q=${encodeURIComponent(query)}`)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] px-4 py-1.5 text-xs font-semibold"
+                    >
+                      Pay “{query}” on UPI <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
               <>

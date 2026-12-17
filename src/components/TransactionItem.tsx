@@ -48,16 +48,17 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({ transaction })
             initials={transaction.counterpartyInitials}
             color={transaction.counterpartyColor}
             size="md"
-            className="!h-11 !w-11"
+            className="!h-10 !w-10"
+            circleClassName="!text-[17px] !font-normal"
           />
         )}
 
         <div className="min-w-0">
-          <p className="text-[16px] font-semibold text-[var(--sp-text)] truncate">
+          <p className="text-[16px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
             {transaction.counterpartyName}
           </p>
           <div className="flex items-center gap-2 mt-0.5">
-            <p className="text-[13.5px] font-medium text-[var(--sp-text-muted)] truncate">
+            <p className="text-[13.5px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] truncate">
               {formatGpayDate(transaction.timestamp)}
             </p>
             {transaction.status === 'failed' && (
@@ -76,7 +77,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({ transaction })
 
       <div className="text-right shrink-0">
         <p
-          className={`text-[16.5px] font-semibold tabular-nums ${
+          className={`text-[15.5px] font-medium tabular-nums ${
             transaction.status === 'failed'
               ? 'text-[var(--sp-text-subtle)] line-through'
               : isReceived

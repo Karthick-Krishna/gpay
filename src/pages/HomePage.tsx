@@ -410,7 +410,7 @@ export const HomePage: React.FC = () => {
                   </span>
                 )}
                 <TelecomBadge brand={op.brand} />
-                <span className="mt-1.5 text-[12px] text-[var(--sp-text)] leading-tight">
+                <span className="mt-1.5 text-[12px] font-medium text-[var(--sp-text)] leading-tight">
                   {op.name}
                 </span>
               </button>
@@ -431,7 +431,7 @@ export const HomePage: React.FC = () => {
                   <div className="h-13 w-13 rounded-full bg-[#D3E3FD] dark:bg-[#004A77] text-[#041E49] dark:text-[#C2E7FF] flex items-center justify-center">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <span className="mt-1.5 text-[12px] text-[var(--sp-text)] whitespace-pre-line leading-tight">
+                  <span className="mt-1.5 text-[12px] font-medium text-[var(--sp-text)] whitespace-pre-line leading-tight">
                     {item.label}
                   </span>
                 </button>

@@ -24,6 +24,13 @@ import {
   PaymentAccountSheet,
   PaymentResultScreen,
 } from '../components/PaymentFlowScreens';
+import {
+  ContactsPermissionState,
+  getStoredContactsPermission,
+  isNativeContactPickerSupported,
+  pickNativeDeviceContact,
+  setStoredContactsPermission,
+} from '../utils/deviceContacts';
 
 const OPERATORS: RechargePlan['operator'][] = ['Jio', 'Airtel', 'Vi', 'BSNL'];
 const PLAN_TABS: RechargePlan['category'][] = [
@@ -113,6 +120,10 @@ export const MobileRechargePage: React.FC = () => {
   const [detailPlan, setDetailPlan] = useState<RechargePlan | null>(null);
 
   const [contactsModalOpen, setContactsModalOpen] = useState(false);
+  const [permPromptOpen, setPermPromptOpen] = useState(false);
+  const [contactsPerm, setContactsPerm] = useState<ContactsPermissionState>(() =>
+    getStoredContactsPermission()
+  );
   const [circleModalOpen, setCircleModalOpen] = useState(false);
   const [operatorModalOpen, setOperatorModalOpen] = useState(false);
   const [numberModalOpen, setNumberModalOpen] = useState(false);
@@ -155,6 +166,43 @@ export const MobileRechargePage: React.FC = () => {
       setStep('plans');
       showToast(`SIM verified: ${resolvedOperator} • ${detected.circle}`, 'success');
     }, 750);
+  };
+
+  const handleOpenContacts = async () => {
+    if (contactsPerm !== 'granted') {
+      setPermPromptOpen(true);
+      return;
+    }
+    if (isNativeContactPickerSupported()) {
+      try {
+        const picked = await pickNativeDeviceContact();
+        if (picked) {
+          verifySimCarrier(picked.phone);
+          return;
+        }
+      } catch {
+        // fallback to synced contacts sheet
+      }
+    }
+    setContactsModalOpen(true);
+  };
+
+  const handleGrantContacts = async () => {
+    setStoredContactsPermission('granted');
+    setContactsPerm('granted');
+    setPermPromptOpen(false);
+    if (isNativeContactPickerSupported()) {
+      try {
+        const picked = await pickNativeDeviceContact();
+        if (picked) {
+          verifySimCarrier(picked.phone);
+          return;
+        }
+      } catch {
+        // fallback
+      }
+    }
+    setContactsModalOpen(true);
   };
 
   useEffect(() => {
@@ -298,7 +346,7 @@ export const MobileRechargePage: React.FC = () => {
               />
               <button
                 type="button"
-                onClick={() => setContactsModalOpen(true)}
+                onClick={handleOpenContacts}
                 aria-label="Pick from contacts"
                 className="h-9 w-9 rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] flex items-center justify-center shrink-0"
               >
@@ -428,6 +476,47 @@ export const MobileRechargePage: React.FC = () => {
                 </button>
               );
             })}
+          </div>
+        </BottomSheet>
+
+        {/* Device Contacts Permission Prompt */}
+        <BottomSheet
+          open={permPromptOpen}
+          onClose={() => setPermPromptOpen(false)}
+          title="Contacts permission"
+        >
+          <div className="space-y-4 py-1 text-center">
+            <div className="h-14 w-14 rounded-full bg-[#D3E3FD] text-[#0B57D0] flex items-center justify-center mx-auto">
+              <Users className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-[var(--sp-text)]">
+                Allow Google Pay to access your contacts?
+              </h3>
+              <p className="text-xs text-[var(--sp-text-muted)] mt-1.5 leading-relaxed">
+                Read phone numbers directly from your device contacts and verify the SIM carrier automatically.
+              </p>
+            </div>
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setStoredContactsPermission('denied');
+                  setContactsPerm('denied');
+                  setPermPromptOpen(false);
+                }}
+                className="flex-1 rounded-full border border-[var(--sp-border)] py-2.5 text-sm font-medium text-[var(--sp-text)]"
+              >
+                Don&apos;t allow
+              </button>
+              <button
+                type="button"
+                onClick={handleGrantContacts}
+                className="flex-1 rounded-full bg-[#0B57D0] text-white py-2.5 text-sm font-semibold"
+              >
+                Allow
+              </button>
+            </div>
           </div>
         </BottomSheet>
       </div>

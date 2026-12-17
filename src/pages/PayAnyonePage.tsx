@@ -1,16 +1,41 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AtSign, ChevronDown, Search, ShieldCheck, UserPlus, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  AlertCircle,
+  AtSign,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  Contact2,
+  Phone,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Contact, PaymentSourceType, Transaction, TransactionStatus } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { ContactAvatar } from '../components/ContactAvatar';
 import { PaymentKeypad } from '../components/PaymentKeypad';
+import { BottomSheet } from '../components/BottomSheet';
 import {
   ConfirmationScreen,
   PaymentAccountSheet,
   PaymentResultScreen,
 } from '../components/PaymentFlowScreens';
+import {
+  ContactsPermissionState,
+  getStoredContactsPermission,
+  isNativeContactPickerSupported,
+  lookupPhoneUpiStatus,
+  pickNativeDeviceContact,
+  setStoredContactsPermission,
+  UpiLookupResult,
+} from '../utils/deviceContacts';
 
 export const PayAnyonePage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,7 +44,7 @@ export const PayAnyonePage: React.FC = () => {
   const initialQuery = searchParams.get('q') ?? '';
   const initialMode = searchParams.get('mode');
 
-  const { contacts, merchants, bankAccounts, upiLite, simulatePayment, showToast } = useApp();
+  const { profile, contacts, merchants, bankAccounts, upiLite, simulatePayment, showToast } = useApp();
 
   const preselectedContact = useMemo(() => {
     if (!recipientId) return null;
@@ -39,9 +64,19 @@ export const PayAnyonePage: React.FC = () => {
     return null;
   }, [recipientId, contacts, merchants]);
 
-  const [step, setStep] = useState<'pick' | 'recipient' | 'amount' | 'confirm' | 'result'>(
-    preselectedContact ? 'amount' : 'pick'
+  const [contactsPerm, setContactsPerm] = useState<ContactsPermissionState>(() =>
+    getStoredContactsPermission()
   );
+  const [permPromptOpen, setPermPromptOpen] = useState<boolean>(
+    () => !preselectedContact && getStoredContactsPermission() === 'prompt'
+  );
+
+  const [step, setStep] = useState<
+    'pick' | 'verifying' | 'not_linked' | 'recipient' | 'amount' | 'confirm' | 'result'
+  >(preselectedContact ? 'amount' : 'pick');
+
+  const [verifyingTarget, setVerifyingTarget] = useState<string>('');
+  const [lookupResult, setLookupResult] = useState<UpiLookupResult | null>(null);
   const [selectedRecipient, setSelectedRecipient] = useState<Contact | null>(preselectedContact);
   const [query, setQuery] = useState(initialQuery);
   const [amountStr, setAmountStr] = useState('');
@@ -86,29 +121,166 @@ export const PayAnyonePage: React.FC = () => {
 
   const isCustomPayable = useMemo(() => {
     const q = query.trim();
-    const isPhone = /^(\+91)?\s?[6-9]\d{9}$/.test(q.replace(/\s+/g, ''));
+    const digitsOnly = q.replace(/\D/g, '').slice(-10);
+    const isPhone = /^(\+91)?[\s-]?[6-9]\d{9}$/.test(q.replace(/\s+/g, '')) || (/^[6-9]\d{9}$/.test(digitsOnly) && q.replace(/[\s+\-()]/g, '').length <= 12);
     const isUpi = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(q);
-    return { valid: isPhone || isUpi, isPhone, isUpi, raw: q };
+    return { valid: isPhone || isUpi, isPhone, isUpi, raw: q, digits: digitsOnly };
   }, [query]);
 
+  const verifyAndProceedPhone = (rawPhone: string, hintName?: string) => {
+    const digits = rawPhone.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      showToast('Enter a valid 10-digit Indian mobile number', 'error');
+      return;
+    }
+
+    setVerifyingTarget(`+91 ${digits}`);
+    setStep('verifying');
+
+    setTimeout(() => {
+      const result = lookupPhoneUpiStatus(
+        digits,
+        contacts,
+        hintName,
+        profile.phone,
+        profile.name,
+        profile.primaryUpiId
+      );
+      setLookupResult(result);
+
+      if (!result.linked || !result.upiId) {
+        setStep('not_linked');
+        return;
+      }
+
+      const recipientObj: Contact = result.matchedContact ?? {
+        id: `upi-phone-${digits}`,
+        name: result.name,
+        phone: result.phone,
+        upiId: result.upiId,
+        avatarColor: result.avatarColor,
+        initials: result.initials,
+      };
+      setSelectedRecipient(recipientObj);
+      setStep('recipient');
+    }, 750);
+  };
+
+  const verifyDirectUpiId = (upiId: string) => {
+    const cleaned = upiId.trim();
+    setVerifyingTarget(cleaned);
+    setStep('verifying');
+
+    setTimeout(() => {
+      const matched = contacts.find((c) => c.upiId.toLowerCase() === cleaned.toLowerCase());
+      const namePart = cleaned.split('@')[0].replace(/[._-]+/g, ' ');
+      const titleName =
+        matched?.name ||
+        namePart
+          .split(' ')
+          .filter(Boolean)
+          .map((w) => w[0].toUpperCase() + w.slice(1))
+          .join(' ') ||
+        'UPI Recipient';
+      const initials =
+        matched?.initials ||
+        titleName
+          .split(' ')
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join('')
+          .toUpperCase() ||
+        'UP';
+
+      setLookupResult({
+        linked: true,
+        phone: matched?.phone || '',
+        name: titleName,
+        upiId: cleaned,
+        bankLabel: 'Verified UPI Handle',
+        initials,
+        avatarColor: matched?.avatarColor || '#0B57D0',
+        matchedContact: matched,
+      });
+
+      setSelectedRecipient(
+        matched ?? {
+          id: `custom-${Date.now()}`,
+          name: titleName,
+          phone: '',
+          upiId: cleaned,
+          avatarColor: '#0B57D0',
+          initials,
+        }
+      );
+      setStep('recipient');
+    }, 650);
+  };
+
   const startCustomPayment = () => {
-    const raw = query.trim();
     if (!isCustomPayable.valid) {
       showToast('Enter a valid 10-digit Indian mobile number or UPI ID', 'error');
       return;
     }
-    const label = isCustomPayable.isPhone ? `Mobile ${raw}` : raw.split('@')[0];
-    const custom: Contact = {
-      id: `custom-${Date.now()}`,
-      name: label,
-      phone: isCustomPayable.isPhone ? raw : '',
-      upiId: isCustomPayable.isUpi ? raw : `${raw.replace(/\D/g, '')}@setupay`,
-      avatarColor: '#0B57D0',
-      initials: label.slice(0, 2).toUpperCase(),
-    };
-    setSelectedRecipient(custom);
-    setStep('recipient');
+    if (isCustomPayable.isPhone) {
+      verifyAndProceedPhone(isCustomPayable.digits);
+    } else {
+      verifyDirectUpiId(isCustomPayable.raw);
+    }
   };
+
+  const handleAllowContactsPermission = async () => {
+    setStoredContactsPermission('granted');
+    setContactsPerm('granted');
+    setPermPromptOpen(false);
+    showToast('Contacts permission granted', 'success');
+
+    // If browser supports native Contact Picker API (Android Chrome), launch it automatically
+    if (isNativeContactPickerSupported()) {
+      try {
+        const picked = await pickNativeDeviceContact();
+        if (picked) {
+          verifyAndProceedPhone(picked.phone, picked.name);
+        }
+      } catch {
+        // user dismissed native picker; keep synced list open
+      }
+    }
+  };
+
+  const handleDenyContactsPermission = () => {
+    setStoredContactsPermission('denied');
+    setContactsPerm('denied');
+    setPermPromptOpen(false);
+  };
+
+  const handlePickFromDevice = async () => {
+    if (contactsPerm !== 'granted') {
+      setPermPromptOpen(true);
+      return;
+    }
+    if (isNativeContactPickerSupported()) {
+      try {
+        const picked = await pickNativeDeviceContact();
+        if (picked) {
+          verifyAndProceedPhone(picked.phone, picked.name);
+          return;
+        }
+        showToast('No valid Indian mobile number found on selected contact', 'default');
+      } catch {
+        // user cancelled native picker
+      }
+    } else {
+      showToast('Select any synced contact below or enter a 10-digit phone number', 'default');
+    }
+  };
+
+  // Auto-open permission prompt if entering via Pay phone number mode with prompt pending
+  useEffect(() => {
+    if (initialMode === 'phone' && contactsPerm === 'prompt') {
+      setPermPromptOpen(true);
+    }
+  }, [initialMode, contactsPerm]);
 
   const parsedAmount = Number(amountStr || '0');
   const activeBank = bankAccounts.find((b) => b.id === source.bankId) ?? defaultBank;
@@ -148,6 +320,91 @@ export const PayAnyonePage: React.FC = () => {
         onDone={() => navigate('/')}
         onRetry={() => setStep('confirm')}
       />
+    );
+  }
+
+  if (step === 'verifying') {
+    return (
+      <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col">
+        <SubPageHeader title="Checking UPI ID" />
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+          <motion.div
+            initial={{ scale: 0.92, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="relative flex items-center justify-center"
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ repeat: Infinity, duration: 1.15, ease: 'linear' }}
+              className="h-20 w-20 rounded-full border-[3.5px] border-[#E1E8F5] border-t-[#0B57D0]"
+            />
+            <Smartphone className="h-7 w-7 text-[#0B57D0] absolute" />
+          </motion.div>
+          <p className="mt-5 text-[17px] font-medium text-[var(--sp-text)]">
+            Checking if linked with UPI ID...
+          </p>
+          <p className="mt-1.5 text-[13px] text-[var(--sp-text-muted)]">
+            Verifying {verifyingTarget} across UPI-enabled banks
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'not_linked' && lookupResult) {
+    return (
+      <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col justify-between">
+        <div>
+          <SubPageHeader title="Number not linked" />
+          <div className="p-6 flex flex-col items-center text-center space-y-4">
+            <div className="h-16 w-16 rounded-full bg-[#FCE8E6] text-[#C5221F] flex items-center justify-center">
+              <AlertCircle className="h-8 w-8" />
+            </div>
+            <div>
+              <h2 className="text-[20px] font-medium text-[var(--sp-text)]">
+                Not linked to any UPI ID
+              </h2>
+              <p className="text-sm text-[var(--sp-text-muted)] mt-1">
+                {lookupResult.phone} is not registered for UPI payments yet.
+              </p>
+            </div>
+
+            <div className="w-full rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 text-left space-y-1.5 text-xs text-[var(--sp-text-muted)]">
+              <p className="font-semibold text-[var(--sp-text)]">You can still:</p>
+              <p>• Send money directly using their bank account &amp; IFSC</p>
+              <p>• Invite them to link their mobile number with Google Pay</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => navigate('/bank-transfer')}
+            className="w-full rounded-full bg-[#0B57D0] text-white py-3.5 text-sm font-medium inline-flex items-center justify-center gap-2 sp-press"
+          >
+            <Building2 className="h-4 w-4" />
+            Pay via bank transfer
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              showToast(`Invite sent to ${lookupResult.phone}`, 'success');
+              setStep('pick');
+            }}
+            className="w-full rounded-full border border-[var(--sp-border)] py-3 text-sm font-medium text-[var(--sp-text)] hover:bg-[var(--sp-surface)]"
+          >
+            Invite to Google Pay
+          </button>
+          <button
+            type="button"
+            onClick={() => setStep('pick')}
+            className="w-full py-2.5 text-sm font-medium text-[#0B57D0]"
+          >
+            Try another phone number
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -248,8 +505,8 @@ export const PayAnyonePage: React.FC = () => {
 
   if (step === 'recipient' && selectedRecipient) {
     return (
-      <div>
-        <SubPageHeader title="Recipient Details" />
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <SubPageHeader title="UPI Verification" />
         <div className="p-6 flex flex-col items-center text-center space-y-4">
           <ContactAvatar
             initials={selectedRecipient.initials}
@@ -258,7 +515,7 @@ export const PayAnyonePage: React.FC = () => {
           />
           <div>
             <h2 className="text-xl font-bold text-[var(--sp-text)]">{selectedRecipient.name}</h2>
-            <p className="text-sm text-[var(--sp-text-muted)] mt-0.5">
+            <p className="text-sm font-medium text-[#0B57D0] dark:text-[#A8C7FA] mt-1">
               {selectedRecipient.upiId}
             </p>
             {selectedRecipient.phone && (
@@ -267,16 +524,20 @@ export const PayAnyonePage: React.FC = () => {
               </p>
             )}
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-success-bg)] text-[var(--sp-success)] px-3 py-1 text-xs font-medium">
-            <ShieldCheck className="h-4 w-4" />
-            Verified UPI Recipient
-          </span>
 
-          <div className="w-full pt-4 space-y-2.5">
+          <div className="w-full rounded-2xl bg-[#E6F4EA] dark:bg-[#102A1B] px-4 py-3 flex items-center justify-center gap-2 text-xs font-medium text-[#137333] dark:text-[#81C995]">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>
+              Linked with UPI ID
+              {lookupResult?.bankLabel ? ` • ${lookupResult.bankLabel}` : ''}
+            </span>
+          </div>
+
+          <div className="w-full pt-3 space-y-2.5">
             <button
               type="button"
               onClick={() => setStep('amount')}
-              className="w-full rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] py-3.5 font-semibold text-sm sp-press"
+              className="w-full rounded-full bg-[#0B57D0] text-white py-3.5 font-semibold text-sm sp-press"
             >
               Pay {selectedRecipient.name.split(' ')[0]}
             </button>
@@ -289,7 +550,7 @@ export const PayAnyonePage: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -297,7 +558,7 @@ export const PayAnyonePage: React.FC = () => {
     <div>
       <SubPageHeader
         title={initialMode === 'upi' ? 'Pay UPI ID or Phone' : 'Pay anyone'}
-        subtitle="Search name, phone number or UPI ID"
+        subtitle="Verify phone number & linked UPI ID"
       />
 
       <div className="p-4 space-y-5">
@@ -308,7 +569,7 @@ export const PayAnyonePage: React.FC = () => {
             autoFocus={initialMode === 'upi'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter name, 10-digit mobile, or UPI ID"
+            placeholder="Enter phone number, name, or UPI ID"
             className="w-full h-12 rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] pl-10 pr-9 text-sm text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none"
           />
           {query && (
@@ -323,6 +584,32 @@ export const PayAnyonePage: React.FC = () => {
           )}
         </div>
 
+        {/* Device Phone Contact Picker Action */}
+        <button
+          type="button"
+          onClick={handlePickFromDevice}
+          className="w-full flex items-center justify-between rounded-2xl border border-[var(--sp-border)] bg-[#F0F4F9] dark:bg-[var(--sp-surface)] px-4 py-3 text-left sp-press"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-[#D3E3FD] text-[#041E49] flex items-center justify-center shrink-0">
+              <Contact2 className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-[var(--sp-text)]">
+                {contactsPerm === 'granted'
+                  ? 'Pick number from device contacts'
+                  : 'Allow device contacts access'}
+              </p>
+              <p className="text-xs text-[var(--sp-text-muted)]">
+                {contactsPerm === 'granted'
+                  ? 'Auto-check if phone number is linked with UPI'
+                  : 'Permission needed to read phone numbers from device'}
+              </p>
+            </div>
+          </div>
+          <Phone className="h-4 w-4 text-[#0B57D0]" />
+        </button>
+
         {isCustomPayable.valid && (
           <button
             type="button"
@@ -334,77 +621,145 @@ export const PayAnyonePage: React.FC = () => {
                 {isCustomPayable.isUpi ? <AtSign className="h-5 w-5" /> : <UserPlus className="h-5 w-5" />}
               </div>
               <div>
-                <p className="text-sm font-semibold">Pay “{isCustomPayable.raw}”</p>
-                <p className="text-xs opacity-80">Pay via UPI</p>
+                <p className="text-sm font-semibold">
+                  {isCustomPayable.isPhone
+                    ? `Verify & Pay +91 ${isCustomPayable.digits}`
+                    : `Verify & Pay “${isCustomPayable.raw}”`}
+                </p>
+                <p className="text-xs opacity-80">Check linked UPI ID &amp; pay</p>
               </div>
             </div>
-            <span className="text-xs font-semibold">Pay →</span>
+            <span className="text-xs font-semibold">Verify →</span>
           </button>
         )}
 
-        {/* Recent Contacts */}
-        {!query && (
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)] mb-3">
-              Recents
-            </h2>
-            <div className="grid grid-cols-4 gap-3">
-              {activeContacts
-                .filter((c) => c.isRecent)
-                .slice(0, 4)
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => navigate(`/contacts/${c.id}`)}
-                    className="flex flex-col items-center text-center sp-press"
-                  >
-                    <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
-                    <span className="mt-1.5 text-xs font-medium text-[var(--sp-text)] line-clamp-1">
-                      {c.name.split(' ')[0]}
-                    </span>
-                  </button>
-                ))}
+        {/* Contacts locked banner if permission denied */}
+        {contactsPerm !== 'granted' ? (
+          <div className="rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-5 text-center space-y-3">
+            <Users className="h-8 w-8 text-[#0B57D0] mx-auto" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--sp-text)]">
+                Device contacts permission required
+              </p>
+              <p className="text-xs text-[var(--sp-text-muted)] mt-1">
+                Grant permission to view device phone numbers and automatically verify which ones are linked with a UPI ID.
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setPermPromptOpen(true)}
+              className="rounded-full bg-[#0B57D0] text-white px-5 py-2 text-xs font-semibold"
+            >
+              Allow contacts access
+            </button>
           </div>
-        )}
-
-        {/* Alphabetical Contact List */}
-        <div className="space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)]">
-            All contacts ({filteredContacts.length})
-          </h2>
-          {groupedAlphabetical.length === 0 ? (
-            <p className="text-sm text-[var(--sp-text-muted)] text-center py-8">
-              No matching contacts. Type a 10-digit number or UPI ID above to simulate a new payment.
-            </p>
-          ) : (
-            groupedAlphabetical.map(([letter, items]) => (
-              <div key={letter} className="space-y-1">
-                <p className="text-xs font-bold text-[var(--sp-primary)] px-2">{letter}</p>
-                {items.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => navigate(`/contacts/${c.id}`)}
-                    className="w-full flex items-center justify-between gap-3 px-2 py-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <ContactAvatar initials={c.initials} color={c.avatarColor} size="sm" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-[var(--sp-text)] truncate">{c.name}</p>
-                        <p className="text-xs text-[var(--sp-text-muted)] truncate">
-                          {c.phone} • {c.upiId}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
+        ) : (
+          <>
+            {/* Recent Contacts */}
+            {!query && (
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)] mb-3">
+                  Recents
+                </h2>
+                <div className="grid grid-cols-4 gap-3">
+                  {activeContacts
+                    .filter((c) => c.isRecent)
+                    .slice(0, 4)
+                    .map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => verifyAndProceedPhone(c.phone, c.name)}
+                        className="flex flex-col items-center text-center sp-press"
+                      >
+                        <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
+                        <span className="mt-1.5 text-xs font-medium text-[var(--sp-text)] line-clamp-1">
+                          {c.name.split(' ')[0]}
+                        </span>
+                      </button>
+                    ))}
+                </div>
               </div>
-            ))
-          )}
-        </div>
+            )}
+
+            {/* Alphabetical Contact List */}
+            <div className="space-y-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)]">
+                Device &amp; synced contacts ({filteredContacts.length})
+              </h2>
+              {groupedAlphabetical.length === 0 ? (
+                <p className="text-sm text-[var(--sp-text-muted)] text-center py-8">
+                  No matching contacts. Type a 10-digit phone number above to check its linked UPI ID.
+                </p>
+              ) : (
+                groupedAlphabetical.map(([letter, items]) => (
+                  <div key={letter} className="space-y-1">
+                    <p className="text-xs font-bold text-[var(--sp-primary)] px-2">{letter}</p>
+                    {items.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => verifyAndProceedPhone(c.phone, c.name)}
+                        className="w-full flex items-center justify-between gap-3 px-2 py-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ContactAvatar initials={c.initials} color={c.avatarColor} size="sm" />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[var(--sp-text)] truncate">
+                              {c.name}
+                            </p>
+                            <p className="text-xs text-[var(--sp-text-muted)] truncate">
+                              {c.phone} • {c.upiId}
+                            </p>
+                          </div>
+                        </div>
+                        <ShieldCheck className="h-4 w-4 text-[#1E8E3E] shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                ))
+              )}
+            </div>
+          </>
+        )}
       </div>
+
+      {/* Android-style Device Contacts Permission Prompt */}
+      <BottomSheet
+        open={permPromptOpen}
+        onClose={() => setPermPromptOpen(false)}
+        title="Contacts permission"
+      >
+        <div className="space-y-4 py-1 text-center">
+          <div className="h-14 w-14 rounded-full bg-[#D3E3FD] text-[#0B57D0] flex items-center justify-center mx-auto">
+            <Users className="h-7 w-7" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-[var(--sp-text)]">
+              Allow Google Pay to access your contacts?
+            </h3>
+            <p className="text-xs text-[var(--sp-text-muted)] mt-1.5 leading-relaxed">
+              This allows the app to read phone numbers from your device contacts and automatically verify whether each number is linked with a UPI ID before paying.
+            </p>
+          </div>
+          <div className="flex gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={handleDenyContactsPermission}
+              className="flex-1 rounded-full border border-[var(--sp-border)] py-2.5 text-sm font-medium text-[var(--sp-text)]"
+            >
+              Don&apos;t allow
+            </button>
+            <button
+              type="button"
+              onClick={handleAllowContactsPermission}
+              className="flex-1 rounded-full bg-[#0B57D0] text-white py-2.5 text-sm font-semibold"
+            >
+              Allow
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 };

@@ -357,9 +357,9 @@ export const HomePage: React.FC = () => {
                   initials={person.initials}
                   color={person.avatarColor}
                   size="lg"
-                  circleClassName="!text-[26px] !font-normal group-hover:scale-105 transition-transform"
+                  circleClassName="!text-[26px] !font-medium group-hover:scale-105 transition-transform"
                 />
-                <span className="mt-1.5 text-[13px] text-[var(--sp-text)] line-clamp-1 w-full">
+                <span className="mt-1.5 text-[13px] font-medium text-[var(--sp-text)] line-clamp-1 w-full">
                   {person.name.length > 10 ? `${person.name.slice(0, 9)}...` : person.name}
                 </span>
               </button>
@@ -373,7 +373,7 @@ export const HomePage: React.FC = () => {
               <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[var(--sp-surface)]">
                 {showAllPeople ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
               </div>
-              <span className="mt-1.5 text-[13px] text-[var(--sp-text)]">
+              <span className="mt-1.5 text-[13px] font-medium text-[var(--sp-text)]">
                 {showAllPeople ? 'Less' : 'More'}
               </span>
             </button>
@@ -466,9 +466,9 @@ export const HomePage: React.FC = () => {
                   initials={m.initials}
                   color={m.badgeColor}
                   size="lg"
-                  circleClassName="!text-[26px] !font-normal group-hover:scale-105 transition-transform"
+                  circleClassName="!text-[26px] !font-medium group-hover:scale-105 transition-transform"
                 />
-                <span className="mt-1.5 text-[13px] text-[var(--sp-text)] line-clamp-1 w-full">
+                <span className="mt-1.5 text-[13px] font-medium text-[var(--sp-text)] line-clamp-1 w-full">
                   {m.name}
                 </span>
               </button>
@@ -481,7 +481,7 @@ export const HomePage: React.FC = () => {
               <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[var(--sp-surface)]">
                 {showAllBusinesses ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
               </div>
-              <span className="mt-1.5 text-[13px] text-[var(--sp-text)]">
+              <span className="mt-1.5 text-[13px] font-medium text-[var(--sp-text)]">
                 {showAllBusinesses ? 'Less' : 'More'}
               </span>
             </button>

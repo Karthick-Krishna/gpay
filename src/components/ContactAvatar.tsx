@@ -14,9 +14,9 @@ interface ContactAvatarProps {
 const SIZE_MAP = {
   xs: 'h-8 w-8 text-xs font-semibold',
   sm: 'h-10 w-10 text-sm font-medium',
-  md: 'h-12 w-12 text-lg font-normal',
-  lg: 'h-14 w-14 text-[26px] font-normal',
-  xl: 'h-16 w-16 text-[30px] font-normal',
+  md: 'h-12 w-12 text-lg font-medium',
+  lg: 'h-14 w-14 text-[26px] font-medium',
+  xl: 'h-16 w-16 text-[30px] font-medium',
 };
 
 export const ContactAvatar: React.FC<ContactAvatarProps> = ({

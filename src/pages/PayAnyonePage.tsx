@@ -129,7 +129,7 @@ export const PayAnyonePage: React.FC = () => {
     return { valid: isPhone || isUpi, isPhone, isUpi, raw: q, digits: digitsOnly };
   }, [query]);
 
-  const verifyAndProceedPhone = (rawPhone: string, hintName?: string) => {
+  const verifyAndProceedPhone = (rawPhone: string) => {
     const digits = rawPhone.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(digits)) {
       showToast('Enter a valid 10-digit Indian mobile number', 'error');
@@ -141,7 +141,6 @@ export const PayAnyonePage: React.FC = () => {
 
     setTimeout(() => {
       const result = lookupPhoneUpiStatus(digits, contacts, {
-        hintName,
         ownPhone: profile.phone,
         ownName: profile.name,
         ownUpiId: profile.primaryUpiId,
@@ -244,7 +243,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone, picked.name);
+          verifyAndProceedPhone(picked.phone);
         }
       } catch {
         // user dismissed native picker; keep synced list open
@@ -267,7 +266,7 @@ export const PayAnyonePage: React.FC = () => {
       try {
         const picked = await pickNativeDeviceContact();
         if (picked) {
-          verifyAndProceedPhone(picked.phone, picked.name);
+          verifyAndProceedPhone(picked.phone);
           return;
         }
         showToast('No valid Indian mobile number found on selected contact', 'default');
@@ -393,9 +392,9 @@ export const PayAnyonePage: React.FC = () => {
             </div>
 
             <div className="w-full rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 text-left space-y-1.5 text-xs text-[var(--sp-text-muted)]">
-              <p className="font-semibold text-[var(--sp-text)]">Alternative options:</p>
-              <p>• Transfer directly using their bank account number &amp; IFSC</p>
-              <p>• Invite {lookupResult.phone} to link a bank account on Google Pay</p>
+              <p className="font-semibold text-[var(--sp-text)]">Why this happens:</p>
+              <p>• This number is not linked in the local demo UPI directory.</p>
+              <p>• Live NPCI phone-to-UPI banking lookups require an authenticated UPI PSP/bank backend (blocked in frontend-only mode).</p>
             </div>
           </div>
         </div>

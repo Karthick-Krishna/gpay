@@ -62,20 +62,6 @@ export interface UpiLookupResult {
   matchedContact?: Contact;
 }
 
-const UPI_HANDLES = ['@okhdfcbank', '@oksbi', '@okaxis', '@okicici'];
-const BANK_LABELS = ['HDFC Bank', 'State Bank of India', 'Axis Bank', 'ICICI Bank'];
-const AVATAR_COLORS = ['#0B57D0', '#7B1FA2', '#00796B', '#C62828', '#1565C0', '#6A1B9A'];
-const DIRECTORY_NAMES = [
-  'Ramesh Kumar',
-  'Priya Nair',
-  'Karthikeyan S',
-  'Ananya Verma',
-  'Suresh Babu',
-  'Deepak Sharma',
-  'Meenakshi R',
-  'Vikram Patel',
-];
-
 function toInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'UP';
@@ -96,17 +82,14 @@ function inferBankFromUpiHandle(upiId: string): string {
 }
 
 /**
- * Verifies whether a 10-digit Indian mobile number is linked with a UPI ID.
- * - Matches active user UPI numbers, own profile number, and saved contacts first.
- * - Uses device-picked contact name when provided via Contact Picker API.
- * - Valid 10-digit Indian mobile numbers resolve with verified UPI ID & bank;
- *   numbers ending in `00` or `99` or repeated digits simulate unlinked numbers ("No UPI ID linked").
+ * Looks up a 10-digit Indian mobile number against verified local UPI records
+ * (user's active UPI numbers, profile phone, and registered UPI contacts).
+ * Does not fabricate dummy banking names or fake UPI IDs for unknown numbers.
  */
 export function lookupPhoneUpiStatus(
   rawPhone: string,
   contacts: Contact[],
   options?: {
-    hintName?: string;
     ownPhone?: string;
     ownName?: string;
     ownUpiId?: string;
@@ -164,33 +147,11 @@ export function lookupPhoneUpiStatus(
     };
   }
 
-  // 3. Numbers ending in 00 / 99 or identical repeated digits (e.g. 9999999999) have no UPI ID linked
-  if (digits.endsWith('00') || digits.endsWith('99') || /^(\d)\1{9}$/.test(digits)) {
-    return {
-      linked: false,
-      phone: `+91 ${digits}`,
-      initials: '!',
-      avatarColor: '#5F6368',
-    };
-  }
-
-  // 4. Valid Indian mobile number linked via NPCI UPI Number Mapper
-  const seed = Number(digits.slice(-4) || '1');
-  const handleIdx = seed % UPI_HANDLES.length;
-  const colorIdx = seed % AVATAR_COLORS.length;
-  const resolvedName = options?.hintName?.trim() || DIRECTORY_NAMES[seed % DIRECTORY_NAMES.length];
-  const slug = resolvedName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '.')
-    .replace(/^\.+|\.+$/g, '');
-
+  // 3. Unknown number: do not fabricate a fake banking name or UPI ID
   return {
-    linked: true,
+    linked: false,
     phone: `+91 ${digits}`,
-    name: resolvedName,
-    upiId: `${slug}.${digits.slice(-4)}${UPI_HANDLES[handleIdx]}`,
-    bankLabel: BANK_LABELS[handleIdx],
-    initials: toInitials(resolvedName),
-    avatarColor: AVATAR_COLORS[colorIdx],
+    initials: '!',
+    avatarColor: '#5F6368',
   };
 }

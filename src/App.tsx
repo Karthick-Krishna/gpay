@@ -11,6 +11,7 @@ import { MoneyPage } from './pages/MoneyPage';
 import { YouPage } from './pages/YouPage';
 import { MyQrPage } from './pages/MyQrPage';
 import { CheckBalancePage } from './pages/CheckBalancePage';
+import { CibilScorePage } from './pages/CibilScorePage';
 import { ScanPayPage } from './pages/ScanPayPage';
 import { PayAnyonePage } from './pages/PayAnyonePage';
 import { BankTransferPage } from './pages/BankTransferPage';
@@ -61,6 +62,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/money" element={<MoneyPage />} />
           <Route path="/check-balance" element={<CheckBalancePage />} />
           <Route path="/check-balance/:bankId" element={<CheckBalancePage />} />
+          <Route path="/cibil-score" element={<CibilScorePage />} />
           <Route path="/you" element={<YouPage />} />
           <Route path="/my-qr" element={<MyQrPage />} />
           <Route path="/profile" element={<YouPage />} />

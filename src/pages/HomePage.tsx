@@ -496,7 +496,7 @@ export const HomePage: React.FC = () => {
           <div className="space-y-1">
             <button
               type="button"
-              onClick={() => navigate('/money')}
+              onClick={() => navigate('/cibil-score')}
               className="w-full flex items-center justify-between py-3 px-2 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
             >
               <span className="flex items-center gap-3.5 text-[15px] font-medium text-[var(--sp-text)]">

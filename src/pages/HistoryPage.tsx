@@ -200,8 +200,8 @@ export const HistoryPage: React.FC = () => {
             {groupedByMonth.map((group) => (
               <section key={group.month}>
                 <div className="flex items-center justify-between px-1 mb-1">
-                  <h2 className="text-[15px] font-medium text-[var(--sp-text)]">{group.month}</h2>
-                  <span className="text-xs text-[var(--sp-text-muted)] tabular-nums">
+                  <h2 className="text-[16px] font-semibold text-[var(--sp-text)]">{group.month}</h2>
+                  <span className="text-[13px] font-medium text-[var(--sp-text-muted)] tabular-nums">
                     {formatINR(group.totalSpent)}
                   </span>
                 </div>

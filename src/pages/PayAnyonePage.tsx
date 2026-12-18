@@ -7,11 +7,10 @@ import {
   Building2,
   CheckCircle2,
   ChevronDown,
-  Contact2,
-  Phone,
-  Search,
-  ShieldCheck,
+  ChevronLeft,
+  MoreVertical,
   Smartphone,
+  User,
   UserPlus,
   Users,
   X,
@@ -36,6 +35,42 @@ import {
   setStoredContactsPermission,
   UpiLookupResult,
 } from '../utils/deviceContacts';
+
+const InlineUpiWordmark: React.FC = () => (
+  <span className="inline-flex items-center gap-0.5 align-middle select-none">
+    <span className="text-[14.5px] font-extrabold italic tracking-tight text-[#444746] dark:text-[#C4C7C5]">
+      UPI
+    </span>
+    <svg viewBox="0 0 14 14" className="w-3 h-3" fill="none" aria-hidden="true">
+      <path d="M1.5 1.5L7.5 7L1.5 12.5L4 7L1.5 1.5Z" fill="#5F6368" />
+      <path d="M5.5 1.5L11.5 7L5.5 12.5L8 7L5.5 1.5Z" fill="#3C4043" />
+    </svg>
+  </span>
+);
+
+const RecentContactAvatar: React.FC<{ contact: Contact }> = ({ contact }) => {
+  if (contact.subtitle?.toLowerCase().includes('vi')) {
+    return (
+      <div className="h-11 w-11 rounded-full bg-white border border-[#E0E2E0] flex flex-col items-center justify-center shrink-0 overflow-hidden">
+        <span className="h-5 w-5 rounded-[4px] bg-[#E60000] text-white text-[10px] font-extrabold flex items-center justify-center leading-none">
+          V!
+        </span>
+        <span className="text-[5px] font-semibold text-[#444746] tracking-tight mt-0.5">
+          SSCELLCOM
+        </span>
+      </div>
+    );
+  }
+  return (
+    <ContactAvatar
+      initials={contact.initials}
+      color={contact.avatarColor}
+      size="md"
+      className="!h-11 !w-11"
+      circleClassName="!text-[18px] !font-normal"
+    />
+  );
+};
 
 export const PayAnyonePage: React.FC = () => {
   const navigate = useNavigate();
@@ -67,9 +102,13 @@ export const PayAnyonePage: React.FC = () => {
   const [contactsPerm, setContactsPerm] = useState<ContactsPermissionState>(() =>
     getStoredContactsPermission()
   );
-  const [permPromptOpen, setPermPromptOpen] = useState<boolean>(
-    () => !preselectedContact && getStoredContactsPermission() === 'prompt'
-  );
+  const [permPromptOpen, setPermPromptOpen] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [numericMode, setNumericMode] = useState(false);
+  const [splitSheetOpen, setSplitSheetOpen] = useState(false);
+  const [splitTitle, setSplitTitle] = useState('');
+  const [splitAmount, setSplitAmount] = useState('');
+  const [splitMembers, setSplitMembers] = useState<string[]>([]);
 
   const [step, setStep] = useState<
     'pick' | 'verifying' | 'not_linked' | 'recipient' | 'amount' | 'confirm' | 'result'
@@ -110,16 +149,15 @@ export const PayAnyonePage: React.FC = () => {
     );
   }, [activeContacts, query]);
 
-  const groupedAlphabetical = useMemo(() => {
-    const sorted = [...filteredContacts].sort((a, b) => a.name.localeCompare(b.name));
-    const groups: Record<string, Contact[]> = {};
-    for (const c of sorted) {
-      const letter = c.name[0].toUpperCase();
-      groups[letter] = groups[letter] ?? [];
-      groups[letter].push(c);
-    }
-    return Object.entries(groups);
-  }, [filteredContacts]);
+  const recentContacts = useMemo(
+    () => activeContacts.filter((c) => c.isRecent).slice(0, 1),
+    [activeContacts]
+  );
+
+  const listContacts = useMemo(() => {
+    const recentIds = new Set(query.trim() ? [] : recentContacts.map((r) => r.id));
+    return filteredContacts.filter((c) => !recentIds.has(c.id));
+  }, [filteredContacts, query, recentContacts]);
 
   const isCustomPayable = useMemo(() => {
     const q = query.trim();
@@ -299,7 +337,7 @@ export const PayAnyonePage: React.FC = () => {
       }
     }
     if (initialMode === 'phone' && contactsPerm === 'prompt') {
-      setPermPromptOpen(true);
+      // keep pick view immediately visible; contact icon button triggers permission
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -582,72 +620,92 @@ export const PayAnyonePage: React.FC = () => {
   }
 
   return (
-    <div>
-      <SubPageHeader
-        title={initialMode === 'upi' ? 'Pay UPI ID or Phone' : 'Pay anyone'}
-        subtitle="Verify phone number & linked UPI ID"
-      />
+    <div className="min-h-dvh bg-[var(--sp-bg)]">
+      {/* Top Bar matching Image 4: < on left, ⋮ on right */}
+      <header className="px-2 pt-3 pb-1 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label="Go back"
+          className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5"
+        >
+          <ChevronLeft className="h-6 w-6 stroke-[1.7]" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="More options"
+          className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5"
+        >
+          <MoreVertical className="h-5 w-5" />
+        </button>
+      </header>
 
-      <div className="p-4 space-y-5">
+      <div className="px-5 pt-2 pb-8">
+        <h1 className="text-[26px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-[1.2]">
+          {initialMode === 'upi' ? 'Pay UPI ID or Phone' : 'Pay anyone'}
+        </h1>
+        <p className="mt-1.5 text-[15px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] flex items-center flex-wrap gap-1.5">
+          <span>Pay any</span>
+          <InlineUpiWordmark />
+          <span>app using name, number or UPI ID</span>
+        </p>
+
+        {/* Outlined Input + 123 Toggle + Blue Contacts Icon matching Image 4 */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (isCustomPayable.valid) startCustomPayment();
           }}
-          className="relative"
+          className="mt-5 flex items-center gap-3"
         >
-          <Search className="h-4.5 w-4.5 text-[var(--sp-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            autoFocus={initialMode === 'upi'}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter phone number, name, or UPI ID"
-            className="w-full h-12 rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] pl-10 pr-9 text-sm text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none"
-          />
-          {query && (
+          <div className="flex-1 h-[52px] rounded-lg border border-[#747775] dark:border-[var(--sp-border)] bg-[var(--sp-bg)] pl-4 pr-2.5 flex items-center focus-within:border-[#0B57D0] focus-within:border-2">
+            <input
+              type={numericMode ? 'tel' : 'text'}
+              inputMode={numericMode ? 'numeric' : 'text'}
+              autoFocus={initialMode === 'upi'}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={numericMode ? 'Enter phone number' : 'Enter phone number ...'}
+              aria-label="Enter phone number, name, or UPI ID"
+              className="flex-1 min-w-0 bg-transparent text-[15.5px] text-[#1F1F1F] dark:text-[var(--sp-text)] placeholder:text-[#5F6368] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear"
+                className="h-8 w-8 rounded-full flex items-center justify-center text-[var(--sp-text-muted)] shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+            <span className="h-6 w-px bg-[#C4C7C5] dark:bg-[var(--sp-border)] mx-2 shrink-0" />
             <button
               type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sp-text-muted)]"
+              onClick={() => setNumericMode((v) => !v)}
+              aria-label={numericMode ? 'Switch to text keyboard' : 'Switch to numeric keyboard'}
+              className="px-1.5 py-1 text-[14.5px] font-semibold text-[#0B57D0] dark:text-[#A8C7FA] shrink-0"
             >
-              <X className="h-4 w-4" />
+              {numericMode ? 'Abc' : '123'}
             </button>
-          )}
-        </form>
-
-        {/* Device Phone Contact Picker Action */}
-        <button
-          type="button"
-          onClick={handlePickFromDevice}
-          className="w-full flex items-center justify-between rounded-2xl border border-[var(--sp-border)] bg-[#F0F4F9] dark:bg-[var(--sp-surface)] px-4 py-3 text-left sp-press"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-[#D3E3FD] text-[#041E49] flex items-center justify-center shrink-0">
-              <Contact2 className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-[var(--sp-text)]">
-                {contactsPerm === 'granted'
-                  ? 'Pick number from device contacts'
-                  : 'Allow device contacts access'}
-              </p>
-              <p className="text-xs text-[var(--sp-text-muted)]">
-                {contactsPerm === 'granted'
-                  ? 'Auto-check if phone number is linked with UPI'
-                  : 'Permission needed to read phone numbers from device'}
-              </p>
-            </div>
           </div>
-          <Phone className="h-4 w-4 text-[#0B57D0]" />
-        </button>
+
+          <button
+            type="button"
+            onClick={handlePickFromDevice}
+            aria-label="Pick from device contacts"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-black/5 shrink-0"
+          >
+            <User className="h-6 w-6 fill-current" />
+          </button>
+        </form>
 
         {isCustomPayable.valid && (
           <button
             type="button"
             onClick={startCustomPayment}
-            className="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] text-left sp-press"
+            className="mt-4 w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] text-left sp-press"
           >
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] flex items-center justify-center">
@@ -666,96 +724,223 @@ export const PayAnyonePage: React.FC = () => {
           </button>
         )}
 
-        {/* Contacts locked banner if permission denied */}
-        {contactsPerm !== 'granted' ? (
-          <div className="rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-5 text-center space-y-3">
-            <Users className="h-8 w-8 text-[#0B57D0] mx-auto" />
-            <div>
-              <p className="text-sm font-semibold text-[var(--sp-text)]">
-                Device contacts permission required
-              </p>
-              <p className="text-xs text-[var(--sp-text-muted)] mt-1">
-                Grant permission to view device phone numbers and automatically verify which ones are linked with a UPI ID.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPermPromptOpen(true)}
-              className="rounded-full bg-[#0B57D0] text-white px-5 py-2 text-xs font-semibold"
+        {/* Recents Section matching Image 4 */}
+        {!query.trim() && recentContacts.length > 0 && (
+          <section aria-labelledby="recents-heading" className="mt-6">
+            <h2
+              id="recents-heading"
+              className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] mb-3.5"
             >
-              Allow contacts access
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* Recent Contacts */}
-            {!query && (
-              <div>
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)] mb-3">
-                  Recents
-                </h2>
-                <div className="grid grid-cols-4 gap-3">
-                  {activeContacts
-                    .filter((c) => c.isRecent)
-                    .slice(0, 4)
-                    .map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => verifyAndProceedPhone(c.phone)}
-                        className="flex flex-col items-center text-center sp-press"
-                      >
-                        <ContactAvatar initials={c.initials} color={c.avatarColor} size="md" />
-                        <span className="mt-1.5 text-xs font-medium text-[var(--sp-text)] line-clamp-1">
-                          {c.name.split(' ')[0]}
-                        </span>
-                      </button>
-                    ))}
-                </div>
-              </div>
+              Recents
+            </h2>
+            <div className="space-y-3">
+              {recentContacts.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => verifyAndProceedPhone(c.phone)}
+                  className="w-full flex items-center gap-3.5 py-1 text-left rounded-xl hover:bg-[var(--sp-surface)] sp-press"
+                >
+                  <RecentContactAvatar contact={c} />
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
+                      {c.name}
+                    </p>
+                    <p className="text-[14px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+                      {c.phone}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* All people on UPI Section matching Image 4 */}
+        <section aria-labelledby="all-people-heading" className="mt-6">
+          <h2
+            id="all-people-heading"
+            className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] mb-3.5"
+          >
+            All people on UPI
+          </h2>
+
+          <div className="space-y-4">
+            {!query.trim() && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate('/bank-transfer?tab=self')}
+                  className="w-full flex items-center gap-3.5 text-left rounded-xl hover:bg-[var(--sp-surface)] py-0.5 sp-press"
+                >
+                  <div className="h-11 w-11 rounded-full bg-[#E8F0FE] dark:bg-[#1E3A5F] text-[#0B57D0] dark:text-[#A8C7FA] flex items-center justify-center shrink-0">
+                    <User className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]">
+                      Self transfer
+                    </p>
+                    <p className="text-[13.5px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+                      Transfer money between your accounts
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSplitSheetOpen(true)}
+                  className="w-full flex items-center gap-3.5 text-left rounded-xl hover:bg-[var(--sp-surface)] py-0.5 sp-press"
+                >
+                  <div className="h-11 w-11 rounded-full bg-[#E8F0FE] dark:bg-[#1E3A5F] text-[#0B57D0] dark:text-[#A8C7FA] flex items-center justify-center shrink-0">
+                    <UserPlus className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]">
+                      Split expense
+                    </p>
+                    <p className="text-[13.5px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+                      Share expenses with a group
+                    </p>
+                  </div>
+                </button>
+              </>
             )}
 
-            {/* Alphabetical Contact List */}
-            <div className="space-y-4">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--sp-text-subtle)]">
-                Device &amp; synced contacts ({filteredContacts.length})
-              </h2>
-              {groupedAlphabetical.length === 0 ? (
-                <p className="text-sm text-[var(--sp-text-muted)] text-center py-8">
-                  No matching contacts. Type a 10-digit phone number above to check its linked UPI ID.
-                </p>
-              ) : (
-                groupedAlphabetical.map(([letter, items]) => (
-                  <div key={letter} className="space-y-1">
-                    <p className="text-xs font-bold text-[var(--sp-primary)] px-2">{letter}</p>
-                    {items.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => verifyAndProceedPhone(c.phone)}
-                        className="w-full flex items-center justify-between gap-3 px-2 py-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <ContactAvatar initials={c.initials} color={c.avatarColor} size="sm" />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-[var(--sp-text)] truncate">
-                              {c.name}
-                            </p>
-                            <p className="text-xs text-[var(--sp-text-muted)] truncate">
-                              {c.phone} • {c.upiId}
-                            </p>
-                          </div>
-                        </div>
-                        <ShieldCheck className="h-4 w-4 text-[#1E8E3E] shrink-0" />
-                      </button>
-                    ))}
+            {listContacts.length === 0 ? (
+              <p className="text-sm text-[var(--sp-text-muted)] text-center py-8">
+                No matching contacts. Type a 10-digit phone number or UPI ID above to pay.
+              </p>
+            ) : (
+              listContacts.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => verifyAndProceedPhone(c.phone)}
+                  className="w-full flex items-center gap-3.5 text-left rounded-xl hover:bg-[var(--sp-surface)] py-0.5 sp-press"
+                >
+                  <ContactAvatar
+                    initials={c.initials}
+                    color={c.avatarColor}
+                    size="md"
+                    className="!h-11 !w-11"
+                    circleClassName="!text-[18px] !font-normal"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
+                      {c.name}
+                    </p>
+                    <p className="text-[13.5px] text-[#444746] dark:text-[var(--sp-text-muted)] truncate">
+                      {c.phone}
+                    </p>
                   </div>
-                ))
-              )}
-            </div>
-          </>
-        )}
+                </button>
+              ))
+            )}
+          </div>
+        </section>
       </div>
+
+      {/* Split Expense Sheet */}
+      <BottomSheet
+        open={splitSheetOpen}
+        onClose={() => setSplitSheetOpen(false)}
+        title="Split expense"
+        subtitle="Create a group expense split"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const total = Number(splitAmount || '0');
+            if (!splitTitle.trim() || total <= 0 || splitMembers.length === 0) {
+              showToast('Enter title, amount, and at least 1 person', 'error');
+              return;
+            }
+            const share = (total / (splitMembers.length + 1)).toFixed(2);
+            showToast(`Split created: ₹${share} per person (${splitTitle.trim()})`, 'success');
+            setSplitTitle('');
+            setSplitAmount('');
+            setSplitMembers([]);
+            setSplitSheetOpen(false);
+          }}
+          className="space-y-4"
+        >
+          <input
+            type="text"
+            value={splitTitle}
+            onChange={(e) => setSplitTitle(e.target.value)}
+            placeholder="Expense description (e.g. Dinner)"
+            className="w-full h-11 rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)] px-3.5 text-sm text-[var(--sp-text)]"
+          />
+          <input
+            type="tel"
+            inputMode="numeric"
+            value={splitAmount}
+            onChange={(e) => setSplitAmount(e.target.value.replace(/[^0-9.]/g, ''))}
+            placeholder="Total amount (₹)"
+            className="w-full h-11 rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)] px-3.5 text-sm text-[var(--sp-text)]"
+          />
+          <div className="space-y-1.5 max-h-48 overflow-y-auto">
+            <p className="text-xs font-medium text-[var(--sp-text-muted)]">Select people</p>
+            {activeContacts.slice(0, 6).map((c) => {
+              const checked = splitMembers.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() =>
+                    setSplitMembers((prev) =>
+                      checked ? prev.filter((id) => id !== c.id) : [...prev, c.id]
+                    )
+                  }
+                  className={`w-full flex items-center justify-between p-2 rounded-xl border text-left ${
+                    checked
+                      ? 'border-[#0B57D0] bg-[#E8F0FE]/60 dark:bg-[#1E3A5F]'
+                      : 'border-[var(--sp-border)]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ContactAvatar initials={c.initials} color={c.avatarColor} size="xs" />
+                    <span className="text-sm text-[var(--sp-text)]">{c.name}</span>
+                  </div>
+                  {checked && <CheckCircle2 className="h-4 w-4 text-[#0B57D0]" />}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="submit"
+            className="w-full h-11 rounded-full bg-[#0B57D0] text-white text-sm font-medium sp-press"
+          >
+            Create split
+          </button>
+        </form>
+      </BottomSheet>
+
+      {/* Overflow Menu */}
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Options">
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              navigate('/upi-ids');
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Manage UPI IDs &amp; numbers
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              navigate('/help');
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Help &amp; feedback
+          </button>
+        </div>
+      </BottomSheet>
 
       {/* Android-style Device Contacts Permission Prompt */}
       <BottomSheet

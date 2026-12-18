@@ -56,18 +56,18 @@ export const MonthlyTransactionList: React.FC<MonthlyTransactionListProps> = ({
       {groups.map((group) => (
         <section key={group.key} aria-label={`${group.month} ${group.year}`}>
           <div
-            className={`sticky ${stickyHeaderTopClass} z-10 -mx-4 px-5 py-3 bg-[#F0F4F9] dark:bg-[var(--sp-surface)] flex items-center justify-between`}
+            className={`sticky ${stickyHeaderTopClass} z-10 -mx-4 px-5 py-3.5 bg-[#F2F4F8] dark:bg-[var(--sp-surface)] flex items-center justify-between`}
           >
             <div>
-              <p className="text-[12px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] leading-none">
+              <p className="text-[13px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] leading-none">
                 {group.year}
               </p>
-              <h3 className="text-[21px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-tight mt-0.5">
+              <h3 className="text-[23px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-tight mt-0.5">
                 {group.month}
               </h3>
             </div>
-            <span className="text-[19px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] tabular-nums">
-              {formatINR(group.totalSpent)}
+            <span className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] tabular-nums">
+              {formatINR(group.totalSpent, true)}
             </span>
           </div>
 

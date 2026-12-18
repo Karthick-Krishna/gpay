@@ -29,6 +29,7 @@ import {
   MerchantDetailPage,
 } from './pages/ContactsAndMerchantsPage';
 import { BankAccountsPage, UpiIdsPage } from './pages/BankAccountsPage';
+import { BankAccountDetailPage } from './pages/BankAccountDetailPage';
 import { AddBankAccountPage } from './pages/AddBankAccountPage';
 import { AddCardPage } from './pages/AddCardPage';
 import {
@@ -86,6 +87,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/merchants/:id" element={<MerchantDetailPage />} />
           <Route path="/banks" element={<BankAccountsPage />} />
           <Route path="/banks/add" element={<AddBankAccountPage />} />
+          <Route path="/banks/:bankId" element={<BankAccountDetailPage />} />
           <Route path="/cards/add" element={<AddCardPage />} />
           <Route path="/upi-ids" element={<UpiIdsPage />} />
           <Route path="/notifications" element={<NotificationsInboxPage />} />

@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { BankAccount, LinkedCard } from '../types';
+import { LinkedCard } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { BankLogo } from '../components/BankLogo';
 import { BottomSheet } from '../components/BottomSheet';
@@ -71,18 +71,14 @@ export const BankAccountsPage: React.FC = () => {
     bankAccounts,
     linkedCards,
     upiLite,
-    setDefaultBank,
-    removeDemoBankAccount,
     removeLinkedCard,
     showToast,
   } = useApp();
 
-  const [selectedBank, setSelectedBank] = useState<BankAccount | null>(null);
   const [selectedCard, setSelectedCard] = useState<LinkedCard | null>(null);
   const [creditLineOpen, setCreditLineOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const activeSelected = bankAccounts.find((b) => b.id === selectedBank?.id) ?? selectedBank;
   const liteBank =
     bankAccounts.find((b) => b.id === upiLite.linkedBankId) ?? bankAccounts[0];
   const liteLast2 = liteBank?.maskedAccount.replace(/[^0-9]/g, '').slice(-4, -2) || '90';
@@ -122,7 +118,7 @@ export const BankAccountsPage: React.FC = () => {
               <button
                 key={bank.id}
                 type="button"
-                onClick={() => setSelectedBank(bank)}
+                onClick={() => navigate(`/banks/${bank.id}`)}
                 className="w-full flex items-start gap-4 text-left sp-press"
               >
                 <CardBankLogo
@@ -259,80 +255,6 @@ export const BankAccountsPage: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {/* Account Detail Sheet */}
-      <BottomSheet
-        open={Boolean(activeSelected)}
-        onClose={() => setSelectedBank(null)}
-        title={activeSelected?.bankName}
-        subtitle={`${activeSelected?.accountType} account ${activeSelected?.maskedAccount}`}
-      >
-        {activeSelected && (
-          <div className="space-y-4">
-            <div className="rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[var(--sp-text-muted)]">Account holder</span>
-                <span className="font-medium text-[var(--sp-text)]">{activeSelected.holderName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--sp-text-muted)]">IFSC</span>
-                <span className="font-mono text-xs text-[var(--sp-text)]">{activeSelected.ifsc}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--sp-text-muted)]">Branch</span>
-                <span className="text-[var(--sp-text)] text-right">{activeSelected.branch}</span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const id = activeSelected.id;
-                  setSelectedBank(null);
-                  navigate(`/check-balance/${id}`);
-                }}
-                className="w-full rounded-full bg-[#0B57D0] text-white py-3 text-sm font-semibold"
-              >
-                Check balance
-              </button>
-
-              <div className="flex gap-2">
-                {!activeSelected.isDefault && (
-                  <button
-                    type="button"
-                    onClick={() => setDefaultBank(activeSelected.id)}
-                    className="flex-1 rounded-full border border-[var(--sp-border)] py-2.5 text-xs font-semibold text-[var(--sp-text)]"
-                  >
-                    Set as primary
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedBank(null);
-                    navigate('/upi-ids');
-                  }}
-                  className="flex-1 rounded-full border border-[var(--sp-border)] py-2.5 text-xs font-semibold text-[var(--sp-text)]"
-                >
-                  Manage UPI IDs
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const ok = removeDemoBankAccount(activeSelected.id);
-                  if (ok) setSelectedBank(null);
-                }}
-                className="w-full rounded-full py-2.5 text-xs font-semibold text-[var(--sp-danger)] flex items-center justify-center gap-1.5"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Remove account
-              </button>
-            </div>
-          </div>
-        )}
-      </BottomSheet>
 
       {/* Linked Card Detail Sheet */}
       <BottomSheet

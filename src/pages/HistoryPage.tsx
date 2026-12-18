@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   Filter,
   MoreVertical,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -189,70 +188,58 @@ export const HistoryPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Filter Icon + Dropdown Chips Row */}
-        <div className="sp-hscroll items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveChipSheet('all')}
-            aria-label="All filters"
-            className="relative h-8 w-8 rounded-lg flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-[var(--sp-surface)] shrink-0"
-          >
-            <SlidersHorizontal className="h-4.5 w-4.5" />
-            {activeFilterCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#0B57D0]" />
-            )}
-          </button>
-
+        {/* Filter Dropdown Chips Row matching Google Pay Transaction History screenshot */}
+        <div className="sp-hscroll items-center gap-2.5">
           <button
             type="button"
             onClick={() => setActiveChipSheet('status')}
-            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-medium inline-flex items-center gap-1 transition-colors ${
+            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-normal inline-flex items-center gap-1.5 transition-colors ${
               statusFilter !== 'all'
                 ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
-                : 'bg-[var(--sp-bg)] border-[#747775]/50 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
+                : 'bg-[var(--sp-bg)] border-[#747775]/55 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
             }`}
           >
             <span>{statusLabel}</span>
-            <ChevronDown className="h-4 w-4 text-[#444746]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[#444746]" />
           </button>
 
           <button
             type="button"
             onClick={() => setActiveChipSheet('method')}
-            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-medium inline-flex items-center gap-1 transition-colors ${
+            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-normal inline-flex items-center gap-1.5 transition-colors ${
               methodFilter !== 'all'
                 ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
-                : 'bg-[var(--sp-bg)] border-[#747775]/50 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
+                : 'bg-[var(--sp-bg)] border-[#747775]/55 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
             }`}
           >
             <span>{methodLabel}</span>
-            <ChevronDown className="h-4 w-4 text-[#444746]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[#444746]" />
           </button>
 
           <button
             type="button"
             onClick={() => setActiveChipSheet('date')}
-            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-medium inline-flex items-center gap-1 transition-colors ${
+            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-normal inline-flex items-center gap-1.5 transition-colors ${
               dateRange !== 'all'
                 ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
-                : 'bg-[var(--sp-bg)] border-[#747775]/50 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
+                : 'bg-[var(--sp-bg)] border-[#747775]/55 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
             }`}
           >
             <span>{dateLabel}</span>
-            <ChevronDown className="h-4 w-4 text-[#444746]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[#444746]" />
           </button>
 
           <button
             type="button"
             onClick={() => setActiveChipSheet('type')}
-            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-medium inline-flex items-center gap-1 transition-colors ${
+            className={`shrink-0 h-8 rounded-lg border px-3 text-[13.5px] font-normal inline-flex items-center gap-1.5 transition-colors ${
               directionFilter !== 'all'
                 ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
-                : 'bg-[var(--sp-bg)] border-[#747775]/50 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
+                : 'bg-[var(--sp-bg)] border-[#747775]/55 dark:border-[var(--sp-border)] text-[#1F1F1F] dark:text-[var(--sp-text)]'
             }`}
           >
             <span>{typeLabel}</span>
-            <ChevronDown className="h-4 w-4 text-[#444746]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[#444746]" />
           </button>
         </div>
       </header>
@@ -483,6 +470,16 @@ export const HistoryPage: React.FC = () => {
       {/* Overflow 3-dot Menu Sheet */}
       <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Options">
         <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setActiveChipSheet('all');
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            All filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+          </button>
           <button
             type="button"
             onClick={() => {

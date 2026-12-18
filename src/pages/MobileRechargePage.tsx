@@ -5,11 +5,13 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   MoreVertical,
   Search,
   ShieldCheck,
   Smartphone,
+  User,
   Users,
 } from 'lucide-react';
 import { RECHARGE_PLANS, TELECOM_CIRCLES } from '../data/mockData';
@@ -31,6 +33,109 @@ import {
   pickNativeDeviceContact,
   setStoredContactsPermission,
 } from '../utils/deviceContacts';
+
+const IndianFlagIcon: React.FC = () => (
+  <svg viewBox="0 0 28 20" className="w-7 h-5 rounded-[3px] shrink-0 shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)]" aria-hidden="true">
+    <rect width="28" height="6.67" fill="#FF9933" />
+    <rect y="6.67" width="28" height="6.67" fill="#FFFFFF" />
+    <rect y="13.33" width="28" height="6.67" fill="#138808" />
+    <circle cx="14" cy="10" r="2.3" fill="none" stroke="#000080" strokeWidth="0.6" />
+    <circle cx="14" cy="10" r="0.5" fill="#000080" />
+  </svg>
+);
+
+const MiniOperatorBadge: React.FC<{ brand: RechargePlan['operator'] }> = ({ brand }) => {
+  if (brand === 'Jio') {
+    return (
+      <span className="h-[19px] w-[19px] rounded-full bg-[#0F4C9C] text-white text-[7.5px] font-extrabold flex items-center justify-center ring-2 ring-[var(--sp-bg)]">
+        Jio
+      </span>
+    );
+  }
+  if (brand === 'Airtel') {
+    return (
+      <span className="h-[19px] w-[19px] rounded-full bg-white border border-[#E0E2E0] flex items-center justify-center ring-2 ring-[var(--sp-bg)]">
+        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden="true">
+          <path
+            fill="#E40000"
+            d="M12 3c-4.5 0-8.5 3.2-9.2 6.8-.4 2.1.9 3.6 2.7 3.6 2.5 0 5.4-2.8 7.5-4.3 1.4-1 3.1-1.6 4.2-.8 1.2.9.6 3.5-1.5 5.8-1.9 2.1-4.8 3.6-6.8 3.9 1.6 1.2 4.5.9 7.1-.8 3.5-2.2 5.9-6.3 5-9.8C20.2 4.3 16.4 3 12 3Z"
+          />
+        </svg>
+      </span>
+    );
+  }
+  if (brand === 'Vi') {
+    return (
+      <span className="h-[19px] w-[19px] rounded-full bg-[#E60000] text-white text-[8px] font-extrabold flex items-center justify-center ring-2 ring-[var(--sp-bg)] relative">
+        Vi
+        <span className="absolute top-[3px] right-[3px] h-[3px] w-[3px] rounded-full bg-[#FFD500]" />
+      </span>
+    );
+  }
+  return (
+    <span className="h-[19px] w-[19px] rounded-full bg-[#005BAA] text-white text-[6.5px] font-bold flex items-center justify-center ring-2 ring-[var(--sp-bg)]">
+      BSNL
+    </span>
+  );
+};
+
+interface SavedRechargeItem {
+  id: string;
+  name: string;
+  displayPhone: string;
+  digits: string;
+  initials: string;
+  color: string;
+  operator: RechargePlan['operator'];
+  suggested?: boolean;
+  validTill?: string;
+  quickPlanId?: string;
+  quickPlanLabel?: string;
+}
+
+const MY_RECHARGES_LIST: SavedRechargeItem[] = [
+  {
+    id: 'mr-1',
+    name: 'K KK',
+    displayPhone: '+91 63797 91151',
+    digits: '6379791151',
+    initials: 'K',
+    color: '#7B1FA2',
+    operator: 'Jio',
+    suggested: true,
+    quickPlanId: 'jio-69',
+    quickPlanLabel: '6 GB for ₹69',
+  },
+  {
+    id: 'mr-2',
+    name: 's',
+    displayPhone: '+91 93602 74906',
+    digits: '9360274906',
+    initials: 'S',
+    color: '#2E7D32',
+    operator: 'Airtel',
+    validTill: 'Plan valid till 12 Jan 2027',
+  },
+  {
+    id: 'mr-3',
+    name: 'Suganthi',
+    displayPhone: '+91 82485 55745',
+    digits: '8248555745',
+    initials: 'S',
+    color: '#5D4037',
+    operator: 'Jio',
+    validTill: 'Plan valid till 6 Feb 2027',
+  },
+  {
+    id: 'mr-4',
+    name: 'My Phone',
+    displayPhone: '+91 85249 79485',
+    digits: '8524979485',
+    initials: 'M',
+    color: '#8E24AA',
+    operator: 'Vi',
+  },
+];
 
 const OPERATORS: RechargePlan['operator'][] = ['Jio', 'Airtel', 'Vi', 'BSNL'];
 const PLAN_TABS: RechargePlan['category'][] = [
@@ -69,6 +174,9 @@ function detectSimCarrier(digits: string): {
 
   // Exact app demo numbers
   if (clean === '6379791151') return { operator: 'Jio', circle: 'Tamil Nadu', networkType: '5G Ready' };
+  if (clean === '9360274906') return { operator: 'Airtel', circle: 'Tamil Nadu', networkType: '5G Ready' };
+  if (clean === '8248555745') return { operator: 'Jio', circle: 'Tamil Nadu', networkType: '5G Ready' };
+  if (clean === '8524979485') return { operator: 'Vi', circle: 'Tamil Nadu', networkType: '4G LTE' };
   if (clean === '9842155102') return { operator: 'Vi', circle: 'Tamil Nadu', networkType: '4G LTE' };
   if (clean === '9443088210') return { operator: 'Airtel', circle: 'Tamil Nadu', networkType: '5G Ready' };
   if (clean === '9444123456') return { operator: 'BSNL', circle: 'Chennai', networkType: '4G LTE' };
@@ -128,6 +236,7 @@ export const MobileRechargePage: React.FC = () => {
   const [operatorModalOpen, setOperatorModalOpen] = useState(false);
   const [numberModalOpen, setNumberModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showAllRecharges, setShowAllRecharges] = useState(false);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const defaultBank = bankAccounts.find((b) => b.isDefault) ?? bankAccounts[0];
@@ -321,136 +430,239 @@ export const MobileRechargePage: React.FC = () => {
 
     return (
       <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col">
-        <SubPageHeader title="Mobile recharge" />
+        {/* Top Bar matching Image 3: < Mobile recharge ⋮ */}
+        <header className="px-2 pt-3 pb-2 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5"
+          >
+            <ChevronLeft className="h-6 w-6 stroke-[1.7]" />
+          </button>
+          <h1 className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]">
+            Mobile recharge
+          </h1>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="More options"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5"
+          >
+            <MoreVertical className="h-5 w-5" />
+          </button>
+        </header>
 
-        <div className="px-4 pt-2 pb-6 space-y-5 flex-1">
+        <div className="px-5 pt-3 pb-6 flex-1">
+          {/* Enter mobile number */}
           <div>
             <label
               htmlFor="recharge-mobile-input"
-              className="block text-[14px] font-medium text-[var(--sp-text)] mb-2"
+              className="block text-[15.5px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] mb-2.5"
             >
               Enter mobile number
             </label>
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#0B57D0] bg-[var(--sp-bg)] px-3.5 h-13">
-              <span className="text-[16px] font-medium text-[var(--sp-text-muted)]">+91</span>
-              <input
-                id="recharge-mobile-input"
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                autoFocus
-                value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
-                placeholder="10-digit mobile number"
-                className="flex-1 bg-transparent text-[17px] font-medium tracking-wide text-[var(--sp-text)] placeholder:text-[var(--sp-text-subtle)] focus:outline-none"
-              />
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-[54px] rounded-lg border border-[#747775] dark:border-[var(--sp-border)] bg-[var(--sp-bg)] px-3.5 flex items-center gap-2.5 focus-within:border-[#0B57D0] focus-within:border-2">
+                <IndianFlagIcon />
+                <span className="text-[19px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] shrink-0">
+                  +91
+                </span>
+                <input
+                  id="recharge-mobile-input"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
+                  placeholder="00000 00..."
+                  className="flex-1 min-w-0 bg-transparent text-[19px] font-normal tracking-wide text-[#1F1F1F] dark:text-[var(--sp-text)] placeholder:text-[#5F6368] focus:outline-none"
+                />
+              </div>
               <button
                 type="button"
                 onClick={handleOpenContacts}
                 aria-label="Pick from contacts"
-                className="h-9 w-9 rounded-full bg-[var(--sp-primary-container)] text-[var(--sp-on-primary-container)] flex items-center justify-center shrink-0"
+                className="h-10 w-10 rounded-full flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-black/5 shrink-0"
               >
-                <Users className="h-4.5 w-4.5" />
+                <User className="h-6 w-6 fill-current" />
               </button>
             </div>
+
+            <p className="mt-1.5 text-[13px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+              Ensure this is a valid mobile number
+            </p>
 
             {livePreview && (
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-2.5 flex items-center justify-between rounded-xl bg-[#F0F4F9] dark:bg-[var(--sp-surface)] px-3.5 py-2.5"
+                className="mt-3 space-y-2.5"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="scale-75 -mx-1.5">
-                    <TelecomBadge brand={livePreview.operator} />
+                <div className="flex items-center justify-between rounded-xl bg-[#F0F4F9] dark:bg-[var(--sp-surface)] px-3.5 py-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="scale-75 -mx-1.5">
+                      <TelecomBadge brand={livePreview.operator} />
+                    </div>
+                    <div>
+                      <p className="text-[13px] font-medium text-[var(--sp-text)]">
+                        Detected: {livePreview.operator} Prepaid
+                      </p>
+                      <p className="text-[11.5px] text-[var(--sp-text-muted)]">
+                        {livePreview.circle} • {livePreview.networkType}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[13px] font-medium text-[var(--sp-text)]">
-                      Detected: {livePreview.operator} Prepaid
-                    </p>
-                    <p className="text-[11.5px] text-[var(--sp-text-muted)]">
-                      {livePreview.circle} • {livePreview.networkType}
-                    </p>
-                  </div>
+                  <ShieldCheck className="h-4.5 w-4.5 text-[#1E8E3E]" />
                 </div>
-                <ShieldCheck className="h-4.5 w-4.5 text-[#1E8E3E]" />
+
+                <button
+                  type="button"
+                  onClick={() => verifySimCarrier(cleanInput)}
+                  className="w-full h-11 rounded-full bg-[#0B57D0] text-white text-[14.5px] font-medium sp-press"
+                >
+                  Continue
+                </button>
               </motion.div>
             )}
           </div>
 
-          <button
-            type="button"
-            disabled={!/^[6-9]\d{9}$/.test(cleanInput)}
-            onClick={() => verifySimCarrier(cleanInput)}
-            className="w-full h-11 rounded-full bg-[#0B57D0] text-white text-[14px] font-medium disabled:opacity-40 sp-press transition"
-          >
-            Verify SIM &amp; view plans
-          </button>
-
-          {/* My number & Contacts quick recharge list */}
-          <div className="pt-2 space-y-2.5">
-            <p className="text-[13px] font-semibold text-[var(--sp-text-muted)] uppercase tracking-wide px-1">
-              My number &amp; contacts
-            </p>
-            <div className="space-y-1">
+          {/* My recharges section matching Image 3 */}
+          <section aria-labelledby="my-recharges-heading" className="mt-7">
+            <div className="flex items-center justify-between mb-4">
+              <h2
+                id="my-recharges-heading"
+                className="text-[19px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]"
+              >
+                My recharges
+              </h2>
               <button
                 type="button"
-                onClick={() => verifySimCarrier('6379791151')}
-                className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left sp-press"
+                onClick={() => setShowAllRecharges((v) => !v)}
+                className="text-[14.5px] font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:underline"
               >
-                <div className="flex items-center gap-3">
-                  <ContactAvatar initials="K" color="#0B7A75" size="sm" />
-                  <div>
-                    <p className="text-[15px] font-medium text-[var(--sp-text)]">Karthick (My Jio)</p>
-                    <p className="text-xs text-[var(--sp-text-muted)]">+91 63797 91151</p>
-                  </div>
-                </div>
-                <span className="text-xs font-medium text-[#0B57D0]">Jio</span>
+                {showAllRecharges ? 'Show less' : 'See more'}
               </button>
+            </div>
 
-              {contacts.slice(0, 5).map((c) => {
-                const digits = c.phone.replace(/\D/g, '').slice(-10);
-                const carrier = detectSimCarrier(digits);
+            <div className="space-y-5">
+              {MY_RECHARGES_LIST.map((item) => {
+                const quickPlan = item.quickPlanId
+                  ? RECHARGE_PLANS.find((p) => p.id === item.quickPlanId)
+                  : undefined;
+
                 return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => verifySimCarrier(digits)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left sp-press"
-                  >
-                    <div className="flex items-center gap-3">
-                      <ContactAvatar initials={c.initials} color={c.avatarColor} size="sm" />
-                      <div>
-                        <p className="text-[15px] font-medium text-[var(--sp-text)]">{c.name}</p>
-                        <p className="text-xs text-[var(--sp-text-muted)]">{c.phone}</p>
+                  <div key={item.id} className="flex items-start justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => verifySimCarrier(item.digits, item.operator)}
+                      className="flex items-start gap-3.5 text-left min-w-0 flex-1 sp-press"
+                    >
+                      <div className="relative shrink-0 mt-0.5">
+                        <ContactAvatar
+                          initials={item.initials}
+                          color={item.color}
+                          size="md"
+                          className="!h-11 !w-11"
+                          circleClassName="!text-[19px] !font-normal"
+                        />
+                        <span className="absolute -bottom-0.5 -right-1">
+                          <MiniOperatorBadge brand={item.operator} />
+                        </span>
                       </div>
-                    </div>
-                    <span className="text-xs font-medium text-[var(--sp-text-muted)]">
-                      {carrier.operator}
-                    </span>
-                  </button>
+
+                      <div className="min-w-0">
+                        <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-[14px] text-[#444746] dark:text-[var(--sp-text-muted)] leading-snug">
+                          {item.displayPhone}
+                        </p>
+                        {item.suggested && (
+                          <span className="mt-1.5 inline-block rounded-md bg-[#E8F0FE] dark:bg-[#1E3A5F] text-[#1967D2] dark:text-[#A8C7FA] px-2.5 py-0.5 text-[12px] font-medium">
+                            Suggested
+                          </span>
+                        )}
+                        {item.validTill && (
+                          <p className="mt-0.5 text-[13px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+                            {item.validTill}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+
+                    {quickPlan && item.quickPlanLabel && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileNumber(item.digits);
+                          setOperator(item.operator);
+                          setCircle('Tamil Nadu');
+                          setSelectedPlan(quickPlan);
+                          setStep('confirm');
+                        }}
+                        className="shrink-0 mt-0.5 rounded-full border border-[#747775] dark:border-[var(--sp-border)] px-4 py-1.5 text-[13.5px] font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[#F0F4F9] whitespace-nowrap sp-press"
+                      >
+                        {item.quickPlanLabel}
+                      </button>
+                    )}
+                  </div>
                 );
               })}
 
-              <button
-                type="button"
-                onClick={() => verifySimCarrier('9444123456')}
-                className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[var(--sp-surface)] text-left sp-press"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="scale-75 -mx-1">
-                    <TelecomBadge brand="BSNL" />
-                  </div>
-                  <div>
-                    <p className="text-[15px] font-medium text-[var(--sp-text)]">BSNL Prepaid Demo</p>
-                    <p className="text-xs text-[var(--sp-text-muted)]">+91 94441 23456</p>
-                  </div>
-                </div>
-                <span className="text-xs font-medium text-[#0066B2]">BSNL</span>
-              </button>
+              {showAllRecharges &&
+                contacts.slice(0, 6).map((c) => {
+                  const digits = c.phone.replace(/\D/g, '').slice(-10);
+                  const carrier = detectSimCarrier(digits);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => verifySimCarrier(digits, carrier.operator)}
+                      className="w-full flex items-center gap-3.5 text-left sp-press"
+                    >
+                      <div className="relative shrink-0">
+                        <ContactAvatar
+                          initials={c.initials}
+                          color={c.avatarColor}
+                          size="md"
+                          className="!h-11 !w-11"
+                          circleClassName="!text-[18px] !font-normal"
+                        />
+                        <span className="absolute -bottom-0.5 -right-1">
+                          <MiniOperatorBadge brand={carrier.operator} />
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
+                          {c.name}
+                        </p>
+                        <p className="text-[14px] text-[#444746] dark:text-[var(--sp-text-muted)]">
+                          {c.phone}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
             </div>
-          </div>
+          </section>
         </div>
+
+        {/* Overflow Menu on Number Step */}
+        <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Recharge options">
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate('/help');
+              }}
+              className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+            >
+              Help &amp; feedback
+            </button>
+          </div>
+        </BottomSheet>
 
         {/* Contacts Picker when on Number Step */}
         <BottomSheet

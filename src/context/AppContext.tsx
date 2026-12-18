@@ -143,15 +143,35 @@ function loadState(): PersistedState {
     if (!raw) return getDefaultState();
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     const defaults = getDefaultState();
+    const rawBanks = parsed.bankAccounts?.length ? parsed.bankAccounts : defaults.bankAccounts;
+    const cleanedBanks = rawBanks.filter((b) => b.id !== 'bank-2');
+    const finalBanks = cleanedBanks.length
+      ? cleanedBanks.some((b) => b.isDefault)
+        ? cleanedBanks
+        : cleanedBanks.map((b, i) => ({ ...b, isDefault: i === 0 }))
+      : defaults.bankAccounts;
+    const validBankIds = new Set(finalBanks.map((b) => b.id));
+    const rawUpiIds = parsed.upiIds?.length ? parsed.upiIds : defaults.upiIds;
+    const finalUpiIds = rawUpiIds.filter((u) => validBankIds.has(u.bankAccountId));
+    const safeUpiIds = finalUpiIds.length ? finalUpiIds : defaults.upiIds;
+    const mergedLite = { ...defaults.upiLite, ...parsed.upiLite };
+    const safeLite = validBankIds.has(mergedLite.linkedBankId)
+      ? mergedLite
+      : { ...mergedLite, linkedBankId: finalBanks[0].id };
+    const mergedDefaultBankId =
+      parsed.settings?.defaultBankAccountId && validBankIds.has(parsed.settings.defaultBankAccountId)
+        ? parsed.settings.defaultBankAccountId
+        : finalBanks[0].id;
+
     return {
       profile: { ...defaults.profile, ...parsed.profile },
       contacts: parsed.contacts ?? defaults.contacts,
       merchants: parsed.merchants ?? defaults.merchants,
-      bankAccounts: parsed.bankAccounts?.length ? parsed.bankAccounts : defaults.bankAccounts,
+      bankAccounts: finalBanks,
       linkedCards: parsed.linkedCards ?? defaults.linkedCards,
-      upiIds: parsed.upiIds?.length ? parsed.upiIds : defaults.upiIds,
+      upiIds: safeUpiIds,
       upiNumbers: parsed.upiNumbers ?? defaults.upiNumbers,
-      upiLite: { ...defaults.upiLite, ...parsed.upiLite },
+      upiLite: safeLite,
       transactions: parsed.transactions ?? defaults.transactions,
       mandates: parsed.mandates ?? defaults.mandates,
       offers: parsed.offers ?? defaults.offers,
@@ -160,6 +180,7 @@ function loadState(): PersistedState {
       settings: {
         ...defaults.settings,
         ...parsed.settings,
+        defaultBankAccountId: mergedDefaultBankId,
         permissions: {
           ...defaults.settings.permissions,
           ...parsed.settings?.permissions,

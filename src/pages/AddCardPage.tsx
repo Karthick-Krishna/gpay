@@ -4,22 +4,16 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   CreditCard,
   ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { BankCatalogEntry, INDIAN_BANKS_CATALOG } from '../data/mockData';
 import { LinkedCard } from '../types';
-
-const CARD_ISSUERS = [
-  { bankName: 'HSBC Bank', shortName: 'HSBC', color: '#DB0011' },
-  { bankName: 'HDFC Bank', shortName: 'HDFC', color: '#004C8F' },
-  { bankName: 'ICICI Bank', shortName: 'ICICI', color: '#B02A30' },
-  { bankName: 'State Bank of India', shortName: 'SBI', color: '#1B5E9E' },
-  { bankName: 'Indian Overseas Bank', shortName: 'IOB', color: '#0089D0' },
-  { bankName: 'Axis Bank', shortName: 'Axis', color: '#97144D' },
-  { bankName: 'Kotak Mahindra Bank', shortName: 'Kotak', color: '#ED1C24' },
-  { bankName: 'Bank of Baroda', shortName: 'BOB', color: '#F26522' },
-];
+import { BankDirectoryPicker } from '../components/BankDirectoryPicker';
+import { BankLogo } from '../components/BankLogo';
+import { BottomSheet } from '../components/BottomSheet';
 
 export const AddCardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,9 +21,29 @@ export const AddCardPage: React.FC = () => {
   const isRupayMode = searchParams.get('mode') === 'rupay';
   const { profile, addLinkedCard } = useApp();
 
-  const [step, setStep] = useState<'form' | 'verifying' | 'done'>('form');
-  const [issuerIdx, setIssuerIdx] = useState(0);
-  const [network, setNetwork] = useState<LinkedCard['network']>(isRupayMode ? 'RuPay' : 'RuPay');
+  const rupayBanks = useMemo(
+    () => INDIAN_BANKS_CATALOG.filter((b) => b.rupaySupported),
+    []
+  );
+
+  const featuredRupayBanks = useMemo(
+    () =>
+      INDIAN_BANKS_CATALOG.filter((b) => typeof b.rupayFeaturedOrder === 'number').sort(
+        (a, b) => (a.rupayFeaturedOrder ?? 99) - (b.rupayFeaturedOrder ?? 99)
+      ),
+    []
+  );
+
+  const [step, setStep] = useState<'select-bank' | 'form' | 'verifying' | 'done'>(
+    isRupayMode ? 'select-bank' : 'form'
+  );
+  const [selectedBank, setSelectedBank] = useState<BankCatalogEntry>(
+    () => featuredRupayBanks[0] ?? INDIAN_BANKS_CATALOG[0]
+  );
+  const [bankSheetOpen, setBankSheetOpen] = useState(false);
+  const [bankSearch, setBankSearch] = useState('');
+
+  const [network, setNetwork] = useState<LinkedCard['network']>('RuPay');
   const [cardType, setCardType] = useState<LinkedCard['cardType']>('Credit');
   const [cardDigits, setCardDigits] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -37,7 +51,6 @@ export const AddCardPage: React.FC = () => {
   const [billingPincode, setBillingPincode] = useState('641018');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const selectedIssuer = CARD_ISSUERS[issuerIdx] ?? CARD_ISSUERS[0];
   const cleanDigits = cardDigits.replace(/\D/g, '');
 
   const formattedCardPreview = useMemo(() => {
@@ -47,6 +60,14 @@ export const AddCardPage: React.FC = () => {
     const last4 = cleanDigits.slice(-4).padStart(4, 'X');
     return `•••• •••• •••• ${last4}`;
   }, [cleanDigits, network]);
+
+  const sheetBanks = useMemo(() => {
+    const base = isRupayMode ? rupayBanks : INDIAN_BANKS_CATALOG;
+    const q = bankSearch.trim().toLowerCase();
+    return [...base]
+      .filter((b) => !q || b.name.toLowerCase().includes(q) || b.shortName.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [bankSearch, isRupayMode, rupayBanks]);
 
   const handleCardDigitsChange = (val: string) => {
     const digits = val.replace(/\D/g, '').slice(0, 16);
@@ -92,19 +113,43 @@ export const AddCardPage: React.FC = () => {
     setStep('verifying');
     setTimeout(() => {
       addLinkedCard({
-        bankName: selectedIssuer.bankName,
-        shortName: selectedIssuer.shortName,
+        bankName: selectedBank.name,
+        shortName: selectedBank.shortName,
         network,
         cardType,
         last4: cleanDigits.slice(-4),
         expiry,
         holderName: holderName.trim(),
-        accentColor: selectedIssuer.color,
+        accentColor: selectedBank.color,
         upiLinked: network === 'RuPay' && cardType === 'Credit',
       });
       setStep('done');
     }, 1050);
   };
+
+  if (step === 'select-bank') {
+    return (
+      <BankDirectoryPicker
+        titleLine1="Select bank to add"
+        titleLine2="RuPay card"
+        searchPlaceholder="Search credit cards"
+        featuredBanks={featuredRupayBanks}
+        allBanks={rupayBanks}
+        rowSuffix="RuPay credit card"
+        footerMode="rupay-upi"
+        menuTitle="RuPay card options"
+        menuFaqLabel="RuPay credit card on UPI FAQs"
+        onSelectBank={(bank) => {
+          setSelectedBank(bank);
+          setNetwork('RuPay');
+          setCardType('Credit');
+          setStep('form');
+        }}
+        onBack={() => navigate(-1)}
+        onOpenHelp={() => navigate('/help')}
+      />
+    );
+  }
 
   if (step === 'verifying') {
     return (
@@ -137,7 +182,7 @@ export const AddCardPage: React.FC = () => {
             <CreditCard className="h-7 w-7 text-[#0B57D0] absolute" />
           </motion.div>
           <p className="mt-5 text-[17px] font-medium text-[var(--sp-text)]">
-            Contacting {selectedIssuer.bankName}...
+            Contacting {selectedBank.name}...
           </p>
           <p className="mt-1.5 text-[13px] text-[var(--sp-text-muted)]">
             Linking {network} {cardType} card ••••{cleanDigits.slice(-4)} to UPI
@@ -163,7 +208,7 @@ export const AddCardPage: React.FC = () => {
             {network} {cardType} card added
           </h1>
           <p className="text-sm text-[var(--sp-text-muted)]">
-            {selectedIssuer.bankName} ••••{cleanDigits.slice(-4)} (Exp {expiry}) is now ready for payments.
+            {selectedBank.name} ••••{cleanDigits.slice(-4)} (Exp {expiry}) is now ready for payments.
           </p>
         </motion.div>
 
@@ -184,7 +229,7 @@ export const AddCardPage: React.FC = () => {
         <header className="px-2 pt-3 pb-2 flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => (isRupayMode ? setStep('select-bank') : navigate(-1))}
             aria-label="Go back"
             className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-black/5"
           >
@@ -200,14 +245,17 @@ export const AddCardPage: React.FC = () => {
           <div
             className="rounded-2xl p-4 text-white shadow-sm flex flex-col justify-between h-36"
             style={{
-              background: `linear-gradient(135deg, ${selectedIssuer.color} 0%, #1C234A 100%)`,
+              background: `linear-gradient(135deg, ${selectedBank.color} 0%, #1C234A 100%)`,
             }}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold tracking-wide">
-                {selectedIssuer.bankName}
-              </span>
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <BankLogo bank={selectedBank} size={28} />
+                <span className="text-[14px] font-semibold tracking-wide truncate">
+                  {selectedBank.name}
+                </span>
+              </div>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
                 {network} {cardType}
               </span>
             </div>
@@ -224,26 +272,24 @@ export const AddCardPage: React.FC = () => {
           </div>
 
           <form id="add-card-form" onSubmit={handleSubmit} className="space-y-4">
-            {/* Issuer Bank */}
+            {/* Issuer Bank Picker with original bank logo */}
             <div>
-              <label
-                htmlFor="card-bank"
-                className="block text-[12.5px] font-medium text-[var(--sp-text-muted)] mb-1.5"
-              >
+              <span className="block text-[12.5px] font-medium text-[var(--sp-text-muted)] mb-1.5">
                 Issuing bank
-              </label>
-              <select
-                id="card-bank"
-                value={issuerIdx}
-                onChange={(e) => setIssuerIdx(Number(e.target.value))}
-                className="w-full h-11.5 rounded-xl border border-[#747775]/55 dark:border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-[15px] text-[var(--sp-text)] focus:outline-none focus:border-[#0B57D0]"
+              </span>
+              <button
+                type="button"
+                onClick={() => setBankSheetOpen(true)}
+                className="w-full h-12 rounded-xl border border-[#747775]/55 dark:border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 flex items-center justify-between text-left"
               >
-                {CARD_ISSUERS.map((issuer, idx) => (
-                  <option key={issuer.bankName} value={idx}>
-                    {issuer.bankName}
-                  </option>
-                ))}
-              </select>
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <BankLogo bank={selectedBank} size={30} />
+                  <span className="text-[15px] text-[var(--sp-text)] truncate">
+                    {selectedBank.name}
+                  </span>
+                </span>
+                <ChevronDown className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
+              </button>
             </div>
 
             {/* Network & Type Pills */}
@@ -397,6 +443,43 @@ export const AddCardPage: React.FC = () => {
           Save &amp; verify card
         </button>
       </div>
+
+      <BottomSheet
+        open={bankSheetOpen}
+        onClose={() => {
+          setBankSheetOpen(false);
+          setBankSearch('');
+        }}
+        title="Select issuing bank"
+      >
+        <div className="space-y-3">
+          <input
+            type="search"
+            value={bankSearch}
+            onChange={(e) => setBankSearch(e.target.value)}
+            placeholder="Search banks"
+            aria-label="Search banks"
+            className="w-full h-10 rounded-full border border-[var(--sp-border)] bg-[var(--sp-surface)] px-4 text-sm text-[var(--sp-text)] focus:outline-none focus:border-[var(--sp-primary)]"
+          />
+          <div className="space-y-1.5 max-h-[55dvh] overflow-y-auto">
+            {sheetBanks.map((bank) => (
+              <button
+                key={bank.name}
+                type="button"
+                onClick={() => {
+                  setSelectedBank(bank);
+                  setBankSheetOpen(false);
+                  setBankSearch('');
+                }}
+                className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--sp-surface-2)] text-left"
+              >
+                <BankLogo bank={bank} size={34} />
+                <span className="text-sm font-medium text-[var(--sp-text)]">{bank.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 };

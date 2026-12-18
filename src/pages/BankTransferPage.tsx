@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, ChevronDown, Landmark } from 'lucide-react';
+import { ChevronDown, Landmark } from 'lucide-react';
 import { INDIAN_BANKS_CATALOG } from '../data/mockData';
 import { useApp } from '../context/AppContext';
 import { PaymentSourceType, Transaction, TransactionStatus } from '../types';
 import { SubPageHeader } from '../components/AppShell';
+import { BankLogo } from '../components/BankLogo';
 import { BottomSheet } from '../components/BottomSheet';
 import {
   ConfirmationScreen,
@@ -21,6 +22,19 @@ export const BankTransferPage: React.FC = () => {
   const [step, setStep] = useState<'form' | 'confirm' | 'result'>('form');
   const [selectedBank, setSelectedBank] = useState(INDIAN_BANKS_CATALOG[0]);
   const [bankPickerOpen, setBankPickerOpen] = useState(false);
+  const [bankSearch, setBankSearch] = useState('');
+
+  const sortedCatalog = useMemo(
+    () =>
+      [...INDIAN_BANKS_CATALOG]
+        .filter((b) => {
+          const q = bankSearch.trim().toLowerCase();
+          if (!q) return true;
+          return b.name.toLowerCase().includes(q) || b.shortName.toLowerCase().includes(q);
+        })
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [bankSearch]
+  );
 
   const [holderName, setHolderName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -147,12 +161,7 @@ export const BankTransferPage: React.FC = () => {
             className="w-full flex items-center justify-between rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)] px-3.5 py-3 text-left"
           >
             <div className="flex items-center gap-2.5">
-              <div
-                className="h-8 w-8 rounded-lg text-white flex items-center justify-center text-[10px] font-bold"
-                style={{ backgroundColor: selectedBank.color }}
-              >
-                {selectedBank.shortName.slice(0, 4)}
-              </div>
+              <BankLogo bank={selectedBank} size={32} />
               <span className="text-sm font-medium text-[var(--sp-text)]">{selectedBank.name}</span>
             </div>
             <ChevronDown className="h-4 w-4 text-[var(--sp-text-muted)]" />
@@ -299,11 +308,23 @@ export const BankTransferPage: React.FC = () => {
 
         <BottomSheet
         open={bankPickerOpen}
-        onClose={() => setBankPickerOpen(false)}
+        onClose={() => {
+          setBankPickerOpen(false);
+          setBankSearch('');
+        }}
         title="Select bank"
       >
-        <div className="space-y-2">
-          {INDIAN_BANKS_CATALOG.map((bank) => (
+        <div className="space-y-3">
+          <input
+            type="search"
+            value={bankSearch}
+            onChange={(e) => setBankSearch(e.target.value)}
+            placeholder="Search bank name"
+            aria-label="Search bank name"
+            className="w-full h-10 rounded-full border border-[var(--sp-border)] bg-[var(--sp-surface)] px-4 text-sm text-[var(--sp-text)] focus:outline-none focus:border-[var(--sp-primary)]"
+          />
+          <div className="space-y-2 max-h-[55dvh] overflow-y-auto">
+          {sortedCatalog.map((bank) => (
             <button
               key={bank.name}
               type="button"
@@ -311,21 +332,18 @@ export const BankTransferPage: React.FC = () => {
                 setSelectedBank(bank);
                 setIfsc(`${bank.ifscPrefix}001234`);
                 setBankPickerOpen(false);
+                setBankSearch('');
               }}
               className="w-full flex items-center gap-3 p-3 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface-2)] text-left"
             >
-              <div
-                className="h-9 w-9 rounded-xl text-white flex items-center justify-center text-xs font-bold shrink-0"
-                style={{ backgroundColor: bank.color }}
-              >
-                <Building2 className="h-4 w-4" />
-              </div>
+              <BankLogo bank={bank} size={36} />
               <div>
                 <p className="text-sm font-semibold text-[var(--sp-text)]">{bank.name}</p>
                 <p className="text-xs text-[var(--sp-text-muted)]">IFSC Prefix: {bank.ifscPrefix}</p>
               </div>
             </button>
           ))}
+          </div>
         </div>
       </BottomSheet>
 

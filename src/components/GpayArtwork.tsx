@@ -1,5 +1,6 @@
 import React from 'react';
 import { BankAccount } from '../types';
+import { BankLogo } from './BankLogo';
 
 export const HomePromoIllustration: React.FC = () => (
   <svg viewBox="0 0 180 120" className="w-36 h-24 shrink-0" fill="none" aria-hidden="true">
@@ -146,50 +147,10 @@ export const TelecomBadge: React.FC<{ brand: 'Jio' | 'BSNL' | 'Vi' | 'Airtel' }>
   );
 };
 
-/* Official HSBC Bank Hexagonal Bowtie Logo */
-export const HsbcEmblem: React.FC<{ size?: number }> = ({ size = 40 }) => (
-  <div
-    style={{ width: size, height: size }}
-    className="rounded-full bg-white border border-[var(--sp-border)] flex items-center justify-center shrink-0 p-2"
-  >
-    <svg viewBox="0 0 24 24" className="w-full h-full" aria-hidden="true">
-      <path
-        fill="#DB0011"
-        d="m24 12.007-5.996 5.997V5.996L24 12.007zm-5.996-6.01H6.01l5.996 6.01 5.997-6.01zM0 12.006l6.01 5.997V5.996L0 12.007zm6.01 5.997h11.994l-5.997-5.997-5.996 5.997z"
-      />
-    </svg>
-  </div>
-);
-
-export const IobEmblem: React.FC<{ size?: number }> = ({ size = 40 }) => (
-  <div
-    style={{ width: size, height: size }}
-    className="rounded-full bg-white border border-[var(--sp-border)] flex items-center justify-center shrink-0"
-  >
-    <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" aria-hidden="true">
-      <path d="M11 8L16 13L11 18L6 13L11 8Z" stroke="#0089D0" strokeWidth="2.2" />
-      <path d="M21 8L26 13L21 18L16 13L21 8Z" stroke="#0089D0" strokeWidth="2.2" />
-      <path d="M11 16L16 21L11 26L6 21L11 16Z" stroke="#0089D0" strokeWidth="2.2" />
-      <path d="M21 16L26 21L21 26L16 21L21 16Z" stroke="#0089D0" strokeWidth="2.2" />
-    </svg>
-  </div>
-);
-
-export const BankEmblem: React.FC<{ bank?: Pick<BankAccount, 'shortName' | 'accentColor'>; size?: number }> = ({
-  bank,
-  size = 40,
-}) => {
-  if (bank?.shortName === 'HSBC') return <HsbcEmblem size={size} />;
-  if (bank?.shortName === 'IOB') return <IobEmblem size={size} />;
-  return (
-    <div
-      style={{ width: size, height: size, backgroundColor: bank?.accentColor ?? '#0B57D0' }}
-      className="rounded-full text-white flex items-center justify-center text-xs font-bold shrink-0"
-    >
-      {bank?.shortName ?? 'BK'}
-    </div>
-  );
-};
+export const BankEmblem: React.FC<{
+  bank?: Pick<BankAccount, 'shortName' | 'accentColor'> & { bankName?: string };
+  size?: number;
+}> = ({ bank, size = 40 }) => <BankLogo bank={bank} size={size} variant="circle" />;
 
 /* Accurate Google Pay India Material-style SVG Icons matching screenshots */
 

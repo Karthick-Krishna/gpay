@@ -12,6 +12,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { MonthlyTransactionList } from '../components/MonthlyTransactionList';
 import { BottomSheet } from '../components/BottomSheet';
+import { BankLogo } from '../components/BankLogo';
 import { UpiOfficialLogo } from '../components/UpiOfficialLogo';
 import { formatINR } from '../utils/format';
 
@@ -50,31 +51,16 @@ const CheckingBalanceBadgeIcon: React.FC = () => (
   </svg>
 );
 
-const BankCardLogoChip: React.FC<{ shortName: string; accentColor: string }> = ({
+const BankCardLogoChip: React.FC<{ bankName?: string; shortName: string; accentColor: string }> = ({
+  bankName,
   shortName,
   accentColor,
 }) => (
-  <div className="rounded-md border border-[#E0E2E0] bg-white px-2.5 py-1.5 flex items-center justify-center shrink-0 w-[72px] h-[42px]">
-    {shortName === 'HSBC' ? (
-      <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
-        <path
-          fill="#DB0011"
-          d="m24 12.007-5.996 5.997V5.996L24 12.007zm-5.996-6.01H6.01l5.996 6.01 5.997-6.01zM0 12.006l6.01 5.997V5.996L0 12.007zm6.01 5.997h11.994l-5.997-5.997-5.996 5.997z"
-        />
-      </svg>
-    ) : shortName === 'IOB' ? (
-      <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none" aria-hidden="true">
-        <path d="M11 8L16 13L11 18L6 13L11 8Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M21 8L26 13L21 18L16 13L21 8Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M11 16L16 21L11 26L6 21L11 16Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M21 16L26 21L21 26L16 21L21 16Z" stroke="#0089D0" strokeWidth="2.2" />
-      </svg>
-    ) : (
-      <span className="text-[11px] font-bold" style={{ color: accentColor }}>
-        {shortName}
-      </span>
-    )}
-  </div>
+  <BankLogo
+    bank={{ bankName, shortName, accentColor }}
+    variant="card-chip"
+    className="!rounded-md w-[72px] h-[42px] px-2.5 py-1.5"
+  />
 );
 
 export const CheckBalancePage: React.FC = () => {
@@ -240,6 +226,7 @@ export const CheckBalancePage: React.FC = () => {
                 </div>
 
                 <BankCardLogoChip
+                  bankName={bank.bankName}
                   shortName={bank.shortName}
                   accentColor={bank.accentColor}
                 />

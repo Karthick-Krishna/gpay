@@ -11,35 +11,21 @@ import {
 import { useApp } from '../context/AppContext';
 import { BankAccount, LinkedCard } from '../types';
 import { SubPageHeader } from '../components/AppShell';
+import { BankLogo } from '../components/BankLogo';
 import { BottomSheet } from '../components/BottomSheet';
 import { IconBankTemple } from '../components/GpayArtwork';
 import { formatINR } from '../utils/format';
 
-const CardBankLogo: React.FC<{ shortName: string; accentColor: string }> = ({
+const CardBankLogo: React.FC<{ bankName?: string; shortName: string; accentColor: string }> = ({
+  bankName,
   shortName,
   accentColor,
 }) => (
-  <div className="w-[86px] h-[54px] rounded-lg border border-[#E0E2E0] bg-white flex items-center justify-center shrink-0 p-2">
-    {shortName === 'HSBC' ? (
-      <svg viewBox="0 0 24 24" className="w-8 h-8" aria-hidden="true">
-        <path
-          fill="#DB0011"
-          d="m24 12.007-5.996 5.997V5.996L24 12.007zm-5.996-6.01H6.01l5.996 6.01 5.997-6.01zM0 12.006l6.01 5.997V5.996L0 12.007zm6.01 5.997h11.994l-5.997-5.997-5.996 5.997z"
-        />
-      </svg>
-    ) : shortName === 'IOB' ? (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <path d="M11 8L16 13L11 18L6 13L11 8Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M21 8L26 13L21 18L16 13L21 8Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M11 16L16 21L11 26L6 21L11 16Z" stroke="#0089D0" strokeWidth="2.2" />
-        <path d="M21 16L26 21L21 26L16 21L21 16Z" stroke="#0089D0" strokeWidth="2.2" />
-      </svg>
-    ) : (
-      <span className="text-xs font-bold" style={{ color: accentColor }}>
-        {shortName}
-      </span>
-    )}
-  </div>
+  <BankLogo
+    bank={{ bankName, shortName, accentColor }}
+    variant="card-chip"
+    className="w-[86px] h-[54px]"
+  />
 );
 
 const UpiLiteCardThumb: React.FC = () => (
@@ -139,7 +125,11 @@ export const BankAccountsPage: React.FC = () => {
                 onClick={() => setSelectedBank(bank)}
                 className="w-full flex items-start gap-4 text-left sp-press"
               >
-                <CardBankLogo shortName={bank.shortName} accentColor={bank.accentColor} />
+                <CardBankLogo
+                  bankName={bank.bankName}
+                  shortName={bank.shortName}
+                  accentColor={bank.accentColor}
+                />
                 <div className="min-w-0 pt-0.5">
                   <p className="text-[17px] font-medium text-[var(--sp-text)] leading-snug">
                     {bank.bankName}

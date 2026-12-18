@@ -28,14 +28,16 @@ import { formatINR } from '../utils/format';
 
 export const YouPage: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, bankAccounts, upiLite, scratchCards, showToast } = useApp();
+  const { profile, bankAccounts, linkedCards, upiLite, scratchCards, showToast } = useApp();
 
   const [referOpen, setReferOpen] = useState(false);
-  const [rupayOpen, setRupayOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const rewardCount = scratchCards.filter((c) => !c.expired).length + 6;
-  const setupCount = (bankAccounts.length > 0 ? 1 : 0) + 1 + (upiLite.enabled ? 1 : 0);
+  const setupCount =
+    (bankAccounts.length > 0 ? 1 : 0) +
+    (linkedCards.length > 0 ? 1 : 0) +
+    (upiLite.enabled ? 1 : 0);
 
   return (
     <div className="min-h-full bg-[var(--sp-bg)]">
@@ -182,7 +184,7 @@ export const YouPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setRupayOpen(true)}
+              onClick={() => navigate('/cards/add?mode=rupay')}
               className="flex flex-col items-center sp-press"
             >
               <div className="relative h-14 w-14 rounded-full border-2 border-dashed border-[#C4C7C5] flex items-center justify-center">
@@ -198,7 +200,11 @@ export const YouPage: React.FC = () => {
                 <br />
                 credit card
               </p>
-              <p className="text-[12px] text-[var(--sp-text-muted)] mt-0.5">Pay with UPI</p>
+              <p className="text-[12px] text-[var(--sp-text-muted)] mt-0.5">
+                {linkedCards.length > 0
+                  ? `${linkedCards.length} linked`
+                  : 'Pay with UPI'}
+              </p>
             </button>
 
             <button
@@ -234,7 +240,7 @@ export const YouPage: React.FC = () => {
         <section className="space-y-1 pt-1">
           {[
             { label: 'Your QR code', sub: 'Show your UPI QR to receive money', icon: QrCode, action: () => navigate('/my-qr') },
-            { label: 'Pay with credit or debit cards', sub: 'Add RuPay or Visa/Mastercard', icon: CreditCard, action: () => setRupayOpen(true) },
+            { label: 'Pay with credit or debit cards', sub: linkedCards.length > 0 ? `${linkedCards.length} card(s) added` : 'Add RuPay or Visa/Mastercard', icon: CreditCard, action: () => navigate('/cards/add') },
             { label: 'Autopay', sub: 'Manage recurring payments', icon: Repeat, action: () => navigate('/autopay') },
             { label: 'UPI IDs & numbers', sub: profile.primaryUpiId, icon: AtSign, action: () => navigate('/upi-ids') },
             { label: 'Settings', sub: 'Privacy, security, notifications & theme', icon: Settings, action: () => navigate('/settings') },
@@ -295,29 +301,6 @@ export const YouPage: React.FC = () => {
           >
             <Share2 className="h-4 w-4" /> Share invite link
           </button>
-        </div>
-      </BottomSheet>
-
-      {/* RuPay Credit Card Sheet */}
-      <BottomSheet open={rupayOpen} onClose={() => setRupayOpen(false)} title="Add RuPay credit card">
-        <div className="space-y-3">
-          <p className="text-xs text-[var(--sp-text-muted)]">
-            Select your bank to link a RuPay credit card on UPI:
-          </p>
-          {['HSBC RuPay Credit Card', 'HDFC Bank RuPay', 'ICICI Bank RuPay', 'SBI Card RuPay'].map((card) => (
-            <button
-              key={card}
-              type="button"
-              onClick={() => {
-                showToast(`${card} linked for UPI payments`, 'success');
-                setRupayOpen(false);
-              }}
-              className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
-            >
-              <span className="text-sm font-medium text-[var(--sp-text)]">{card}</span>
-              <span className="text-xs font-semibold text-[var(--sp-primary)]">Link</span>
-            </button>
-          ))}
         </div>
       </BottomSheet>
 

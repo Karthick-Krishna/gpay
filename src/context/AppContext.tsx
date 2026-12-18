@@ -6,6 +6,7 @@ import {
   BankAccount,
   BillCategoryId,
   Contact,
+  LinkedCard,
   MandateStatus,
   Merchant,
   PaymentSourceType,
@@ -36,13 +37,14 @@ import {
 } from '../data/mockData';
 import { generateUpiRef } from '../utils/format';
 
-const STORAGE_KEY = 'gpay_india_state_v6';
+const STORAGE_KEY = 'gpay_india_state_v7';
 
 interface PersistedState {
   profile: UserProfile;
   contacts: Contact[];
   merchants: Merchant[];
   bankAccounts: BankAccount[];
+  linkedCards: LinkedCard[];
   upiIds: UpiIdEntry[];
   upiNumbers: UpiNumberEntry[];
   upiLite: UpiLiteState;
@@ -92,8 +94,12 @@ interface AppContextValue extends PersistedState {
     shortName: string;
     ifscPrefix: string;
     accentColor: string;
+    branch?: string;
+    last4?: string;
   }) => BankAccount;
   removeDemoBankAccount: (bankId: string) => boolean;
+  addLinkedCard: (card: Omit<LinkedCard, 'id'>) => LinkedCard;
+  removeLinkedCard: (cardId: string) => void;
   setPrimaryUpiId: (upiIdEntryId: string) => void;
   addUpiId: (handle: string, bankAccountId: string) => void;
   toggleUpiNumberStatus: (id: string) => void;
@@ -118,6 +124,7 @@ function getDefaultState(): PersistedState {
     contacts: INITIAL_CONTACTS,
     merchants: INITIAL_MERCHANTS,
     bankAccounts: INITIAL_BANK_ACCOUNTS,
+    linkedCards: [],
     upiIds: INITIAL_UPI_IDS,
     upiNumbers: INITIAL_UPI_NUMBERS,
     upiLite: INITIAL_UPI_LITE,
@@ -141,6 +148,7 @@ function loadState(): PersistedState {
       contacts: parsed.contacts ?? defaults.contacts,
       merchants: parsed.merchants ?? defaults.merchants,
       bankAccounts: parsed.bankAccounts?.length ? parsed.bankAccounts : defaults.bankAccounts,
+      linkedCards: parsed.linkedCards ?? defaults.linkedCards,
       upiIds: parsed.upiIds?.length ? parsed.upiIds : defaults.upiIds,
       upiNumbers: parsed.upiNumbers ?? defaults.upiNumbers,
       upiLite: { ...defaults.upiLite, ...parsed.upiLite },
@@ -401,20 +409,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [showToast]);
 
   const addDemoBankAccount = useCallback(
-    (params: { bankName: string; shortName: string; ifscPrefix: string; accentColor: string }) => {
-      const digits = Math.floor(1000 + Math.random() * 9000);
+    (params: {
+      bankName: string;
+      shortName: string;
+      ifscPrefix: string;
+      accentColor: string;
+      branch?: string;
+      last4?: string;
+    }) => {
+      const digits = params.last4 || String(Math.floor(1000 + Math.random() * 9000));
       const id = `bank-${Date.now()}`;
       const newBank: BankAccount = {
         id,
         bankName: params.bankName,
         shortName: params.shortName,
         ifsc: `${params.ifscPrefix}00${Math.floor(1000 + Math.random() * 8999)}`,
-        maskedAccount: `•••• ${digits}`,
+        maskedAccount: `••••${digits}`,
         accountType: 'Savings',
         holderName: state.profile.name,
-        branch: 'Anna Nagar, Chennai',
+        branch: params.branch || 'Race Course Road, Coimbatore',
         isDefault: false,
-        demoBalance: Number((15000 + Math.random() * 45000).toFixed(2)),
+        demoBalance: Number((25000 + Math.random() * 85000).toFixed(2)),
         accentColor: params.accentColor,
         upiPinLength: params.shortName === 'SBI' ? 6 : 4,
       };
@@ -435,6 +450,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return newBank;
     },
     [state.profile.name, showToast]
+  );
+
+  const addLinkedCard = useCallback(
+    (cardInput: Omit<LinkedCard, 'id'>) => {
+      const card: LinkedCard = { ...cardInput, id: `card-${Date.now()}` };
+      setState((prev) => ({
+        ...prev,
+        linkedCards: [...prev.linkedCards, card],
+      }));
+      showToast(`${card.bankName} ${card.network} card linked`, 'success');
+      return card;
+    },
+    [showToast]
+  );
+
+  const removeLinkedCard = useCallback(
+    (cardId: string) => {
+      setState((prev) => ({
+        ...prev,
+        linkedCards: prev.linkedCards.filter((c) => c.id !== cardId),
+      }));
+      showToast('Card removed', 'default');
+    },
+    [showToast]
   );
 
   const removeDemoBankAccount = useCallback(
@@ -661,6 +700,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDefaultBank,
       addDemoBankAccount,
       removeDemoBankAccount,
+      addLinkedCard,
+      removeLinkedCard,
       setPrimaryUpiId,
       addUpiId,
       toggleUpiNumberStatus,
@@ -692,6 +733,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDefaultBank,
       addDemoBankAccount,
       removeDemoBankAccount,
+      addLinkedCard,
+      removeLinkedCard,
       setPrimaryUpiId,
       addUpiId,
       toggleUpiNumberStatus,

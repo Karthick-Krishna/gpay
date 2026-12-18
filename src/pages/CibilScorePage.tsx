@@ -415,24 +415,12 @@ export const CibilScorePage: React.FC = () => {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  htmlFor="cibil-pan"
-                  className="text-[13px] font-medium text-[#444746] dark:text-[var(--sp-text-muted)]"
-                >
-                  PAN number
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPanNumber('ABCPK7320M');
-                    setErrorMsg('');
-                  }}
-                  className="text-[12px] font-medium text-[#0B57D0] dark:text-[#A8C7FA]"
-                >
-                  Use sample PAN
-                </button>
-              </div>
+              <label
+                htmlFor="cibil-pan"
+                className="block text-[13px] font-medium text-[#444746] dark:text-[var(--sp-text-muted)] mb-1.5"
+              >
+                PAN number
+              </label>
               <input
                 id="cibil-pan"
                 type="text"
@@ -447,7 +435,7 @@ export const CibilScorePage: React.FC = () => {
                 className="w-full h-12 rounded-xl border border-[#747775]/55 dark:border-[var(--sp-border)] bg-transparent px-3.5 text-[15px] tracking-wider uppercase text-[var(--sp-text)] focus:outline-none focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0]"
               />
               <p className="mt-1.5 text-[12px] text-[#5F6368] dark:text-[var(--sp-text-muted)]">
-                10-character Permanent Account Number (e.g. ABCPK7320M)
+                10-character Permanent Account Number
               </p>
             </div>
 

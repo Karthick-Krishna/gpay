@@ -62,14 +62,28 @@ export const INITIAL_BANK_ACCOUNTS: BankAccount[] = [
     id: 'bank-1',
     bankName: 'HSBC Bank',
     shortName: 'HSBC',
-    ifsc: 'HSBC0600002',
-    maskedAccount: '••••5366',
+    ifsc: 'HSBC0641002',
+    maskedAccount: '002••••9001',
     accountType: 'Savings',
     holderName: 'Karthick',
-    branch: 'Nungambakkam, Chennai',
+    branch: '108 Race Course Road, Coimbatore',
     isDefault: true,
     demoBalance: 128376589.87,
     accentColor: '#DB0011',
+    upiPinLength: 6,
+  },
+  {
+    id: 'bank-2',
+    bankName: 'Indian Overseas Bank',
+    shortName: 'IOB',
+    ifsc: 'IOBA0000154',
+    maskedAccount: '••••5366',
+    accountType: 'Savings',
+    holderName: 'Karthick',
+    branch: 'RS Puram, Coimbatore',
+    isDefault: false,
+    demoBalance: 230000,
+    accentColor: '#0089D0',
     upiPinLength: 6,
   },
 ];
@@ -77,6 +91,7 @@ export const INITIAL_BANK_ACCOUNTS: BankAccount[] = [
 export const INITIAL_UPI_IDS: UpiIdEntry[] = [
   { id: 'upi-1', upiId: 'k.k.x.777.7.xx@okhdfcbank', bankAccountId: 'bank-1', isPrimary: true, handle: '@okhdfcbank' },
   { id: 'upi-2', upiId: 'karthick.hsbc@oksbi', bankAccountId: 'bank-1', isPrimary: false, handle: '@oksbi' },
+  { id: 'upi-3', upiId: 'karthick.iob@okaxis', bankAccountId: 'bank-2', isPrimary: false, handle: '@okaxis' },
 ];
 
 export const INITIAL_UPI_NUMBERS: UpiNumberEntry[] = [
@@ -307,18 +322,51 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
   ...buildHistoricalTransactions(),
 ];
 
-export const INDIAN_BANKS_CATALOG = [
-  { name: 'HSBC Bank', shortName: 'HSBC', ifscPrefix: 'HSBC0', color: '#DB0011' },
-  { name: 'Indian Overseas Bank', shortName: 'IOB', ifscPrefix: 'IOBA0', color: '#0066B2' },
-  { name: 'State Bank of India', shortName: 'SBI', ifscPrefix: 'SBIN0', color: '#1B5E9E' },
-  { name: 'HDFC Bank', shortName: 'HDFC', ifscPrefix: 'HDFC0', color: '#004C8F' },
-  { name: 'ICICI Bank', shortName: 'ICICI', ifscPrefix: 'ICIC0', color: '#B02A30' },
-  { name: 'Axis Bank', shortName: 'Axis', ifscPrefix: 'UTIB0', color: '#97144D' },
+export interface BankCatalogEntry {
+  name: string;
+  shortName: string;
+  ifscPrefix: string;
+  color: string;
+  popular?: boolean;
+}
+
+export const INDIAN_BANKS_CATALOG: BankCatalogEntry[] = [
+  { name: 'State Bank of India', shortName: 'SBI', ifscPrefix: 'SBIN0', color: '#1B5E9E', popular: true },
+  { name: 'HDFC Bank', shortName: 'HDFC', ifscPrefix: 'HDFC0', color: '#004C8F', popular: true },
+  { name: 'ICICI Bank', shortName: 'ICICI', ifscPrefix: 'ICIC0', color: '#B02A30', popular: true },
+  { name: 'Axis Bank', shortName: 'Axis', ifscPrefix: 'UTIB0', color: '#97144D', popular: true },
+  { name: 'Kotak Mahindra Bank', shortName: 'Kotak', ifscPrefix: 'KKBK0', color: '#ED1C24', popular: true },
+  { name: 'Bank of Baroda', shortName: 'BOB', ifscPrefix: 'BARB0', color: '#F26522', popular: true },
+  { name: 'Airtel Payments Bank', shortName: 'AIRP', ifscPrefix: 'AIRP0', color: '#E40000' },
+  { name: 'AU Small Finance Bank', shortName: 'AU', ifscPrefix: 'AUBL0', color: '#6A1B9A' },
+  { name: 'Bandhan Bank', shortName: 'BDBL', ifscPrefix: 'BDBL0', color: '#0B4DA2' },
+  { name: 'Bank of India', shortName: 'BOI', ifscPrefix: 'BKID0', color: '#F37021' },
+  { name: 'Bank of Maharashtra', shortName: 'MAHB', ifscPrefix: 'MAHB0', color: '#0072BC' },
   { name: 'Canara Bank', shortName: 'Canara', ifscPrefix: 'CNRB0', color: '#0091D5' },
+  { name: 'Central Bank of India', shortName: 'CBI', ifscPrefix: 'CBIN0', color: '#005AA7' },
+  { name: 'City Union Bank', shortName: 'CUB', ifscPrefix: 'CIUB0', color: '#2E3192' },
+  { name: 'DBS Bank India', shortName: 'DBS', ifscPrefix: 'DBSS0', color: '#D71920' },
+  { name: 'Dhanlaxmi Bank', shortName: 'DLX', ifscPrefix: 'DLXB0', color: '#6B1F7C' },
+  { name: 'Equitas Small Finance Bank', shortName: 'Equitas', ifscPrefix: 'ESFB0', color: '#1E3C72' },
+  { name: 'Federal Bank', shortName: 'Federal', ifscPrefix: 'FDRL0', color: '#004A8F' },
+  { name: 'HSBC Bank', shortName: 'HSBC', ifscPrefix: 'HSBC0', color: '#DB0011' },
+  { name: 'IDBI Bank', shortName: 'IDBI', ifscPrefix: 'IBKL0', color: '#007B5F' },
+  { name: 'IDFC FIRST Bank', shortName: 'IDFC', ifscPrefix: 'IDFB0', color: '#9D1D27' },
   { name: 'Indian Bank', shortName: 'Indian Bank', ifscPrefix: 'IDIB0', color: '#0054A6' },
-  { name: 'Bank of Baroda', shortName: 'BOB', ifscPrefix: 'BARB0', color: '#F26522' },
+  { name: 'Indian Overseas Bank', shortName: 'IOB', ifscPrefix: 'IOBA0', color: '#0089D0' },
+  { name: 'IndusInd Bank', shortName: 'IndusInd', ifscPrefix: 'INDB0', color: '#8E1F26' },
+  { name: 'Jammu & Kashmir Bank', shortName: 'JKB', ifscPrefix: 'JAKA0', color: '#0E4C92' },
+  { name: 'Jio Payments Bank', shortName: 'JioPB', ifscPrefix: 'JIOP0', color: '#0F4C9C' },
+  { name: 'Karnataka Bank', shortName: 'KBL', ifscPrefix: 'KARB0', color: '#6D1D7C' },
+  { name: 'Karur Vysya Bank', shortName: 'KVB', ifscPrefix: 'KVBL0', color: '#1B7F3A' },
+  { name: 'Paytm Payments Bank', shortName: 'PPBL', ifscPrefix: 'PYTM0', color: '#00BAF2' },
   { name: 'Punjab National Bank', shortName: 'PNB', ifscPrefix: 'PUNB0', color: '#8A1538' },
-  { name: 'Kotak Mahindra Bank', shortName: 'Kotak', ifscPrefix: 'KKBK0', color: '#ED1C24' },
+  { name: 'RBL Bank', shortName: 'RBL', ifscPrefix: 'RATN0', color: '#213B8C' },
+  { name: 'South Indian Bank', shortName: 'SIB', ifscPrefix: 'SIBL0', color: '#8B1A1A' },
+  { name: 'Tamilnad Mercantile Bank', shortName: 'TMB', ifscPrefix: 'TMBL0', color: '#1B4F9C' },
+  { name: 'UCO Bank', shortName: 'UCO', ifscPrefix: 'UCBA0', color: '#005BAA' },
+  { name: 'Union Bank of India', shortName: 'UBI', ifscPrefix: 'UBIN0', color: '#E31837' },
+  { name: 'YES Bank', shortName: 'YES', ifscPrefix: 'YESB0', color: '#005195' },
 ];
 
 export const TELECOM_CIRCLES = [

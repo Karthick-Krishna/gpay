@@ -89,6 +89,7 @@ export const CheckBalancePage: React.FC = () => {
 
   const [step, setStep] = useState<'pin' | 'loading' | 'result'>('pin');
   const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const balanceBoxRef = useRef<HTMLDivElement>(null);
   const balanceTextRef = useRef<HTMLParagraphElement>(null);
@@ -118,6 +119,13 @@ export const CheckBalancePage: React.FC = () => {
 
   const handleSubmit = () => {
     if (pin.length !== 6) return;
+    if (pin !== '002831') {
+      setPin('');
+      setPinError('Incorrect UPI PIN. Please enter the 6-digit UPI PIN.');
+      navigator.vibrate?.(60);
+      return;
+    }
+    setPinError('');
     setPin('');
     setStep('loading');
     setTimeout(() => {
@@ -128,12 +136,14 @@ export const CheckBalancePage: React.FC = () => {
   const handleKey = (key: (typeof KEYS)[number]) => {
     if (key === 'del') {
       setPin((prev) => prev.slice(0, -1));
+      if (pinError) setPinError('');
       return;
     }
     if (key === 'submit') {
       handleSubmit();
       return;
     }
+    if (pinError) setPinError('');
     setPin((prev) => (prev.length < 6 ? prev + key : prev));
   };
 
@@ -165,9 +175,8 @@ export const CheckBalancePage: React.FC = () => {
 
   /* Exact UI matching uploaded Bank balance image with very light shade grey box */
   if (step === 'result') {
-    const bankTransactions = transactions.filter(
-      (t) => !t.bankAccountId || t.bankAccountId === bank.id
-    );
+    const accountSpecific = transactions.filter((t) => t.bankAccountId === bank.id);
+    const bankTransactions = accountSpecific.length > 0 ? accountSpecific : transactions;
     const formattedAmount = formatINR(bank.demoBalance, true).replace(/^₹/, '');
 
     return (
@@ -357,7 +366,12 @@ export const CheckBalancePage: React.FC = () => {
             ENTER 6-DIGIT UPI PIN
           </p>
 
-          <div className="mt-5 flex items-center justify-center gap-5">
+          <motion.div
+            key={pinError ? 'err' : 'ok'}
+            animate={pinError ? { x: [-6, 6, -4, 4, 0] } : { x: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-5 flex items-center justify-center gap-5"
+          >
             {Array.from({ length: 6 }).map((_, idx) => {
               const filled = idx < pin.length;
               return (
@@ -366,12 +380,20 @@ export const CheckBalancePage: React.FC = () => {
                   className={`h-4.5 w-4.5 rounded-full border-[1.25px] transition-all ${
                     filled
                       ? 'bg-[#1C234A] dark:bg-white border-[#1C234A] dark:border-white scale-105'
-                      : 'bg-transparent border-[#3C4043] dark:border-[#8E918F]'
+                      : pinError
+                        ? 'bg-transparent border-[#C5221F]'
+                        : 'bg-transparent border-[#3C4043] dark:border-[#8E918F]'
                   }`}
                 />
               );
             })}
-          </div>
+          </motion.div>
+
+          {pinError && (
+            <p className="mt-4 text-[12.5px] font-medium text-[#C5221F]">
+              {pinError}
+            </p>
+          )}
         </div>
       </div>
 

@@ -161,7 +161,7 @@ export const MyQrPage: React.FC = () => {
     showToast('Payment details copied to share', 'success');
   };
 
-  const last4 = primaryBank?.maskedAccount.replace(/[^0-9]/g, '') || '5366';
+  const last4 = primaryBank?.maskedAccount.replace(/[^0-9]/g, '').slice(-4) || '9001';
 
   return (
     <div className="min-h-dvh bg-[var(--sp-bg)] flex flex-col justify-between">

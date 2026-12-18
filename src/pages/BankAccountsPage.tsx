@@ -2,16 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
-  Building2,
   Check,
   CheckCircle2,
   ChevronLeft,
   MoreVertical,
   Trash2,
 } from 'lucide-react';
-import { INDIAN_BANKS_CATALOG } from '../data/mockData';
 import { useApp } from '../context/AppContext';
-import { BankAccount } from '../types';
+import { BankAccount, LinkedCard } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { BottomSheet } from '../components/BottomSheet';
 import { IconBankTemple } from '../components/GpayArtwork';
@@ -85,23 +83,23 @@ export const BankAccountsPage: React.FC = () => {
   const navigate = useNavigate();
   const {
     bankAccounts,
+    linkedCards,
     upiLite,
     setDefaultBank,
-    addDemoBankAccount,
     removeDemoBankAccount,
+    removeLinkedCard,
     showToast,
   } = useApp();
 
   const [selectedBank, setSelectedBank] = useState<BankAccount | null>(null);
-  const [addBankOpen, setAddBankOpen] = useState(false);
-  const [rupayOpen, setRupayOpen] = useState(false);
+  const [selectedCard, setSelectedCard] = useState<LinkedCard | null>(null);
   const [creditLineOpen, setCreditLineOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const activeSelected = bankAccounts.find((b) => b.id === selectedBank?.id) ?? selectedBank;
   const liteBank =
     bankAccounts.find((b) => b.id === upiLite.linkedBankId) ?? bankAccounts[0];
-  const liteLast2 = liteBank?.maskedAccount.replace(/[^0-9]/g, '').slice(0, 2) || '53';
+  const liteLast2 = liteBank?.maskedAccount.replace(/[^0-9]/g, '').slice(-4, -2) || '90';
 
   return (
     <div className="min-h-dvh bg-[var(--sp-bg)]">
@@ -133,7 +131,7 @@ export const BankAccountsPage: React.FC = () => {
         <div className="space-y-6">
           {/* Linked Bank Accounts */}
           {bankAccounts.map((bank) => {
-            const last4 = bank.maskedAccount.replace(/[^0-9]/g, '') || '5366';
+            const last4 = bank.maskedAccount.replace(/[^0-9]/g, '').slice(-4) || '9001';
             return (
               <button
                 key={bank.id}
@@ -192,10 +190,43 @@ export const BankAccountsPage: React.FC = () => {
             )}
           </button>
 
+          {/* Linked Credit / Debit Cards */}
+          {linkedCards.map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => setSelectedCard(card)}
+              className="w-full flex items-start gap-4 text-left sp-press"
+            >
+              <div
+                className="w-[86px] h-[54px] rounded-lg text-white flex flex-col justify-between p-2 shrink-0 shadow-xs"
+                style={{
+                  background: `linear-gradient(135deg, ${card.accentColor} 0%, #1C234A 100%)`,
+                }}
+              >
+                <span className="text-[9px] font-semibold leading-none">{card.shortName}</span>
+                <span className="text-[10px] font-mono leading-none">••{card.last4}</span>
+              </div>
+              <div className="min-w-0 pt-0.5">
+                <p className="text-[17px] font-medium text-[var(--sp-text)] leading-snug">
+                  {card.bankName} {card.network}
+                </p>
+                <p className="text-[14px] text-[var(--sp-text-muted)] mt-0.5">
+                  {card.cardType} card ••••{card.last4} • Exp {card.expiry}
+                </p>
+                {card.upiLinked && (
+                  <p className="text-[13px] font-medium text-[#137333] dark:text-[#81C995]">
+                    UPI enabled
+                  </p>
+                )}
+              </div>
+            </button>
+          ))}
+
           {/* Add bank account */}
           <button
             type="button"
-            onClick={() => setAddBankOpen(true)}
+            onClick={() => navigate('/banks/add')}
             className="w-full flex items-center gap-4 text-left sp-press"
           >
             <div className="w-[86px] h-[54px] rounded-lg border-[1.5px] border-dashed border-[#4A6572]/60 bg-white flex items-center justify-center shrink-0 text-[#1C2E6B]">
@@ -209,7 +240,7 @@ export const BankAccountsPage: React.FC = () => {
           {/* Add RuPay credit card on UPI */}
           <button
             type="button"
-            onClick={() => setRupayOpen(true)}
+            onClick={() => navigate('/cards/add?mode=rupay')}
             className="w-full flex items-center gap-4 text-left sp-press"
           >
             <RupayCardThumb />
@@ -313,69 +344,41 @@ export const BankAccountsPage: React.FC = () => {
         )}
       </BottomSheet>
 
-      {/* Add Bank Account Sheet */}
+      {/* Linked Card Detail Sheet */}
       <BottomSheet
-        open={addBankOpen}
-        onClose={() => setAddBankOpen(false)}
-        title="Add bank account"
-        subtitle="Select your bank"
+        open={Boolean(selectedCard)}
+        onClose={() => setSelectedCard(null)}
+        title={selectedCard ? `${selectedCard.bankName} ${selectedCard.network}` : ''}
+        subtitle={selectedCard ? `${selectedCard.cardType} card ••••${selectedCard.last4}` : ''}
       >
-        <div className="space-y-2">
-          {INDIAN_BANKS_CATALOG.map((bank) => (
-            <button
-              key={bank.name}
-              type="button"
-              onClick={() => {
-                addDemoBankAccount({
-                  bankName: bank.name,
-                  shortName: bank.shortName,
-                  ifscPrefix: bank.ifscPrefix,
-                  accentColor: bank.color,
-                });
-                setAddBankOpen(false);
-              }}
-              className="w-full flex items-center justify-between gap-3 p-3 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className="h-9 w-9 rounded-full text-white flex items-center justify-center"
-                  style={{ backgroundColor: bank.color }}
-                >
-                  <Building2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-[var(--sp-text)]">{bank.name}</p>
-                  <p className="text-xs text-[var(--sp-text-muted)]">Instant verification</p>
-                </div>
+        {selectedCard && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-[var(--sp-surface)] border border-[var(--sp-border)] p-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Cardholder</span>
+                <span className="font-medium text-[var(--sp-text)]">{selectedCard.holderName}</span>
               </div>
-              <span className="text-xs font-semibold text-[#0B57D0]">Add</span>
-            </button>
-          ))}
-        </div>
-      </BottomSheet>
-
-      {/* Add RuPay Credit Card Sheet */}
-      <BottomSheet
-        open={rupayOpen}
-        onClose={() => setRupayOpen(false)}
-        title="Add RuPay credit card on UPI"
-      >
-        <div className="space-y-2">
-          {['HSBC RuPay Credit Card', 'HDFC Bank RuPay', 'ICICI Bank RuPay', 'SBI Card RuPay'].map((card) => (
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Expiry</span>
+                <span className="font-medium text-[var(--sp-text)]">{selectedCard.expiry}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--sp-text-muted)]">Network</span>
+                <span className="font-medium text-[var(--sp-text)]">{selectedCard.network}</span>
+              </div>
+            </div>
             <button
-              key={card}
               type="button"
               onClick={() => {
-                showToast(`${card} linked on UPI`, 'success');
-                setRupayOpen(false);
+                removeLinkedCard(selectedCard.id);
+                setSelectedCard(null);
               }}
-              className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
+              className="w-full rounded-full py-2.5 text-xs font-semibold text-[var(--sp-danger)] flex items-center justify-center gap-1.5"
             >
-              <span className="text-sm font-medium text-[var(--sp-text)]">{card}</span>
-              <span className="text-xs font-semibold text-[#0B57D0]">Link</span>
+              <Trash2 className="h-3.5 w-3.5" /> Remove card
             </button>
-          ))}
-        </div>
+          </div>
+        )}
       </BottomSheet>
 
       {/* Add Credit Line Sheet */}

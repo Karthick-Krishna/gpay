@@ -29,6 +29,8 @@ import {
   MerchantDetailPage,
 } from './pages/ContactsAndMerchantsPage';
 import { BankAccountsPage, UpiIdsPage } from './pages/BankAccountsPage';
+import { AddBankAccountPage } from './pages/AddBankAccountPage';
+import { AddCardPage } from './pages/AddCardPage';
 import {
   AboutAppPage,
   AppearanceSettingsPage,
@@ -83,6 +85,8 @@ const AppRoutes: React.FC = () => {
           <Route path="/businesses" element={<BusinessesListPage />} />
           <Route path="/merchants/:id" element={<MerchantDetailPage />} />
           <Route path="/banks" element={<BankAccountsPage />} />
+          <Route path="/banks/add" element={<AddBankAccountPage />} />
+          <Route path="/cards/add" element={<AddCardPage />} />
           <Route path="/upi-ids" element={<UpiIdsPage />} />
           <Route path="/notifications" element={<NotificationsInboxPage />} />
           <Route path="/settings" element={<SettingsHubPage />} />

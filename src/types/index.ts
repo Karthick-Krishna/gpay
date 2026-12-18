@@ -262,3 +262,16 @@ export interface DemoQrPayload {
   initials: string;
   color: string;
 }
+
+export interface LinkedCard {
+  id: string;
+  bankName: string;
+  shortName: string;
+  network: 'RuPay' | 'Visa' | 'Mastercard';
+  cardType: 'Credit' | 'Debit';
+  last4: string;
+  expiry: string;
+  holderName: string;
+  accentColor: string;
+  upiLinked: boolean;
+}

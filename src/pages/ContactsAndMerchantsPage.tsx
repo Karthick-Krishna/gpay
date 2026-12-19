@@ -21,12 +21,12 @@ import { formatINR } from '../utils/format';
 
 const MERCHANT_CATEGORIES: ('All' | MerchantCategory)[] = [
   'All',
-  'Grocery',
-  'Food',
-  'Shopping',
-  'Fuel',
-  'Transport',
-  'Online services',
+  'Technology & Cloud',
+  'Telecom & Utilities',
+  'Banking & Finance',
+  'Energy & Infra',
+  'Aviation & Logistics',
+  'Enterprise Retail',
 ];
 
 function formatThreadTimestamp(iso: string): string {
@@ -343,7 +343,24 @@ export const ContactDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { contacts, transactions, toggleBlockContact, showToast } = useApp();
 
-  const contact = contacts.find((c) => c.id === id);
+  const contact = useMemo(() => {
+    const existing = contacts.find((c) => c.id === id);
+    if (existing) return existing;
+    const txMatch = transactions.find(
+      (t) =>
+        t.counterpartyId === id ||
+        `tx-p-${t.counterpartyUpiId.toLowerCase()}` === id
+    );
+    if (!txMatch) return undefined;
+    return {
+      id: txMatch.counterpartyId || `tx-p-${txMatch.counterpartyUpiId.toLowerCase()}`,
+      name: txMatch.counterpartyName,
+      phone: txMatch.counterpartyPhone || '',
+      upiId: txMatch.counterpartyUpiId,
+      avatarColor: txMatch.counterpartyColor,
+      initials: txMatch.counterpartyInitials,
+    };
+  }, [contacts, transactions, id]);
 
   const history = useMemo(() => {
     if (!contact) return [];
@@ -414,7 +431,7 @@ export const BusinessesListPage: React.FC = () => {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Swiggy, Blinkit, Metro, Fuel..."
+            placeholder="Search TCS, Microsoft, AWS, Reliance..."
             className="w-full h-11 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] pl-10 pr-4 text-sm text-[var(--sp-text)]"
           />
         </div>
@@ -471,7 +488,26 @@ export const MerchantDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { merchants, transactions } = useApp();
 
-  const merchant = merchants.find((m) => m.id === id);
+  const merchant = useMemo(() => {
+    const existing = merchants.find((m) => m.id === id);
+    if (existing) return existing;
+    const txMatch = transactions.find(
+      (t) =>
+        t.counterpartyId === id ||
+        `tx-m-${t.counterpartyUpiId.toLowerCase()}` === id
+    );
+    if (!txMatch) return undefined;
+    return {
+      id: txMatch.counterpartyId || `tx-m-${txMatch.counterpartyUpiId.toLowerCase()}`,
+      name: txMatch.counterpartyName,
+      category: 'Technology & Cloud' as const,
+      upiId: txMatch.counterpartyUpiId,
+      tagline: txMatch.note || 'UPI Business',
+      badgeColor: txMatch.counterpartyColor,
+      initials: txMatch.counterpartyInitials,
+      verifiedDemo: true,
+    };
+  }, [merchants, transactions, id]);
 
   const history = useMemo(() => {
     if (!merchant) return [];

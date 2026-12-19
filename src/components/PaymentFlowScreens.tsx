@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   CheckCircle2,
   Clock,
   Download,
   Landmark,
+  MoreVertical,
   RotateCcw,
   Share2,
+  X,
   Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -17,6 +20,7 @@ import { downloadDemoReceipt, formatDateTime, formatINR, shareDemoReceipt } from
 import { BottomSheet } from './BottomSheet';
 import { ContactAvatar } from './ContactAvatar';
 import { BankEmblem } from './GpayArtwork';
+import { PaymentKeypad } from './PaymentKeypad';
 
 interface PaymentAccountSheetProps {
   open: boolean;
@@ -339,5 +343,264 @@ export const PaymentResultScreen: React.FC<PaymentResultScreenProps> = ({
         </button>
       </div>
     </motion.div>
+  );
+};
+
+interface PaymentAmountScreenProps {
+  recipientName: string;
+  bankingName?: string;
+  recipientPhone?: string;
+  recipientUpiId: string;
+  recipientInitials: string;
+  recipientColor: string;
+  subtitle?: string;
+  amountStr: string;
+  onAmountChange: (next: string) => void;
+  note: string;
+  onNoteChange: (next: string) => void;
+  sourceLabel: string;
+  source: { type: PaymentSourceType; bankId?: string };
+  onSourceChange: (source: { type: PaymentSourceType; bankId?: string }) => void;
+  onBack: () => void;
+  onContinue: () => void;
+}
+
+export const PaymentAmountScreen: React.FC<PaymentAmountScreenProps> = ({
+  recipientName,
+  bankingName,
+  recipientPhone,
+  recipientUpiId,
+  recipientInitials,
+  recipientColor,
+  subtitle,
+  amountStr,
+  onAmountChange,
+  note,
+  onNoteChange,
+  sourceLabel,
+  source,
+  onSourceChange,
+  onBack,
+  onContinue,
+}) => {
+  const { showToast } = useApp();
+  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const parsedAmount = Number(amountStr || '0');
+  const displayBankingName = bankingName || recipientName;
+  const isViCellcom =
+    recipientName.toLowerCase().includes('malar') ||
+    recipientName.toLowerCase().includes('cellc') ||
+    subtitle?.toLowerCase().includes('vi sscellcom');
+
+  const isEmpty = !amountStr || amountStr === '0';
+  const amountTextSize =
+    amountStr.length >= 9
+      ? 'text-[44px]'
+      : amountStr.length >= 7
+        ? 'text-[52px]'
+        : 'text-[64px]';
+
+  const handleNext = () => {
+    if (parsedAmount <= 0) {
+      showToast('Enter an amount to continue', 'error');
+      return;
+    }
+    onContinue();
+  };
+
+  return (
+    <div className="min-h-dvh flex flex-col justify-between bg-[var(--sp-bg)]">
+      {/* Top Bar: X on left, (!) and ⋮ on right */}
+      <header className="h-14 px-4 flex items-center justify-between shrink-0">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Close"
+          className="h-10 w-10 -ml-2 rounded-full flex items-center justify-center text-[#3C4043] dark:text-[var(--sp-text)] hover:bg-[var(--sp-surface)]"
+        >
+          <X className="h-6 w-6 stroke-[2]" />
+        </button>
+
+        <div className="flex items-center gap-1 -mr-1.5">
+          <button
+            type="button"
+            onClick={() => showToast(`Verified banking name: ${displayBankingName}`, 'default')}
+            aria-label="Payment info"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#3C4043] dark:text-[var(--sp-text)] hover:bg-[var(--sp-surface)]"
+          >
+            <AlertCircle className="h-[22px] w-[22px] stroke-[1.8]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="More options"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#3C4043] dark:text-[var(--sp-text)] hover:bg-[var(--sp-surface)]"
+          >
+            <MoreVertical className="h-[22px] w-[22px] stroke-[2]" />
+          </button>
+        </div>
+      </header>
+
+      {/* Main Centered Recipient + Amount Area */}
+      <div className="flex-1 relative flex flex-col items-center pt-5 px-6">
+        {isViCellcom ? (
+          <div className="h-[68px] w-[68px] rounded-full bg-white border border-[#E0E2E0] flex items-center justify-center overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            <svg viewBox="0 0 64 64" className="w-full h-full" aria-label="Vi SSCELLCOM">
+              <rect x="17" y="11" width="30" height="28" rx="6" fill="#E60000" />
+              <path
+                d="M23.5 18.5L28 32h3.4l4.5-13.5h-3.6l-2.6 8.8-2.6-8.8h-3.6Z"
+                fill="#FFFFFF"
+              />
+              <rect x="37.2" y="23.2" width="3.2" height="8.8" rx="0.9" fill="#FFFFFF" />
+              <circle cx="38.8" cy="19.2" r="2" fill="#FFD500" />
+              <text
+                x="32"
+                y="49.5"
+                textAnchor="middle"
+                fill="#1F1F1F"
+                fontSize="6.7"
+                fontWeight="700"
+                letterSpacing="0.02em"
+                fontFamily="Google Sans, Roboto, sans-serif"
+              >
+                VI SSCELLCOM
+              </text>
+            </svg>
+          </div>
+        ) : (
+          <ContactAvatar
+            initials={recipientInitials}
+            color={recipientColor}
+            size="xl"
+            className="!h-[68px] !w-[68px]"
+            circleClassName={`${
+              recipientInitials.length >= 3
+                ? '!text-[18px]'
+                : recipientInitials.length === 2
+                  ? '!text-[24px]'
+                  : '!text-[30px]'
+            } !font-medium`}
+          />
+        )}
+
+        <h2 className="mt-4 text-[21px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] tracking-[-0.01em] text-center leading-snug">
+          Paying {displayBankingName}
+        </h2>
+
+        <p className="mt-1.5 inline-flex items-center justify-center gap-1.5 text-[15px] font-medium text-[#444746] dark:text-[var(--sp-text-muted)] text-center">
+          <svg
+            viewBox="0 0 20 20"
+            className="h-[18px] w-[18px] shrink-0 text-[#3C4043] dark:text-[#C4C7C5]"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M10 1.8L3.5 4.4v5.1c0 4.1 2.8 7.8 6.5 8.7 3.7-.9 6.5-4.6 6.5-8.7V4.4L10 1.8Z"
+            />
+            <path
+              d="M7.2 10.1l1.9 1.9 3.7-3.8"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Banking name: {displayBankingName}</span>
+        </p>
+
+        <p className="mt-1 text-[15px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] tabular-nums text-center">
+          {recipientPhone || recipientUpiId}
+        </p>
+
+        {/* Large Centered Amount with Caret */}
+        <div className="mt-5 flex items-center justify-center">
+          <span className="text-[30px] font-normal text-[#3C4043] dark:text-[var(--sp-text)] mr-1.5 leading-none select-none">
+            ₹
+          </span>
+          {isEmpty ? (
+            <span className="inline-flex items-center">
+              <span
+                className="inline-block w-[1.5px] h-[64px] bg-[#3C4043] dark:bg-[var(--sp-text)] mr-[3px] animate-pulse"
+                aria-hidden="true"
+              />
+              <span className="text-[64px] font-normal leading-none text-[#3C4043] dark:text-[var(--sp-text)] tracking-[-0.02em] tabular-nums">
+                0
+              </span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center">
+              <span
+                className={`${amountTextSize} font-normal leading-none text-[#3C4043] dark:text-[var(--sp-text)] tracking-[-0.02em] tabular-nums`}
+              >
+                {amountStr}
+              </span>
+              <span
+                className="inline-block w-[1.5px] h-[60px] bg-[#3C4043] dark:bg-[var(--sp-text)] ml-[2px] animate-pulse"
+                aria-hidden="true"
+              />
+            </span>
+          )}
+        </div>
+
+        {/* Borderless Centered Add note */}
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => onNoteChange(e.target.value)}
+          placeholder="Add note"
+          className="mt-5 w-60 text-center bg-transparent text-[17px] font-normal text-[#3C4043] dark:text-[var(--sp-text)] placeholder:text-[#747775] focus:outline-none"
+        />
+
+        {/* Floating Blue Rounded-Square Forward Button */}
+        <button
+          type="button"
+          onClick={handleNext}
+          aria-label="Continue"
+          className="absolute right-4 bottom-4 h-[56px] w-[56px] rounded-[16px] bg-[#0B57D0] hover:bg-[#0842A0] text-white shadow-[0_2px_6px_rgba(11,87,208,0.28)] flex items-center justify-center transition-transform active:scale-95"
+        >
+          <ArrowRight className="h-6 w-6 stroke-[2.2]" />
+        </button>
+      </div>
+
+      {/* Bottom Exact iOS / GPay Numeric Keypad */}
+      <PaymentKeypad value={amountStr} onChange={onAmountChange} onSubmit={handleNext} />
+
+      {/* Overflow Options Sheet (allows switching bank account without cluttering main UI) */}
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Payment options">
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setAccountSheetOpen(true);
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Pay with: {sourceLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              showToast('Help & feedback', 'default');
+            }}
+            className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-text)]"
+          >
+            Get help
+          </button>
+        </div>
+      </BottomSheet>
+
+      <PaymentAccountSheet
+        open={accountSheetOpen}
+        onClose={() => setAccountSheetOpen(false)}
+        amount={parsedAmount}
+        selectedSource={source}
+        onSelect={onSourceChange}
+      />
+    </div>
   );
 };

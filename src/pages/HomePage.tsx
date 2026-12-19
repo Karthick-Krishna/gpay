@@ -41,20 +41,119 @@ export const HomePage: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [showAllPeople, setShowAllPeople] = useState(false);
+  const [peopleFilter, setPeopleFilter] = useState<'all' | 'sent' | 'received'>('all');
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
+  const [businessFilter, setBusinessFilter] = useState<'all' | 'sent' | 'received'>('all');
   const [activeSheet, setActiveSheet] = useState<'subscriptions' | 'gift-cards' | null>(null);
 
   const unrevealedCards = scratchCards.filter((c) => !c.scratched && !c.expired).length;
 
-  const visiblePeople = useMemo(() => {
-    const active = contacts.filter((c) => !c.isBlocked);
-    return showAllPeople ? active : active.slice(0, 7);
-  }, [contacts, showAllPeople]);
+  const { allPeople, allBusinesses } = useMemo(() => {
+    const peopleStats = new Map<
+      string,
+      { lastTs: number; hasSent: boolean; hasReceived: boolean; txCount: number }
+    >();
+    const bizStats = new Map<
+      string,
+      { lastTs: number; hasSent: boolean; hasReceived: boolean; txCount: number }
+    >();
 
-  const visibleBusinesses = useMemo(
-    () => (showAllBusinesses ? merchants : merchants.slice(0, 7)),
-    [merchants, showAllBusinesses]
-  );
+    const contactById = new Map(contacts.map((c) => [c.id, c]));
+    const contactByUpi = new Map(contacts.map((c) => [c.upiId.toLowerCase(), c]));
+    const merchantById = new Map(merchants.map((m) => [m.id, m]));
+    const merchantByUpi = new Map(merchants.map((m) => [m.upiId.toLowerCase(), m]));
+
+    const extraPeople = new Map<string, (typeof contacts)[number]>();
+    const extraMerchants = new Map<string, (typeof merchants)[number]>();
+
+    for (const tx of transactions) {
+      const ts = new Date(tx.timestamp).getTime();
+      const isSent = tx.direction === 'sent';
+      const isReceived = tx.direction === 'received';
+      const isPersonTx = tx.category === 'p2p' || tx.category === 'bank_transfer';
+
+      if (isPersonTx) {
+        const matched =
+          (tx.counterpartyId ? contactById.get(tx.counterpartyId) : undefined) ??
+          contactByUpi.get(tx.counterpartyUpiId.toLowerCase());
+        const key = matched?.id ?? (tx.counterpartyId || `tx-p-${tx.counterpartyUpiId.toLowerCase()}`);
+
+        if (!matched && !extraPeople.has(key)) {
+          extraPeople.set(key, {
+            id: key,
+            name: tx.counterpartyName,
+            phone: tx.counterpartyPhone || '',
+            upiId: tx.counterpartyUpiId,
+            avatarColor: tx.counterpartyColor,
+            initials: tx.counterpartyInitials,
+            isRecent: true,
+          });
+        }
+        const prev = peopleStats.get(key) ?? { lastTs: 0, hasSent: false, hasReceived: false, txCount: 0 };
+        peopleStats.set(key, {
+          lastTs: Math.max(prev.lastTs, ts),
+          hasSent: prev.hasSent || isSent,
+          hasReceived: prev.hasReceived || isReceived,
+          txCount: prev.txCount + 1,
+        });
+      } else {
+        const matched =
+          (tx.counterpartyId ? merchantById.get(tx.counterpartyId) : undefined) ??
+          merchantByUpi.get(tx.counterpartyUpiId.toLowerCase());
+        const key = matched?.id ?? (tx.counterpartyId || `tx-m-${tx.counterpartyUpiId.toLowerCase()}`);
+
+        if (!matched && !extraMerchants.has(key)) {
+          extraMerchants.set(key, {
+            id: key,
+            name: tx.counterpartyName,
+            category: 'Technology & Cloud',
+            upiId: tx.counterpartyUpiId,
+            tagline: tx.note || 'UPI Business',
+            badgeColor: tx.counterpartyColor,
+            initials: tx.counterpartyInitials,
+            verifiedDemo: true,
+          });
+        }
+        const prev = bizStats.get(key) ?? { lastTs: 0, hasSent: false, hasReceived: false, txCount: 0 };
+        bizStats.set(key, {
+          lastTs: Math.max(prev.lastTs, ts),
+          hasSent: prev.hasSent || isSent,
+          hasReceived: prev.hasReceived || isReceived,
+          txCount: prev.txCount + 1,
+        });
+      }
+    }
+
+    const mergedPeople = [...contacts.filter((c) => !c.isBlocked), ...extraPeople.values()]
+      .map((p) => ({
+        ...p,
+        stats: peopleStats.get(p.id) ?? { lastTs: 0, hasSent: false, hasReceived: false, txCount: 0 },
+      }))
+      .sort((a, b) => b.stats.lastTs - a.stats.lastTs);
+
+    const mergedMerchants = [...merchants, ...extraMerchants.values()]
+      .map((m) => ({
+        ...m,
+        stats: bizStats.get(m.id) ?? { lastTs: 0, hasSent: false, hasReceived: false, txCount: 0 },
+      }))
+      .sort((a, b) => b.stats.lastTs - a.stats.lastTs);
+
+    return { allPeople: mergedPeople, allBusinesses: mergedMerchants };
+  }, [contacts, merchants, transactions]);
+
+  const visiblePeople = useMemo(() => {
+    if (!showAllPeople) return allPeople.slice(0, 7);
+    if (peopleFilter === 'sent') return allPeople.filter((p) => p.stats.hasSent);
+    if (peopleFilter === 'received') return allPeople.filter((p) => p.stats.hasReceived);
+    return allPeople;
+  }, [allPeople, showAllPeople, peopleFilter]);
+
+  const visibleBusinesses = useMemo(() => {
+    if (!showAllBusinesses) return allBusinesses.slice(0, 7);
+    if (businessFilter === 'sent') return allBusinesses.filter((b) => b.stats.hasSent);
+    if (businessFilter === 'received') return allBusinesses.filter((b) => b.stats.hasReceived);
+    return allBusinesses;
+  }, [allBusinesses, showAllBusinesses, businessFilter]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -368,9 +467,40 @@ export const HomePage: React.FC = () => {
 
         {/* People Section */}
         <section aria-labelledby="people-heading">
-          <h2 id="people-heading" className="text-[21px] font-bold text-[var(--sp-text)] mb-2.5">
-            People
-          </h2>
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 id="people-heading" className="text-[21px] font-bold text-[var(--sp-text)]">
+              People
+            </h2>
+            {showAllPeople && (
+              <span className="text-xs font-medium text-[var(--sp-text-muted)]">
+                {visiblePeople.length} people
+              </span>
+            )}
+          </div>
+
+          {showAllPeople && (
+            <div className="flex items-center gap-2 mb-3">
+              {([
+                { id: 'all', label: `All (${allPeople.length})` },
+                { id: 'sent', label: 'Debited' },
+                { id: 'received', label: 'Credited' },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setPeopleFilter(tab.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                    peopleFilter === tab.id
+                      ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
+                      : 'border-[var(--sp-border)] text-[var(--sp-text-muted)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="grid grid-cols-4 gap-y-2.5 gap-x-2">
             {visiblePeople.map((person) => (
               <button
@@ -393,7 +523,10 @@ export const HomePage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setShowAllPeople((v) => !v)}
+              onClick={() => {
+                if (showAllPeople) setPeopleFilter('all');
+                setShowAllPeople((v) => !v);
+              }}
               className="flex flex-col items-center text-center sp-press"
             >
               <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[var(--sp-surface)]">
@@ -480,6 +613,30 @@ export const HomePage: React.FC = () => {
               Explore <ChevronRight className="h-4 w-4" />
             </button>
           </div>
+
+          {showAllBusinesses && (
+            <div className="flex items-center gap-2 mb-3">
+              {([
+                { id: 'all', label: `All (${allBusinesses.length})` },
+                { id: 'sent', label: 'Debited' },
+                { id: 'received', label: 'Credited' },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setBusinessFilter(tab.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                    businessFilter === tab.id
+                      ? 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#041E49]'
+                      : 'border-[var(--sp-border)] text-[var(--sp-text-muted)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="grid grid-cols-4 gap-y-4 gap-x-2">
             {visibleBusinesses.map((m) => (
               <button
@@ -492,7 +649,7 @@ export const HomePage: React.FC = () => {
                   initials={m.initials}
                   color={m.badgeColor}
                   size="lg"
-                  circleClassName="!text-[26px] !font-medium group-hover:scale-105 transition-transform"
+                  circleClassName={`${m.initials.length >= 3 ? '!text-[15px]' : m.initials.length === 2 ? '!text-[20px]' : '!text-[26px]'} !font-medium group-hover:scale-105 transition-transform`}
                 />
                 <span className="mt-1.5 text-[13px] font-medium text-[var(--sp-text)] line-clamp-1 w-full">
                   {m.name}
@@ -501,7 +658,10 @@ export const HomePage: React.FC = () => {
             ))}
             <button
               type="button"
-              onClick={() => setShowAllBusinesses((v) => !v)}
+              onClick={() => {
+                if (showAllBusinesses) setBusinessFilter('all');
+                setShowAllBusinesses((v) => !v);
+              }}
               className="flex flex-col items-center text-center sp-press"
             >
               <div className="h-14 w-14 rounded-full border border-[var(--sp-border)] bg-[var(--sp-bg)] flex items-center justify-center text-[#0B57D0] dark:text-[#A8C7FA] hover:bg-[var(--sp-surface)]">

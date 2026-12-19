@@ -37,7 +37,7 @@ import {
 } from '../data/mockData';
 import { generateUpiRef } from '../utils/format';
 
-const STORAGE_KEY = 'gpay_india_state_v7';
+const STORAGE_KEY = 'gpay_india_state_v12';
 
 interface PersistedState {
   profile: UserProfile;
@@ -110,6 +110,7 @@ interface AppContextValue extends PersistedState {
   updateProfile: (patch: Partial<UserProfile>) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   toggleBlockContact: (contactId: string) => void;
+  importContacts: (newContacts: Contact[]) => number;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   clearDemoCache: () => void;
@@ -678,6 +679,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   }, []);
 
+  const importContacts = useCallback((newContacts: Contact[]): number => {
+    if (newContacts.length === 0) return 0;
+    let addedCount = 0;
+    setState((prev) => {
+      const existingDigits = new Set(
+        prev.contacts
+          .map((c) => c.phone.replace(/\D/g, '').slice(-10))
+          .filter((d) => d.length === 10)
+      );
+      const existingIds = new Set(prev.contacts.map((c) => c.id));
+      const toAdd: Contact[] = [];
+
+      for (const item of newContacts) {
+        const digits = item.phone.replace(/\D/g, '').slice(-10);
+        if (existingIds.has(item.id) || (digits.length === 10 && existingDigits.has(digits))) {
+          continue;
+        }
+        existingIds.add(item.id);
+        if (digits.length === 10) existingDigits.add(digits);
+        toAdd.push(item);
+      }
+      addedCount = toAdd.length;
+      if (toAdd.length === 0) return prev;
+      return {
+        ...prev,
+        contacts: [...toAdd, ...prev.contacts],
+      };
+    });
+    return addedCount;
+  }, []);
+
   const markNotificationRead = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
@@ -733,6 +765,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateProfile,
       updateSettings,
       toggleBlockContact,
+      importContacts,
       markNotificationRead,
       markAllNotificationsRead,
       clearDemoCache,
@@ -766,6 +799,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateProfile,
       updateSettings,
       toggleBlockContact,
+      importContacts,
       markNotificationRead,
       markAllNotificationsRead,
       clearDemoCache,

@@ -4,23 +4,20 @@ import { AnimatePresence, motion } from 'framer-motion';
 import jsQR from 'jsqr';
 import {
   AtSign,
-  ChevronDown,
   Flashlight,
   FlashlightOff,
   Image as ImageIcon,
   MoreVertical,
   QrCode,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { DEMO_QR_CODES } from '../data/mockData';
 import { DemoQrPayload, PaymentSourceType, Transaction, TransactionStatus } from '../types';
 import { useApp } from '../context/AppContext';
 import { ContactAvatar } from '../components/ContactAvatar';
-import { PaymentKeypad } from '../components/PaymentKeypad';
 import {
   ConfirmationScreen,
-  PaymentAccountSheet,
+  PaymentAmountScreen,
   PaymentResultScreen,
 } from '../components/PaymentFlowScreens';
 import { SubPageHeader } from '../components/AppShell';
@@ -173,7 +170,6 @@ export const ScanPayPage: React.FC = () => {
   const [manualUpi, setManualUpi] = useState('');
   const [amountStr, setAmountStr] = useState('');
   const [note, setNote] = useState('');
-  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [outcome, setOutcome] = useState<TransactionStatus>('success');
   const [isProcessing, setIsProcessing] = useState(false);
   const [resultTx, setResultTx] = useState<Transaction | null>(null);
@@ -481,75 +477,23 @@ export const ScanPayPage: React.FC = () => {
 
   if (step === 'amount' && selectedQr) {
     return (
-      <div className="min-h-dvh flex flex-col justify-between bg-[var(--sp-bg)]">
-        <div>
-          <SubPageHeader title={`Pay ${selectedQr.recipientName}`} />
-
-          <div className="p-5 flex flex-col items-center text-center">
-            <ContactAvatar
-              initials={selectedQr.initials}
-              color={selectedQr.color}
-              size="lg"
-            />
-            <h2 className="mt-3 text-lg font-medium text-[var(--sp-text)]">
-              {selectedQr.recipientName}
-            </h2>
-            <p className="text-xs text-[var(--sp-text-muted)]">{selectedQr.upiId}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sp-success)]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Verified UPI QR
-            </span>
-
-            <div className="mt-6 flex items-baseline justify-center gap-1">
-              <span className="text-3xl font-medium text-[var(--sp-text-muted)]">₹</span>
-              <span className="text-5xl font-medium tracking-tight text-[var(--sp-text)] tabular-nums">
-                {amountStr || '0'}
-              </span>
-            </div>
-
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note"
-              className="mt-4 w-48 text-center rounded-full bg-[var(--sp-surface-2)] px-4 py-2 text-xs text-[var(--sp-text)] placeholder:text-[var(--sp-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--sp-primary)]"
-            />
-          </div>
-        </div>
-
-        <div className="px-4 pb-5 space-y-4">
-          <PaymentKeypad value={amountStr} onChange={setAmountStr} />
-
-          <div className="rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-3 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setAccountSheetOpen(true)}
-              className="flex items-center gap-2 text-left min-w-0"
-            >
-              <span className="text-xs font-medium text-[var(--sp-text)] truncate">
-                {sourceLabel}
-              </span>
-              <ChevronDown className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
-            </button>
-            <button
-              type="button"
-              disabled={parsedAmount <= 0}
-              onClick={() => setStep('confirm')}
-              className="rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] px-6 py-2.5 text-sm font-semibold disabled:opacity-40 sp-press shrink-0"
-            >
-              Pay {parsedAmount > 0 ? `₹${parsedAmount}` : ''}
-            </button>
-          </div>
-        </div>
-
-        <PaymentAccountSheet
-          open={accountSheetOpen}
-          onClose={() => setAccountSheetOpen(false)}
-          amount={parsedAmount}
-          selectedSource={source}
-          onSelect={setSource}
-        />
-      </div>
+      <PaymentAmountScreen
+        recipientName={selectedQr.recipientName}
+        bankingName={selectedQr.recipientName}
+        recipientUpiId={selectedQr.upiId}
+        recipientInitials={selectedQr.initials}
+        recipientColor={selectedQr.color}
+        subtitle={selectedQr.category}
+        amountStr={amountStr}
+        onAmountChange={setAmountStr}
+        note={note}
+        onNoteChange={setNote}
+        sourceLabel={sourceLabel}
+        source={source}
+        onSourceChange={setSource}
+        onBack={() => setStep('scan')}
+        onContinue={() => setStep('confirm')}
+      />
     );
   }
 

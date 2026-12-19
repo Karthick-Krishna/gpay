@@ -37,12 +37,12 @@ export interface Contact {
 }
 
 export type MerchantCategory =
-  | 'Grocery'
-  | 'Food'
-  | 'Shopping'
-  | 'Fuel'
-  | 'Transport'
-  | 'Online services';
+  | 'Technology & Cloud'
+  | 'Telecom & Utilities'
+  | 'Banking & Finance'
+  | 'Energy & Infra'
+  | 'Aviation & Logistics'
+  | 'Enterprise Retail';
 
 export interface Merchant {
   id: string;

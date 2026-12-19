@@ -31,24 +31,112 @@ export function isNativeContactPickerSupported(): boolean {
   return Boolean(nav.contacts && typeof nav.contacts.select === 'function');
 }
 
-export async function pickNativeDeviceContact(): Promise<{ name: string; phone: string } | null> {
+export async function pickNativeDeviceContacts(
+  multiple = true
+): Promise<Array<{ name: string; phone: string }>> {
   const nav = navigator as Navigator & {
     contacts?: {
       select?: (props: string[], opts?: { multiple?: boolean }) => Promise<Array<{ name?: string[]; tel?: string[] }>>;
     };
   };
-  if (!nav.contacts?.select) return null;
+  if (!nav.contacts?.select) return [];
 
-  const picked = await nav.contacts.select(['name', 'tel'], { multiple: false });
-  if (!picked || picked.length === 0) return null;
+  const picked = await nav.contacts.select(['name', 'tel'], { multiple });
+  if (!picked || picked.length === 0) return [];
 
-  const entry = picked[0];
-  const rawTel = entry.tel?.[0] ?? '';
-  const digits = rawTel.replace(/\D/g, '').slice(-10);
-  if (!/^[6-9]\d{9}$/.test(digits)) return null;
+  const results: Array<{ name: string; phone: string }> = [];
+  const seen = new Set<string>();
 
-  const name = (entry.name?.[0] || '').trim();
-  return { name, phone: digits };
+  for (const entry of picked) {
+    const rawTel = entry.tel?.[0] ?? '';
+    const digits = rawTel.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(digits) || seen.has(digits)) continue;
+    seen.add(digits);
+    const name = (entry.name?.[0] || '').trim() || `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+    results.push({ name, phone: digits });
+  }
+
+  return results;
+}
+
+export async function pickNativeDeviceContact(): Promise<{ name: string; phone: string } | null> {
+  const list = await pickNativeDeviceContacts(false);
+  return list[0] ?? null;
+}
+
+const AVATAR_PALETTE = [
+  '#0B57D0',
+  '#188038',
+  '#7B1FA2',
+  '#E65100',
+  '#00796B',
+  '#C2185B',
+  '#1565C0',
+  '#5D4037',
+  '#283593',
+  '#00838F',
+];
+
+export function formatIndianPhone(digits: string): string {
+  const clean = digits.replace(/\D/g, '').slice(-10);
+  if (clean.length !== 10) return digits;
+  return `+91 ${clean.slice(0, 5)} ${clean.slice(5)}`;
+}
+
+export function buildContactFromDevice(entry: { name: string; phone: string }): Contact {
+  const digits = entry.phone.replace(/\D/g, '').slice(-10);
+  const displayName = entry.name.trim() || formatIndianPhone(digits);
+  const initials = toInitials(displayName);
+  const hash = digits.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const avatarColor = AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+  const slug = displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '')
+    .slice(0, 18);
+  const upiId = `${slug || 'user'}.${digits.slice(-4)}@okaxis`;
+
+  return {
+    id: `device-${digits}`,
+    name: displayName,
+    phone: formatIndianPhone(digits),
+    upiId,
+    subtitle: 'Device contact',
+    avatarColor,
+    initials,
+    isRecent: true,
+  };
+}
+
+export function parseVcfContacts(vcfText: string): Array<{ name: string; phone: string }> {
+  const cards = vcfText.split(/BEGIN:VCARD/i);
+  const results: Array<{ name: string; phone: string }> = [];
+  const seen = new Set<string>();
+
+  for (const card of cards) {
+    if (!/END:VCARD/i.test(card)) continue;
+    const fnMatch = card.match(/^FN[^:]*:(.*)$/im);
+    const nMatch = card.match(/^N[^:]*:(.*)$/im);
+    let name = fnMatch?.[1]?.trim() || '';
+    if (!name && nMatch?.[1]) {
+      const parts = nMatch[1].split(';').map((p) => p.trim()).filter(Boolean);
+      name = parts.reverse().join(' ');
+    }
+
+    const telMatches = card.match(/^TEL[^:]*:(.*)$/gim) || [];
+    for (const telLine of telMatches) {
+      const raw = telLine.split(':').slice(1).join(':').trim();
+      const digits = raw.replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(digits) || seen.has(digits)) continue;
+      seen.add(digits);
+      results.push({
+        name: name || formatIndianPhone(digits),
+        phone: digits,
+      });
+    }
+  }
+
+  return results;
 }
 
 export interface UpiLookupResult {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -6,10 +6,10 @@ import {
   AtSign,
   Building2,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   MoreVertical,
   Smartphone,
+  Upload,
   User,
   UserPlus,
   Users,
@@ -19,19 +19,20 @@ import { useApp } from '../context/AppContext';
 import { Contact, PaymentSourceType, Transaction, TransactionStatus } from '../types';
 import { SubPageHeader } from '../components/AppShell';
 import { ContactAvatar } from '../components/ContactAvatar';
-import { PaymentKeypad } from '../components/PaymentKeypad';
 import { BottomSheet } from '../components/BottomSheet';
 import {
   ConfirmationScreen,
-  PaymentAccountSheet,
+  PaymentAmountScreen,
   PaymentResultScreen,
 } from '../components/PaymentFlowScreens';
 import {
+  buildContactFromDevice,
   ContactsPermissionState,
   getStoredContactsPermission,
   isNativeContactPickerSupported,
   lookupPhoneUpiStatus,
-  pickNativeDeviceContact,
+  parseVcfContacts,
+  pickNativeDeviceContacts,
   setStoredContactsPermission,
   UpiLookupResult,
 } from '../utils/deviceContacts';
@@ -93,7 +94,8 @@ export const PayAnyonePage: React.FC = () => {
   const initialQuery = searchParams.get('q') ?? '';
   const initialMode = searchParams.get('mode');
 
-  const { profile, contacts, merchants, bankAccounts, upiIds, upiNumbers, upiLite, simulatePayment, showToast } = useApp();
+  const { profile, contacts, merchants, bankAccounts, upiIds, upiNumbers, upiLite, simulatePayment, importContacts, showToast } = useApp();
+  const vcfInputRef = useRef<HTMLInputElement>(null);
 
   const preselectedContact = useMemo(() => {
     if (!recipientId) return null;
@@ -134,7 +136,6 @@ export const PayAnyonePage: React.FC = () => {
   const [query, setQuery] = useState(initialQuery);
   const [amountStr, setAmountStr] = useState('');
   const [note, setNote] = useState('');
-  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [outcome, setOutcome] = useState<TransactionStatus>('success');
   const [isProcessing, setIsProcessing] = useState(false);
   const [resultTx, setResultTx] = useState<Transaction | null>(null);
@@ -284,23 +285,61 @@ export const PayAnyonePage: React.FC = () => {
     }
   };
 
+  const applyImportedDeviceContacts = (entries: Array<{ name: string; phone: string }>) => {
+    if (entries.length === 0) {
+      showToast('No valid Indian mobile numbers found in selected contacts', 'default');
+      return;
+    }
+    const mapped = entries.map((entry) => buildContactFromDevice(entry));
+    importContacts(mapped);
+
+    if (mapped.length === 1) {
+      setSelectedRecipient(mapped[0]);
+      setStep('amount');
+      showToast(`Ready to pay ${mapped[0].name}`, 'success');
+    } else {
+      showToast(`Synced ${mapped.length} contacts from your device`, 'success');
+    }
+  };
+
+  const handleVcfFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseVcfContacts(text);
+      setStoredContactsPermission('granted');
+      setContactsPerm('granted');
+      setPermPromptOpen(false);
+      applyImportedDeviceContacts(parsed);
+    } catch {
+      showToast('Could not read the contacts file', 'error');
+    }
+  };
+
   const handleAllowContactsPermission = async () => {
     setStoredContactsPermission('granted');
     setContactsPerm('granted');
     setPermPromptOpen(false);
-    showToast('Contacts permission granted', 'success');
 
     // If browser supports native Contact Picker API (Android Chrome), launch it automatically
     if (isNativeContactPickerSupported()) {
       try {
-        const picked = await pickNativeDeviceContact();
-        if (picked) {
-          verifyAndProceedPhone(picked.phone);
+        const picked = await pickNativeDeviceContacts(true);
+        if (picked.length > 0) {
+          applyImportedDeviceContacts(picked);
+        } else {
+          showToast('Contacts permission granted', 'success');
         }
       } catch {
-        // user dismissed native picker; keep synced list open
+        // user dismissed native picker; keep list open
       }
+      return;
     }
+
+    // Desktop / iOS browsers restrict direct OS contacts API; open .vcf import picker
+    vcfInputRef.current?.click();
   };
 
   const handleDenyContactsPermission = () => {
@@ -316,9 +355,9 @@ export const PayAnyonePage: React.FC = () => {
     }
     if (isNativeContactPickerSupported()) {
       try {
-        const picked = await pickNativeDeviceContact();
-        if (picked) {
-          verifyAndProceedPhone(picked.phone);
+        const picked = await pickNativeDeviceContacts(true);
+        if (picked.length > 0) {
+          applyImportedDeviceContacts(picked);
           return;
         }
         showToast('No valid Indian mobile number found on selected contact', 'default');
@@ -326,7 +365,7 @@ export const PayAnyonePage: React.FC = () => {
         // user cancelled native picker
       }
     } else {
-      showToast('Select any synced contact below or enter a 10-digit phone number', 'default');
+      setPermPromptOpen(true);
     }
   };
 
@@ -463,6 +502,19 @@ export const PayAnyonePage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              const digits = lookupResult.phone.replace(/\D/g, '').slice(-10);
+              const target = buildContactFromDevice({ name: '', phone: digits });
+              importContacts([target]);
+              setSelectedRecipient(target);
+              setStep('amount');
+            }}
+            className="w-full rounded-full bg-[#0B57D0] text-white py-3.5 text-sm font-medium sp-press"
+          >
+            Pay {lookupResult.phone}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               showToast(`Invite sent to ${lookupResult.phone}`, 'success');
               setStep('pick');
             }}
@@ -506,74 +558,24 @@ export const PayAnyonePage: React.FC = () => {
 
   if (step === 'amount' && selectedRecipient) {
     return (
-      <div className="min-h-dvh flex flex-col justify-between">
-        <div>
-          <SubPageHeader title="Enter amount" />
-          <div className="p-5 flex flex-col items-center text-center">
-            <ContactAvatar
-              initials={selectedRecipient.initials}
-              color={selectedRecipient.avatarColor}
-              size="lg"
-            />
-            <h2 className="mt-3 text-lg font-bold text-[var(--sp-text)]">
-              Paying {selectedRecipient.name}
-            </h2>
-            <p className="text-xs text-[var(--sp-text-muted)]">{selectedRecipient.upiId}</p>
-            {selectedRecipient.phone && (
-              <p className="text-[11px] text-[var(--sp-text-subtle)] mt-0.5">
-                {selectedRecipient.phone}
-              </p>
-            )}
-
-            <div className="mt-6 flex items-baseline justify-center gap-1">
-              <span className="text-3xl font-bold text-[var(--sp-text-muted)]">₹</span>
-              <span className="text-5xl font-bold tracking-tight text-[var(--sp-text)] tabular-nums">
-                {amountStr || '0'}
-              </span>
-            </div>
-
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note (e.g. Dinner split)"
-              className="mt-4 w-56 text-center rounded-full bg-[var(--sp-surface-2)] px-4 py-2 text-xs text-[var(--sp-text)] placeholder:text-[var(--sp-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--sp-primary)]"
-            />
-          </div>
-        </div>
-
-        <div className="px-4 pb-5 space-y-4">
-          <PaymentKeypad value={amountStr} onChange={setAmountStr} />
-          <div className="rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-3 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setAccountSheetOpen(true)}
-              className="flex items-center gap-2 text-left min-w-0"
-            >
-              <span className="text-xs font-medium text-[var(--sp-text)] truncate">
-                {sourceLabel}
-              </span>
-              <ChevronDown className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
-            </button>
-            <button
-              type="button"
-              disabled={parsedAmount <= 0}
-              onClick={() => setStep('confirm')}
-              className="rounded-full bg-[var(--sp-primary)] text-[var(--sp-on-primary)] px-6 py-2.5 text-sm font-semibold disabled:opacity-40 sp-press shrink-0"
-            >
-              Continue
-            </button>
-          </div>
-        </div>
-
-        <PaymentAccountSheet
-          open={accountSheetOpen}
-          onClose={() => setAccountSheetOpen(false)}
-          amount={parsedAmount}
-          selectedSource={source}
-          onSelect={setSource}
-        />
-      </div>
+      <PaymentAmountScreen
+        recipientName={selectedRecipient.name}
+        bankingName={selectedRecipient.subtitle?.includes('•') ? selectedRecipient.name : selectedRecipient.subtitle || selectedRecipient.name}
+        recipientPhone={selectedRecipient.phone}
+        recipientUpiId={selectedRecipient.upiId}
+        recipientInitials={selectedRecipient.initials}
+        recipientColor={selectedRecipient.avatarColor}
+        subtitle={selectedRecipient.subtitle}
+        amountStr={amountStr}
+        onAmountChange={setAmountStr}
+        note={note}
+        onNoteChange={setNote}
+        sourceLabel={sourceLabel}
+        source={source}
+        onSourceChange={setSource}
+        onBack={() => (preselectedContact ? navigate(-1) : setStep('pick'))}
+        onContinue={() => setStep('confirm')}
+      />
     );
   }
 
@@ -772,12 +774,22 @@ export const PayAnyonePage: React.FC = () => {
 
         {/* All people on UPI Section matching Image 4 */}
         <section aria-labelledby="all-people-heading" className="mt-6">
-          <h2
-            id="all-people-heading"
-            className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] mb-3.5"
-          >
-            All people on UPI
-          </h2>
+          <div className="flex items-center justify-between mb-3.5">
+            <h2
+              id="all-people-heading"
+              className="text-[20px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]"
+            >
+              All people on UPI
+            </h2>
+            <button
+              type="button"
+              onClick={handlePickFromDevice}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:underline"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Sync device
+            </button>
+          </div>
 
           <div className="space-y-4">
             {!query.trim() && (
@@ -956,6 +968,14 @@ export const PayAnyonePage: React.FC = () => {
         </div>
       </BottomSheet>
 
+      <input
+        ref={vcfInputRef}
+        type="file"
+        accept=".vcf,text/vcard"
+        onChange={handleVcfFileChange}
+        className="hidden"
+      />
+
       {/* Android-style Device Contacts Permission Prompt */}
       <BottomSheet
         open={permPromptOpen}
@@ -968,10 +988,14 @@ export const PayAnyonePage: React.FC = () => {
           </div>
           <div>
             <h3 className="text-base font-semibold text-[var(--sp-text)]">
-              Allow Google Pay to access your contacts?
+              {isNativeContactPickerSupported()
+                ? 'Allow Google Pay to access your contacts?'
+                : 'Import contacts from your device'}
             </h3>
             <p className="text-xs text-[var(--sp-text-muted)] mt-1.5 leading-relaxed">
-              This allows the app to read phone numbers from your device contacts and automatically verify whether each number is linked with a UPI ID before paying.
+              {isNativeContactPickerSupported()
+                ? 'Pick one or multiple contacts from your device to sync them here and pay anyone directly.'
+                : 'This browser does not allow direct OS address book access. Import a .vcf (vCard) file exported from your Contacts app to load your device contacts and pay anyone.'}
             </p>
           </div>
           <div className="flex gap-2.5 pt-2">
@@ -980,14 +1004,14 @@ export const PayAnyonePage: React.FC = () => {
               onClick={handleDenyContactsPermission}
               className="flex-1 rounded-full border border-[var(--sp-border)] py-2.5 text-sm font-medium text-[var(--sp-text)]"
             >
-              Don&apos;t allow
+              {isNativeContactPickerSupported() ? "Don't allow" : 'Cancel'}
             </button>
             <button
               type="button"
               onClick={handleAllowContactsPermission}
               className="flex-1 rounded-full bg-[#0B57D0] text-white py-2.5 text-sm font-semibold"
             >
-              Allow
+              {isNativeContactPickerSupported() ? 'Allow' : 'Choose .vcf file'}
             </button>
           </div>
         </div>

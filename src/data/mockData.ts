@@ -42,19 +42,47 @@ export const INITIAL_CONTACTS: Contact[] = [
   { id: 'c-10', name: 'Nikhil Sharma', phone: '+91 98111 77432', upiId: 'nikhil.sharma@oksbi', avatarColor: '#0288D1', initials: 'N', isRecent: false },
   { id: 'c-11', name: 'Pooja Patel', phone: '+91 98250 19843', upiId: 'pooja.patel@okicici', avatarColor: '#E65100', initials: 'P', isRecent: false },
   { id: 'c-12', name: 'Priya Menon', phone: '+91 97410 11890', upiId: 'priyamenon@okaxis', avatarColor: '#00796B', initials: 'P', isRecent: false },
+  { id: 'c-13', name: 'Arjun Subramanian', phone: '+91 98401 22319', upiId: 'arjun.sub@oksbi', avatarColor: '#1565C0', initials: 'AS', isRecent: false },
+  { id: 'c-14', name: 'Divya Krishnan', phone: '+91 98942 66104', upiId: 'divya.k@okicici', avatarColor: '#C2185B', initials: 'DK', isRecent: false },
+  { id: 'c-15', name: 'Suresh Babu', phone: '+91 94421 71092', upiId: 'suresh.babu@okaxis', avatarColor: '#2E7D32', initials: 'SB', isRecent: false },
+  { id: 'c-16', name: 'Lakshmi Narayanan', phone: '+91 99440 18372', upiId: 'lakshmi.n@okhdfcbank', avatarColor: '#6A1B9A', initials: 'LN', isRecent: false },
+  { id: 'c-17', name: 'Praveen Raj', phone: '+91 97904 51920', upiId: 'praveen.raj@oksbi', avatarColor: '#00838F', initials: 'PR', isRecent: false },
+  { id: 'c-18', name: 'Keerthana S', phone: '+91 98430 44812', upiId: 'keerthana.s@okicici', avatarColor: '#D84315', initials: 'KS', isRecent: false },
+  { id: 'c-19', name: 'Vigneshwaran M', phone: '+91 90031 67281', upiId: 'vignesh.m@okaxis', avatarColor: '#4527A0', initials: 'VM', isRecent: false },
+  { id: 'c-20', name: 'Harini Balasubramanian', phone: '+91 98841 90234', upiId: 'harini.b@okhdfcbank', avatarColor: '#00695C', initials: 'HB', isRecent: false },
+  { id: 'c-21', name: 'Sanjay Kumar', phone: '+91 94435 12980', upiId: 'sanjay.k@oksbi', avatarColor: '#283593', initials: 'SK', isRecent: false },
+  { id: 'c-22', name: 'Meenakshi Sundaram', phone: '+91 98422 77315', upiId: 'meenakshi@okicici', avatarColor: '#AD1457', initials: 'MS', isRecent: false },
+  { id: 'c-23', name: 'Raghu Ram', phone: '+91 97870 61209', upiId: 'raghu.ram@okaxis', avatarColor: '#EF6C00', initials: 'RR', isRecent: false },
+  { id: 'c-24', name: 'Nandhini Devi', phone: '+91 99941 33084', upiId: 'nandhini.d@okhdfcbank', avatarColor: '#558B2F', initials: 'ND', isRecent: false },
+  { id: 'c-25', name: 'Dinesh Karthik', phone: '+91 98409 88123', upiId: 'dinesh.k@oksbi', avatarColor: '#0277BD', initials: 'DK', isRecent: false },
+  { id: 'c-26', name: 'Suganthi R', phone: '+91 82485 55745', upiId: 'suganthi.r@okaxis', avatarColor: '#5D4037', initials: 'SR', isRecent: false },
+  { id: 'c-27', name: 'Bala Murugan', phone: '+91 93602 74906', upiId: 'bala.murugan@okicici', avatarColor: '#1B5E20', initials: 'BM', isRecent: false },
+  { id: 'c-28', name: 'Kavya Venkat', phone: '+91 85249 79485', upiId: 'kavya.v@okhdfcbank', avatarColor: '#7B1FA2', initials: 'KV', isRecent: false },
+  { id: 'c-29', name: 'Sujith Pandian S', phone: '+91 86678 07912', upiId: 'sujith.pandian@oksbi', avatarColor: '#37474F', initials: 'SP', isRecent: false },
+  { id: 'c-30', name: 'Gowtham N', phone: '+91 96772 19403', upiId: 'gowtham.n@okaxis', avatarColor: '#00897B', initials: 'GN', isRecent: false },
 ];
 
 export const INITIAL_MERCHANTS: Merchant[] = [
-  { id: 'm-1', name: 'Pinky Readymade Junction', category: 'Shopping', upiId: 'pinky.junction@okaxis', tagline: 'Apparel & Clothing Store', badgeColor: '#1976D2', initials: 'P', verifiedDemo: true, location: 'Chennai' },
-  { id: 'm-2', name: 'Swiggy', category: 'Food', upiId: 'swiggy@okicici', tagline: 'Food delivery & Instamart', badgeColor: '#FC8019', initials: 'S', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-3', name: 'Zomato', category: 'Food', upiId: 'zomato@okhdfcbank', tagline: 'Food & Dining out', badgeColor: '#E23744', initials: 'Z', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-4', name: 'Blinkit', category: 'Grocery', upiId: 'blinkit@okaxis', tagline: '10-minute groceries', badgeColor: '#F8CB46', initials: 'B', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-5', name: 'BigBasket', category: 'Grocery', upiId: 'bigbasket@oksbi', tagline: 'Supermarket & Fresh produce', badgeColor: '#689F38', initials: 'B', verifiedDemo: true, location: 'Bengaluru & Chennai' },
-  { id: 'm-6', name: 'IndianOil Fuel', category: 'Fuel', upiId: 'indianoil@okaxis', tagline: 'Petrol & Diesel Pump', badgeColor: '#F37021', initials: 'I', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-7', name: 'Chennai Metro', category: 'Transport', upiId: 'cmrl.qr@oksbi', tagline: 'QR Metro Tickets & Card', badgeColor: '#00838F', initials: 'C', verifiedDemo: true, location: 'Chennai Metro' },
-  { id: 'm-8', name: 'Uber India', category: 'Transport', upiId: 'uber.india@okhdfcbank', tagline: 'Rides, Auto & Intercity', badgeColor: '#1F1F1F', initials: 'U', verifiedDemo: true, location: 'Pan India' },
-  { id: 'm-9', name: 'Amazon Pay', category: 'Shopping', upiId: 'amazonpay@okicici', tagline: 'Online shopping & Prime', badgeColor: '#FF9900', initials: 'A', verifiedDemo: true, location: 'Online' },
-  { id: 'm-10', name: 'BookMyShow', category: 'Online services', upiId: 'bookmyshow@okhdfcbank', tagline: 'Movies, Events & Concerts', badgeColor: '#C4242B', initials: 'B', verifiedDemo: true, location: 'Online' },
+  { id: 'm-1', name: 'Tata Consultancy', category: 'Technology & Cloud', upiId: 'tcs.enterprise@okaxis', tagline: 'IT Services & Cloud Solutions', badgeColor: '#0052CC', initials: 'TC', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-2', name: 'Reliance Ind.', category: 'Energy & Infra', upiId: 'reliance.corp@okicici', tagline: 'Energy, Petrochemicals & Digital', badgeColor: '#003399', initials: 'RI', verifiedDemo: true, location: 'Mumbai & Pan India' },
+  { id: 'm-3', name: 'Infosys', category: 'Technology & Cloud', upiId: 'infosys.fin@okhdfcbank', tagline: 'Enterprise IT & Consulting', badgeColor: '#007CC3', initials: 'IN', verifiedDemo: true, location: 'Bengaluru' },
+  { id: 'm-4', name: 'Microsoft India', category: 'Technology & Cloud', upiId: 'microsoft.azure@okaxis', tagline: 'Azure Cloud & Enterprise Licensing', badgeColor: '#00A4EF', initials: 'MS', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-5', name: 'AWS India', category: 'Technology & Cloud', upiId: 'aws.billing@oksbi', tagline: 'Amazon Web Services Cloud Infra', badgeColor: '#FF9900', initials: 'AW', verifiedDemo: true, location: 'Mumbai & Hyderabad' },
+  { id: 'm-6', name: 'Indian Oil Corp', category: 'Energy & Infra', upiId: 'indianoil.corp@okaxis', tagline: 'Commercial Fuel & Energy Corp', badgeColor: '#F37021', initials: 'IO', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-7', name: 'Larsen & Toubro', category: 'Energy & Infra', upiId: 'lnt.infra@oksbi', tagline: 'Engineering, EPC & Infrastructure', badgeColor: '#0B3D91', initials: 'LT', verifiedDemo: true, location: 'Mumbai & Chennai' },
+  { id: 'm-8', name: 'Google Cloud', category: 'Technology & Cloud', upiId: 'googlecloud@okhdfcbank', tagline: 'Cloud Platform & Workspace Enterprise', badgeColor: '#1A73E8', initials: 'GC', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-9', name: 'Amazon India', category: 'Enterprise Retail', upiId: 'amazon.corp@okicici', tagline: 'Amazon Business & Procurement', badgeColor: '#232F3E', initials: 'AZ', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-10', name: 'Wipro Ltd', category: 'Technology & Cloud', upiId: 'wipro.corp@okhdfcbank', tagline: 'Global IT & Managed Services', badgeColor: '#341F68', initials: 'WP', verifiedDemo: true, location: 'Bengaluru' },
+  { id: 'm-11', name: 'Tata Power', category: 'Telecom & Utilities', upiId: 'tatapower.corp@oksbi', tagline: 'Power Generation & Utility Grid', badgeColor: '#1B5E20', initials: 'TP', verifiedDemo: true, location: 'Mumbai & Pan India' },
+  { id: 'm-12', name: 'HCLTech', category: 'Technology & Cloud', upiId: 'hcltech.fin@okaxis', tagline: 'Engineering, Cloud & Digital Ops', badgeColor: '#0066B3', initials: 'HC', verifiedDemo: true, location: 'Noida & Chennai' },
+  { id: 'm-13', name: 'Mahindra Corp', category: 'Energy & Infra', upiId: 'mahindra.corp@oksbi', tagline: 'Automotive, Mobility & Fleet', badgeColor: '#C8102E', initials: 'MM', verifiedDemo: true, location: 'Mumbai & Chennai' },
+  { id: 'm-14', name: 'Apollo Hospitals', category: 'Enterprise Retail', upiId: 'apollohospitals@okicici', tagline: 'Enterprise Healthcare & Diagnostics', badgeColor: '#007B5F', initials: 'AH', verifiedDemo: true, location: 'Chennai & Pan India' },
+  { id: 'm-15', name: 'Flipkart B2B', category: 'Enterprise Retail', upiId: 'flipkart.b2b@okaxis', tagline: 'Wholesale Supply & Enterprise Tech', badgeColor: '#2874F0', initials: 'FK', verifiedDemo: true, location: 'Bengaluru' },
+  { id: 'm-16', name: 'HDFC ERGO', category: 'Banking & Finance', upiId: 'hdfcergo@okhdfcbank', tagline: 'Corporate Insurance & Risk Solutions', badgeColor: '#004C8F', initials: 'HE', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-17', name: 'Air India', category: 'Aviation & Logistics', upiId: 'airindia.corp@okaxis', tagline: 'Corporate Aviation & Cargo', badgeColor: '#A6192E', initials: 'AI', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-18', name: 'Adani Power', category: 'Energy & Infra', upiId: 'adani.power@oksbi', tagline: 'Power Generation & Grid Supply', badgeColor: '#0D47A1', initials: 'AP', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-19', name: 'Bharti Airtel', category: 'Telecom & Utilities', upiId: 'airtel.business@okicici', tagline: 'Airtel Business & Leased Lines', badgeColor: '#E40000', initials: 'BA', verifiedDemo: true, location: 'Pan India' },
+  { id: 'm-20', name: 'Bajaj Finserv', category: 'Banking & Finance', upiId: 'bajajfinserv@oksbi', tagline: 'Corporate Finance & Commercial Credit', badgeColor: '#0072BC', initials: 'BF', verifiedDemo: true, location: 'Pune & Pan India' },
 ];
 
 export const INITIAL_BANK_ACCOUNTS: BankAccount[] = [
@@ -111,51 +139,17 @@ const FEATURED_RECENT_TRANSACTIONS: Transaction[] = [
     bankAccountId: 'bank-1',
     sourceLabel: 'HSBC Bank ••••5366',
     category: 'p2p',
-    note: 'Recharge & accessories',
+    note: 'Monthly settlement',
     timestamp: '2026-12-15T18:45:00+05:30',
-  },
-  {
-    id: 'tx-102',
-    referenceId: '635011483219',
-    counterpartyName: 'BSNL Prepaid',
-    counterpartyUpiId: 'bsnl.recharge@oksbi',
-    counterpartyInitials: 'BS',
-    counterpartyColor: '#0066B2',
-    amount: 10,
-    direction: 'sent',
-    status: 'success',
-    sourceType: 'bank',
-    bankAccountId: 'bank-1',
-    sourceLabel: 'HSBC Bank ••••5366',
-    category: 'recharge',
-    note: 'Top-up plan ₹10',
-    timestamp: '2026-12-15T14:20:00+05:30',
-  },
-  {
-    id: 'tx-103',
-    referenceId: '635010127364',
-    counterpartyName: 'BSNL Prepaid',
-    counterpartyUpiId: 'bsnl.recharge@oksbi',
-    counterpartyInitials: 'BS',
-    counterpartyColor: '#0066B2',
-    amount: 173.9,
-    direction: 'sent',
-    status: 'success',
-    sourceType: 'bank',
-    bankAccountId: 'bank-1',
-    sourceLabel: 'HSBC Bank ••••5366',
-    category: 'recharge',
-    note: 'Data + Voice pack',
-    timestamp: '2026-12-15T11:05:00+05:30',
   },
   {
     id: 'tx-104',
     referenceId: '634884726190',
     counterpartyId: 'm-1',
-    counterpartyName: 'Pinky Readymade Junction',
-    counterpartyUpiId: 'pinky.junction@okaxis',
-    counterpartyInitials: 'P',
-    counterpartyColor: '#1976D2',
+    counterpartyName: 'Tata Consultancy',
+    counterpartyUpiId: 'tcs.enterprise@okaxis',
+    counterpartyInitials: 'TC',
+    counterpartyColor: '#0052CC',
     amount: 1855,
     direction: 'sent',
     status: 'success',
@@ -163,7 +157,7 @@ const FEATURED_RECENT_TRANSACTIONS: Transaction[] = [
     bankAccountId: 'bank-1',
     sourceLabel: 'HSBC Bank ••••5366',
     category: 'merchant',
-    note: 'Shopping',
+    note: 'Enterprise IT billing',
     timestamp: '2026-12-13T19:30:00+05:30',
   },
   {
@@ -210,49 +204,171 @@ function buildHistoricalTransactions(): Transaction[] {
   const people = INITIAL_CONTACTS;
   const businesses = INITIAL_MERCHANTS;
 
-  const peopleAmounts = [250, 480, 120, 950, 600, 1500, 320, 750, 1100, 199, 420, 880];
   const peopleNotes = [
-    'Lunch split',
-    'Tea & snacks',
-    'Cab fare share',
-    'Movie tickets',
-    'Dinner',
-    'Grocery split',
+    'Monthly settlement',
+    'Invoice share',
     'Trip advance',
-    'Badminton court',
-    'Birthday gift',
-    'Coffee',
+    'Dinner split',
+    'Family transfer',
+    'Project payment',
+    'Grocery split',
+    'Rent share',
+    'Event booking',
+    'Quick transfer',
+  ];
+  const peopleReceivedNotes = [
+    'Paid back split',
+    'Received transfer',
+    'Shared bill return',
+    'Settlement received',
+    'Trip refund',
+  ];
+  const merchantNotes = [
+    'Enterprise invoice settlement',
+    'Cloud & SaaS subscription',
+    'Corporate vendor payment',
+    'Annual service contract',
+    'Infrastructure billing',
+    'Procurement settlement',
+    'Corporate account payment',
   ];
   const sourceApps = ['Google Pay', 'FamApp', 'PhonePe', 'Paytm', 'BHIM UPI'];
 
-  const merchantAmounts = [145, 348, 620, 219, 1250, 89, 499, 780, 1640, 310];
-  const merchantNotes = [
-    'Order payment',
-    'Store purchase',
-    'Quick checkout',
-    'QR scan payment',
-    'Fuel / travel',
-  ];
+  // Deterministic PRNG (Mulberry32) so totals & entries stay identical on every reload
+  let seed = 20261219;
+  const rand = () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 
-  // Generate 100 historical entries from Dec 1, 2026 back to Aug 2, 2026 across all people & businesses
-  const startMs = new Date('2026-12-01T19:00:00+05:30').getTime();
-  const endMs = new Date('2026-08-02T09:15:00+05:30').getTime();
-  const count = 100;
+  // Targets across ALL 800 transactions (including 4 featured entries):
+  // - Total count: 800 (640 people = 80%, 160 business = 20%, 0 mobile recharge history)
+  // - Includes BOTH debited ('sent') AND credited ('received') across People & Businesses
+  // - Total debited ('sent') volume: ₹50,00,000.00 (₹40,00,000 people = 80%, ₹10,00,000 business = 20%)
+  // - Status: ALL 'success' (0 pending, 0 failed)
+  // - Dates: June 1, 2026 to Dec 19, 2026 (current date)
+  const featuredPeopleSent = FEATURED_RECENT_TRANSACTIONS
+    .filter((t) => t.category === 'p2p' && t.direction === 'sent' && t.status === 'success')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const featuredBusinessSent = FEATURED_RECENT_TRANSACTIONS
+    .filter((t) => t.category !== 'p2p' && t.direction === 'sent' && t.status === 'success')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const featuredPeopleSentCount = FEATURED_RECENT_TRANSACTIONS.filter(
+    (t) => t.category === 'p2p' && t.direction === 'sent'
+  ).length;
+  const featuredPeopleReceivedCount = FEATURED_RECENT_TRANSACTIONS.filter(
+    (t) => t.category === 'p2p' && t.direction === 'received'
+  ).length;
+  const featuredBusinessCount = FEATURED_RECENT_TRANSACTIONS.filter(
+    (t) => t.category !== 'p2p'
+  ).length;
+
+  const peopleSentCount = 480 - featuredPeopleSentCount;       // 478 debited
+  const peopleReceivedCount = 160 - featuredPeopleReceivedCount; // 159 credited (total 640 p2p)
+  const businessSentCount = 135 - featuredBusinessCount;       // 134 debited
+  const businessReceivedCount = 25;                            // 25 credited settlements (total 160 business)
+
+  const peopleCount = peopleSentCount + peopleReceivedCount;   // 637
+  const businessCount = businessSentCount + businessReceivedCount; // 159
+  const totalCount = peopleCount + businessCount;              // 796 (+4 featured = 800)
+
+  const peopleTargetPaise = Math.round((4000000 - featuredPeopleSent) * 100);
+  const businessTargetPaise = Math.round((1000000 - featuredBusinessSent) * 100);
+
+  const distributeAmounts = (count: number, targetPaise: number, minRupees: number, maxRupees: number): number[] => {
+    const weights = Array.from({ length: count }, () => {
+      const r = rand();
+      return r > 0.9 ? 2.8 + rand() * 2.2 : 0.35 + rand() * 1.35;
+    });
+    const weightSum = weights.reduce((a, b) => a + b, 0);
+    const minPaise = minRupees * 100;
+    const maxPaise = maxRupees * 100;
+
+    const raw = weights.map((w) => {
+      const v = Math.round((w / weightSum) * targetPaise / 1000) * 1000;
+      return Math.max(minPaise, Math.min(maxPaise, v));
+    });
+
+    let diff = targetPaise - raw.reduce((a, b) => a + b, 0);
+    const stepBase = Math.trunc(diff / count / 100) * 100;
+    if (stepBase !== 0) {
+      for (let i = 0; i < count; i++) {
+        raw[i] = Math.max(100, raw[i] + stepBase);
+      }
+      diff = targetPaise - raw.reduce((a, b) => a + b, 0);
+    }
+    let idx = count - 1;
+    while (diff !== 0 && idx >= 0) {
+      const adjust = Math.abs(diff) >= 100 ? Math.sign(diff) * 100 : diff;
+      if (raw[idx] + adjust >= 100) {
+        raw[idx] += adjust;
+        diff -= adjust;
+      }
+      idx--;
+      if (idx < 0 && diff !== 0) {
+        raw[count - 1] += diff;
+        break;
+      }
+    }
+    return raw.map((p) => Number((p / 100).toFixed(2)));
+  };
+
+  const peopleSentAmounts = distributeAmounts(peopleSentCount, peopleTargetPaise, 800, 35000);
+  const businessSentAmounts = distributeAmounts(businessSentCount, businessTargetPaise, 700, 32000);
+
+  // Build slot schedule: 4 people slots then 1 business slot (exact 80% / 20% spread)
+  const isPersonSlot: boolean[] = [];
+  let pRemaining = peopleCount;
+  let bRemaining = businessCount;
+  for (let i = 0; i < totalCount; i++) {
+    const preferBusiness = (i + 1) % 5 === 0;
+    if (preferBusiness && bRemaining > 0) {
+      isPersonSlot.push(false);
+      bRemaining--;
+    } else if (pRemaining > 0) {
+      isPersonSlot.push(true);
+      pRemaining--;
+    } else {
+      isPersonSlot.push(false);
+      bRemaining--;
+    }
+  }
+
+  // Spread evenly from current date Dec 19, 2026 back to June 1, 2026
+  const startMs = new Date('2026-12-19T16:30:00+05:30').getTime();
+  const endMs = new Date('2026-06-01T08:30:00+05:30').getTime();
+  const span = startMs - endMs;
+
   const generated: Transaction[] = [];
+  let pIdx = 0;
+  let pSentIdx = 0;
+  let pRecvIdx = 0;
+  let bIdx = 0;
+  let bSentIdx = 0;
+  let bRecvIdx = 0;
 
-  for (let i = 0; i < count; i++) {
-    const ratio = i / (count - 1);
-    const tsMs = Math.round(startMs - ratio * (startMs - endMs) - (i % 5) * 1900000);
+  for (let i = 0; i < totalCount; i++) {
+    const ratio = i / (totalCount - 1);
+    const jitter = Math.round((rand() - 0.5) * 4200000);
+    const tsMs = Math.max(endMs, Math.min(startMs, Math.round(startMs - ratio * span + jitter)));
     const timestamp = new Date(tsMs).toISOString();
-    const ref = `63${String(4990000000 - i * 137891).slice(0, 10)}`;
+    const ref = `63${String(4999999999 - i * 197431).slice(0, 10).padStart(10, '0')}`;
 
-    const isPerson = i % 2 === 0;
-    if (isPerson) {
-      const person = people[(i / 2) % people.length];
-      const isReceived = i % 6 === 0;
-      const status = i === 22 ? 'pending' : i === 44 ? 'failed' : 'success';
+    if (isPersonSlot[i]) {
+      // Every person gets deterministic round-robin coverage for both credited & debited
+      const person = people[pIdx % people.length];
+      const wantReceived =
+        (pIdx + Math.floor(pIdx / people.length)) % 4 === 1 && pRecvIdx < peopleReceivedCount;
+      const isReceived = wantReceived || pSentIdx >= peopleSentCount;
+      const amount = isReceived
+        ? [250, 450, 600, 850, 1200, 1500, 2100, 3200, 500, 950][pRecvIdx % 10]
+        : peopleSentAmounts[pSentIdx];
+
       generated.push({
-        id: `tx-hist-${200 + i}`,
+        id: `tx-hist-${1000 + i}`,
         referenceId: ref,
         counterpartyId: person.id,
         counterpartyName: person.name,
@@ -260,46 +376,62 @@ function buildHistoricalTransactions(): Transaction[] {
         counterpartyPhone: person.phone,
         counterpartyInitials: person.initials,
         counterpartyColor: person.avatarColor,
-        amount: peopleAmounts[(i + person.name.length) % peopleAmounts.length],
+        amount,
         direction: isReceived ? 'received' : 'sent',
-        status,
+        status: 'success',
         sourceType: 'bank',
         bankAccountId: 'bank-1',
-        sourceLabel: 'HSBC Bank ••••5366',
+        sourceLabel: 'HSBC Bank ••••9001',
         category: 'p2p',
-        note: peopleNotes[(i + 3) % peopleNotes.length],
-        sourceApp: isReceived ? sourceApps[i % sourceApps.length] : undefined,
+        note: isReceived
+          ? peopleReceivedNotes[pRecvIdx % peopleReceivedNotes.length]
+          : peopleNotes[pSentIdx % peopleNotes.length],
+        sourceApp: isReceived ? sourceApps[pRecvIdx % sourceApps.length] : undefined,
         timestamp,
-        failureReason:
-          status === 'failed' ? 'Bank server took too long to respond (Error U30)' : undefined,
       });
+
+      if (isReceived) pRecvIdx++;
+      else pSentIdx++;
+      pIdx++;
     } else {
-      const merch = businesses[((i - 1) / 2) % businesses.length];
-      const status = i === 33 ? 'failed' : i === 61 ? 'pending' : 'success';
+      const merch = businesses[bIdx % businesses.length];
+      const wantReceived =
+        (bIdx >= 20 && bIdx < 40) ||
+        (bIdx % 7 === 0 && bRecvIdx < businessReceivedCount && bIdx >= 40);
+      const isReceived = (wantReceived && bRecvIdx < businessReceivedCount) || bSentIdx >= businessSentCount;
+      const amount = isReceived
+        ? [49, 99, 149, 220, 350, 499, 120, 185][bRecvIdx % 8]
+        : businessSentAmounts[bSentIdx];
+
       generated.push({
-        id: `tx-hist-${200 + i}`,
+        id: `tx-hist-${1000 + i}`,
         referenceId: ref,
         counterpartyId: merch.id,
         counterpartyName: merch.name,
         counterpartyUpiId: merch.upiId,
         counterpartyInitials: merch.initials,
         counterpartyColor: merch.badgeColor,
-        amount: merchantAmounts[(i + merch.name.length) % merchantAmounts.length],
-        direction: 'sent',
-        status,
+        amount,
+        direction: isReceived ? 'received' : 'sent',
+        status: 'success',
         sourceType: 'bank',
         bankAccountId: 'bank-1',
-        sourceLabel: 'HSBC Bank ••••5366',
+        sourceLabel: 'HSBC Bank ••••9001',
         category: 'merchant',
-        note: merchantNotes[i % merchantNotes.length],
+        note: isReceived ? 'Vendor rebate / Settlement credit' : merchantNotes[bSentIdx % merchantNotes.length],
+        sourceApp: isReceived ? 'Google Pay' : undefined,
         timestamp,
-        failureReason:
-          status === 'failed' ? 'Transaction timed out at merchant gateway' : undefined,
       });
+
+      if (isReceived) bRecvIdx++;
+      else bSentIdx++;
+      bIdx++;
     }
   }
 
-  return generated;
+  return generated.sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  );
 }
 
 export const INITIAL_TRANSACTIONS: Transaction[] = [
@@ -540,18 +672,18 @@ export const BILL_PROVIDERS: BillProvider[] = [
 export const INITIAL_MANDATES: AutopayMandate[] = [
   {
     id: 'ap-1',
-    merchantName: 'Spotify India',
-    merchantUpiId: 'spotify@okaxis',
+    merchantName: 'Microsoft Azure',
+    merchantUpiId: 'microsoft.azure@okaxis',
     category: 'Subscription',
-    amount: 119,
+    amount: 2499,
     frequency: 'Monthly',
     startDate: '2025-08-05',
     endDate: '2028-08-05',
     nextDebitDate: '2027-01-05',
     status: 'live',
     bankAccountId: 'bank-1',
-    initials: 'SP',
-    color: '#1DB954',
+    initials: 'MS',
+    color: '#00A4EF',
     mandateRef: 'UMRN89201948102',
   },
   {
@@ -666,8 +798,8 @@ export const INITIAL_OFFERS: RewardOffer[] = [
 ];
 
 export const INITIAL_SCRATCH_CARDS: ScratchCard[] = [
-  { id: 'sc-1', title: 'Scratch Card', amount: 24, scratched: false, earnedFrom: 'Pinky Readymade Junction', date: '13 Dec' },
-  { id: 'sc-2', title: 'Recharge Bonus', amount: 15, scratched: false, earnedFrom: 'BSNL Prepaid Recharge', date: '15 Dec' },
+  { id: 'sc-1', title: 'Scratch Card', amount: 24, scratched: false, earnedFrom: 'Tata Consultancy', date: '13 Dec' },
+  { id: 'sc-2', title: 'Corporate Bonus', amount: 15, scratched: false, earnedFrom: 'Microsoft India', date: '15 Dec' },
   { id: 'sc-3', title: 'Cashback Reward', amount: 35, scratched: true, earnedFrom: 'TANGEDCO Bill Pay', date: '03 Dec' },
   { id: 'sc-4', title: 'Weekly Streak', amount: 18, scratched: true, earnedFrom: 'UPI Transfers', date: '28 Nov' },
 ];
@@ -721,33 +853,33 @@ export const INITIAL_SETTINGS: AppSettings = {
 export const DEMO_QR_CODES: DemoQrPayload[] = [
   {
     id: 'qr-1',
-    recipientName: 'Aroma Bakery & Sweets',
-    upiId: 'aroma.bakery@okaxis',
-    category: 'Food & Bakery',
-    suggestedAmount: 180,
+    recipientName: 'Tata Consultancy',
+    upiId: 'tcs.enterprise@okaxis',
+    category: 'Technology & Cloud',
+    suggestedAmount: 2500,
     verifiedDemo: true,
-    initials: 'AB',
-    color: '#EC407A',
+    initials: 'TC',
+    color: '#0052CC',
   },
   {
     id: 'qr-2',
-    recipientName: 'Pinky Readymade Junction',
-    upiId: 'pinky.junction@okaxis',
-    category: 'Apparel & Shopping',
-    suggestedAmount: 650,
+    recipientName: 'Reliance Ind.',
+    upiId: 'reliance.corp@okicici',
+    category: 'Energy & Infra',
+    suggestedAmount: 4200,
     verifiedDemo: true,
-    initials: 'P',
-    color: '#1976D2',
+    initials: 'RI',
+    color: '#003399',
   },
   {
     id: 'qr-3',
-    recipientName: 'Chennai Metro Rail',
-    upiId: 'cmrl.qr@oksbi',
-    category: 'Public Transport',
-    suggestedAmount: 40,
+    recipientName: 'Microsoft India',
+    upiId: 'microsoft.azure@okaxis',
+    category: 'Cloud & Enterprise',
+    suggestedAmount: 3500,
     verifiedDemo: true,
-    initials: 'CM',
-    color: '#00838F',
+    initials: 'MS',
+    color: '#00A4EF',
   },
   {
     id: 'qr-4',

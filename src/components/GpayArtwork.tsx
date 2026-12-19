@@ -168,10 +168,13 @@ export const IconScanQr: React.FC<{ className?: string }> = ({ className = 'w-6 
 );
 
 export const IconPayAnyone: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="5" y="4" width="11" height="16" rx="2" />
-    <path d="M8.5 9.5h4.5 M8.5 12h4.5 M10.5 9.5c1.5 0 2.2.8 2.2 1.8s-.9 1.7-2.2 1.7h-2l3.5 3.5" />
-    <path d="M18 3v5m0-5h-5m5 0-4.5 4.5" strokeWidth="2" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {/* Open-corner phone outline so the outgoing arrow never collides */}
+    <path d="M11.5 4H7a2 2 0 0 0-2 2v12.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V13" />
+    {/* Clean centered Rupee symbol inside phone */}
+    <path d="M8.5 11.2h4 M8.5 13.4h4 M10.2 11.2c1 0 1.6.5 1.6 1.1s-.6 1.1-1.6 1.1H8.5l2.8 3.1" strokeWidth="1.65" />
+    {/* Outgoing arrow neatly in top-right quadrant */}
+    <path d="M14.5 9.5L20 4M15.5 4H20v4.5" strokeWidth="1.95" />
   </svg>
 );
 
@@ -256,5 +259,176 @@ export const IconRocketLite: React.FC<{ className?: string }> = ({ className = '
     <circle cx="14.5" cy="9.5" r="1.8" fill="#FFFFFF" />
     <path d="M7 13.5l-3.5 1 2.5 2.5-1 2.5 3.5-1" fill="#F9AB00" />
     <path d="M6.5 17.5L4 20" stroke="#EA4335" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+);
+
+/* Home Page — "Gift cards & more" & "Offers & rewards" Artwork */
+
+export const IconSubscriptionsOutline: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 4.5h12" />
+    <path d="M4.5 8h15" />
+    <rect x="3" y="11" width="18" height="9.5" rx="2" />
+    <path d="M10.2 13.7l4.2 2.05-4.2 2.05v-4.1Z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const IconGiftCardOutline: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="8" width="18" height="4" rx="1" />
+    <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    <path d="M12 8v13" />
+    <path d="M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8Z" />
+    <path d="M12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8Z" />
+  </svg>
+);
+
+export const SubscriptionLogosCluster: React.FC = () => (
+  <div className="flex items-center -space-x-1.5" aria-hidden="true">
+    {/* Dark badge with golden emblem */}
+    <span className="h-6.5 w-6.5 rounded-full bg-[#1F1A14] border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex items-center justify-center relative overflow-hidden">
+      <span className="h-4.5 w-4.5 rounded-full border border-[#FBC02D]/80 flex items-center justify-center text-[6px] font-bold text-[#FDE293] tracking-tighter">
+        SC
+      </span>
+    </span>
+    {/* JioHotstar gradient starburst */}
+    <span className="h-6.5 w-6.5 rounded-full bg-gradient-to-br from-[#0F2A9C] via-[#4A1C9E] to-[#E11D74] border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex items-center justify-center">
+      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none">
+        <path
+          d="M8 1.5l1.3 4.3 4.4-1.4-2.8 3.6 2.8 3.6-4.4-1.4L8 14.5l-1.3-4.3-4.4 1.4 2.8-3.6-2.8-3.6 4.4 1.4L8 1.5Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    </span>
+    {/* Prime Video blue badge */}
+    <span className="h-6.5 w-6.5 rounded-full bg-[#1A98FF] border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex flex-col items-center justify-center leading-none">
+      <span className="text-[5.8px] font-bold text-white tracking-tight">prime</span>
+      <span className="text-[4.2px] text-white/90 -mt-[0.5px]">video</span>
+    </span>
+  </div>
+);
+
+export const GiftCardLogosCluster: React.FC = () => (
+  <div className="flex items-center -space-x-1.5" aria-hidden="true">
+    {/* Flipkart yellow/blue badge */}
+    <span className="h-6.5 w-6.5 rounded-full bg-[#FFE11B] border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex items-center justify-center">
+      <span className="text-[11px] font-extrabold italic text-[#2874F0] leading-none">F</span>
+    </span>
+    {/* White dark-A badge */}
+    <span className="h-6.5 w-6.5 rounded-full bg-white border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex items-center justify-center shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)]">
+      <span className="text-[11px] font-extrabold text-[#1F2937] leading-none">A</span>
+    </span>
+    {/* Myntra pink/orange M badge */}
+    <span className="h-6.5 w-6.5 rounded-full bg-white border-2 border-[#F4F6FA] dark:border-[var(--sp-surface)] flex items-center justify-center shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)]">
+      <svg viewBox="0 0 18 14" className="w-3.5 h-3" fill="none">
+        <path d="M1.5 12L5 2.5l4 6 4-6L16.5 12" stroke="#FF3F6C" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5 2.5l4 6" stroke="#FF905A" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    </span>
+  </div>
+);
+
+export const RewardsCircleBadge: React.FC = () => (
+  <img
+    src="/gpay-icons/rewards.png"
+    alt=""
+    width={56}
+    height={56}
+    draggable={false}
+    className="h-14 w-14 rounded-full object-cover block select-none"
+  />
+);
+
+export const OffersCircleBadge: React.FC = () => (
+  <img
+    src="/gpay-icons/offers.png"
+    alt=""
+    width={56}
+    height={56}
+    draggable={false}
+    className="h-14 w-14 rounded-full object-cover block select-none"
+  />
+);
+
+export const ReferralsCircleBadge: React.FC = () => (
+  <img
+    src="/gpay-icons/referrals.png"
+    alt=""
+    width={56}
+    height={56}
+    draggable={false}
+    className="h-14 w-14 rounded-full object-cover block select-none"
+  />
+);
+
+export const PocketMoneyCircleBadge: React.FC = () => (
+  <img
+    src="/gpay-icons/pocket-money.png"
+    alt=""
+    width={56}
+    height={56}
+    draggable={false}
+    className="h-14 w-14 rounded-full object-cover block select-none"
+  />
+);
+
+export const WatchPromoBanner: React.FC = () => (
+  <svg viewBox="0 0 380 128" className="w-full h-[126px] block" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {/* Left warm neutral panel with diagonal straps */}
+    <rect x="0" y="0" width="128" height="128" fill="#FAF9F5" />
+    {/* Top diagonal woven tan band */}
+    <g transform="rotate(-48 40 30)">
+      <rect x="-20" y="18" width="150" height="22" rx="11" fill="#A99C7C" />
+      <rect x="-20" y="21" width="150" height="16" rx="8" fill="#B9AD8F" />
+      <path d="M-10 25H120M-10 29H120M-10 33H120" stroke="#968869" strokeWidth="0.9" strokeDasharray="3 2" opacity="0.65" />
+    </g>
+    {/* Bottom diagonal cream sport band with pin holes */}
+    <g transform="rotate(-48 80 104)">
+      <rect x="10" y="88" width="150" height="24" rx="12" fill="#ECEAE2" stroke="#DCD8CE" strokeWidth="1" />
+      <circle cx="52" cy="100" r="2.1" fill="#B4B0A6" />
+      <circle cx="62" cy="100" r="2.1" fill="#B4B0A6" />
+      <circle cx="72" cy="100" r="2.1" fill="#B4B0A6" />
+      <circle cx="82" cy="100" r="2.1" fill="#B4B0A6" />
+      <circle cx="92" cy="100" r="2.1" fill="#B4B0A6" />
+      <circle cx="102" cy="100" r="2.1" fill="#B4B0A6" />
+    </g>
+    {/* Lower tan strap tip */}
+    <g transform="rotate(-48 118 124)">
+      <rect x="70" y="114" width="100" height="22" rx="10" fill="#A89B7D" />
+    </g>
+
+    {/* Right solid olive-green panel */}
+    <rect x="128" y="0" width="252" height="128" fill="#558435" />
+
+    {/* Centered Smartwatch */}
+    {/* Top band */}
+    <path d="M214 0h78l-6 14h-66L214 0Z" fill="#EFECE4" />
+    {/* Bottom band */}
+    <path d="M220 114h66l6 14h-78l6-14Z" fill="#EFECE4" />
+    {/* Watch side crown & button */}
+    <rect x="303" y="34" width="5" height="18" rx="2.5" fill="#D5D2C9" />
+    <rect x="303" y="62" width="3.5" height="26" rx="1.5" fill="#CFCCC3" />
+    {/* Watch starlight body */}
+    <rect x="200" y="10" width="104" height="108" rx="28" fill="#E6E3DA" stroke="#CBC7BC" strokeWidth="1.5" />
+    {/* Inner dark glass bezel */}
+    <rect x="207" y="17" width="90" height="94" rx="22" fill="#0B0E0A" />
+    {/* Neon lime screen artwork matching 10 / 09 */}
+    <g clipPath="url(#watchClip)">
+      <defs>
+        <clipPath id="watchClip">
+          <rect x="212" y="22" width="80" height="84" rx="18" />
+        </clipPath>
+      </defs>
+      {/* Top yellow-lime block for 10 */}
+      <rect x="212" y="22" width="80" height="44" rx="8" fill="#DFF52A" />
+      {/* Stylized bold '1' */}
+      <path d="M223 30h13v34h-9V38h-4v-8Z" fill="#0B0E0A" />
+      {/* Stylized bold '0' */}
+      <rect x="242" y="29" width="38" height="35" rx="13" fill="none" stroke="#0B0E0A" strokeWidth="7.5" />
+      {/* Bottom outlined '09' */}
+      <rect x="218" y="67" width="30" height="32" rx="11" fill="none" stroke="#D7E690" strokeWidth="5.5" />
+      <path d="M254 78c0-6 4.8-10.5 11.5-10.5S277 72 277 78v10c0 6-4.8 10.5-11.5 10.5S254 94 254 88" stroke="#D7E690" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+      <rect x="254" y="68" width="23" height="17" rx="8" fill="none" stroke="#D7E690" strokeWidth="5.5" />
+    </g>
   </svg>
 );

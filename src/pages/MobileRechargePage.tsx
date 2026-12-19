@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -138,10 +137,11 @@ const MY_RECHARGES_LIST: SavedRechargeItem[] = [
 ];
 
 const OPERATORS: RechargePlan['operator'][] = ['Jio', 'Airtel', 'Vi', 'BSNL'];
-const PLAN_TABS: RechargePlan['category'][] = [
-  'Popular',
+type PlanTabId = 'Unlimited 4G+5G' | 'Add on data' | 'Entertainment' | 'Annual' | 'Top-up';
+const PLAN_TABS: PlanTabId[] = [
   'Unlimited 4G+5G',
-  'Cricket/data',
+  'Add on data',
+  'Entertainment',
   'Annual',
   'Top-up',
 ];
@@ -208,7 +208,7 @@ export const MobileRechargePage: React.FC = () => {
   const paramOp = searchParams.get('operator') as RechargePlan['operator'] | null;
   const hasExplicitParamOp = Boolean(paramOp && OPERATORS.includes(paramOp));
   const initialOp: RechargePlan['operator'] = hasExplicitParamOp ? paramOp! : 'Jio';
-  const { contacts, bankAccounts, upiLite, simulatePayment, showToast } = useApp();
+  const { contacts, bankAccounts, transactions, upiLite, simulatePayment, showToast } = useApp();
 
   const [step, setStep] = useState<'number' | 'verifying' | 'plans' | 'confirm' | 'result'>(
     hasExplicitParamOp ? 'verifying' : 'number'
@@ -222,8 +222,10 @@ export const MobileRechargePage: React.FC = () => {
   );
   const [simVerified, setSimVerified] = useState(false);
   const [simNetworkType, setSimNetworkType] = useState<'5G Ready' | '4G LTE'>('5G Ready');
-  const [activeTab, setActiveTab] = useState<RechargePlan['category']>('Popular');
+  const [activeTab, setActiveTab] = useState<PlanTabId>('Unlimited 4G+5G');
   const [planQuery, setPlanQuery] = useState('');
+  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const dragStartYRef = useRef<number | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<RechargePlan | null>(null);
   const [detailPlan, setDetailPlan] = useState<RechargePlan | null>(null);
 
@@ -269,8 +271,9 @@ export const MobileRechargePage: React.FC = () => {
       setSimNetworkType(
         resolvedOperator === 'Jio' || resolvedOperator === 'Airtel' ? '5G Ready' : '4G LTE'
       );
-      setActiveTab('Popular');
+      setActiveTab('Unlimited 4G+5G');
       setPlanQuery('');
+      setSheetExpanded(false);
       setSimVerified(true);
       setStep('plans');
       showToast(`SIM verified: ${resolvedOperator} • ${detected.circle}`, 'success');
@@ -343,9 +346,77 @@ export const MobileRechargePage: React.FC = () => {
           (p.perkSummary ?? '').toLowerCase().includes(q)
         );
       }
+      if (activeTab === 'Unlimited 4G+5G') {
+        return p.category === 'Unlimited 4G+5G' || p.category === 'Popular';
+      }
+      if (activeTab === 'Add on data') {
+        return p.category === 'Cricket/data';
+      }
+      if (activeTab === 'Entertainment') {
+        const text = `${p.perkSummary ?? ''} ${(p.perks ?? []).join(' ')}`.toLowerCase();
+        return /(spotify|hotstar|sonyliv|zee5|prime|ott|xstream|vimovies|fancode|zing)/.test(text);
+      }
       return p.category === activeTab;
     });
   }, [operator, activeTab, planQuery]);
+
+  const activeContactInfo = useMemo(() => {
+    const saved = MY_RECHARGES_LIST.find((m) => m.digits === mobileNumber);
+    if (saved) {
+      return {
+        name: saved.name,
+        initials: saved.initials,
+        color: saved.color,
+      };
+    }
+    const contactMatch = contacts.find(
+      (c) => c.phone.replace(/\D/g, '').slice(-10) === mobileNumber
+    );
+    if (contactMatch) {
+      return {
+        name: contactMatch.name,
+        initials: contactMatch.initials,
+        color: contactMatch.avatarColor,
+      };
+    }
+    return {
+      name: mobileNumber ? `+91 ${mobileNumber.slice(0, 5)} ${mobileNumber.slice(5)}` : `${operator} Prepaid`,
+      initials: operator.slice(0, 1).toUpperCase(),
+      color: '#7B1FA2',
+    };
+  }, [mobileNumber, contacts, operator]);
+
+  const rechargeOrders = useMemo(() => {
+    const realOrders = transactions
+      .filter(
+        (t) =>
+          t.category === 'recharge' &&
+          (t.note?.includes(mobileNumber) || t.counterpartyName.toLowerCase().includes(operator.toLowerCase()))
+      )
+      .slice(0, 3)
+      .map((t) => {
+        const d = new Date(t.timestamp);
+        return {
+          id: t.id,
+          amount: t.amount,
+          dateTimeLabel: `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase()}`,
+          paidDateLabel: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+          isRealTx: true,
+        };
+      });
+
+    if (realOrders.length > 0) return realOrders;
+
+    return [
+      {
+        id: 'seed-order-1',
+        amount: 1,
+        dateTimeLabel: '28 May, 10:10 pm',
+        paidDateLabel: '28 May',
+        isRealTx: false,
+      },
+    ];
+  }, [transactions, mobileNumber, operator]);
 
   const activeBank = bankAccounts.find((b) => b.id === source.bankId) ?? defaultBank;
   const sourceLabel =
@@ -788,28 +859,28 @@ export const MobileRechargePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--sp-surface)] flex flex-col">
-      {/* Top Bar matching Image 3: ⌄ chevron + Operator Logo + Operator Prepaid + ⋮ */}
-      <header className="px-3 pt-3 pb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+    <div className="min-h-dvh bg-[#FFFFFF] dark:bg-[var(--sp-bg)] flex flex-col relative overflow-hidden">
+      {/* Top Bar matching uploaded GPay screenshot: < [Operator Logo] [Operator] Prepaid  ⋮ */}
+      <header className="bg-[#F4F6FA] dark:bg-[var(--sp-surface)] px-2 pt-3 pb-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1 min-w-0">
           <button
             type="button"
-            onClick={() => navigate(-1)}
-            aria-label="Close"
-            className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-black/5 shrink-0"
+            onClick={() => (hasExplicitParamOp ? navigate(-1) : setStep('number'))}
+            aria-label="Go back"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5 shrink-0"
           >
-            <ChevronDown className="h-5 w-5" />
+            <ChevronLeft className="h-6 w-6 stroke-[1.7]" />
           </button>
 
           <button
             type="button"
             onClick={() => setOperatorModalOpen(true)}
-            className="flex items-center gap-2.5 text-left min-w-0"
+            className="flex items-center gap-2 text-left min-w-0"
           >
-            <div className="scale-75 -mx-1.5 shrink-0">
+            <div className="scale-[0.68] -mx-2 shrink-0">
               <TelecomBadge brand={operator} />
             </div>
-            <h1 className="text-[19px] font-bold text-[var(--sp-text)] truncate">
+            <h1 className="text-[19px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
               {operator} Prepaid
             </h1>
           </button>
@@ -819,80 +890,179 @@ export const MobileRechargePage: React.FC = () => {
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="More options"
-          className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-black/5 shrink-0"
+          className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5 shrink-0"
         >
           <MoreVertical className="h-5 w-5" />
         </button>
       </header>
 
-      {/* Rounded White Plan Sheet matching Image 3 */}
-      <div className="flex-1 rounded-t-[28px] bg-[var(--sp-bg)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)] pt-2.5 pb-6 flex flex-col">
-        <div className="w-8 h-1 rounded-full bg-[var(--sp-border)] mx-auto mb-3" />
+      {/* Contact / Number Switcher Strip matching screenshot */}
+      <button
+        type="button"
+        onClick={() => setNumberModalOpen(true)}
+        className="w-full bg-[var(--sp-bg)] border-b border-[#E0E2E0] dark:border-[var(--sp-border)] px-4 py-2.5 flex items-center justify-between gap-3 text-left shrink-0 hover:bg-[var(--sp-surface)]/60"
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <ContactAvatar
+            initials={activeContactInfo.initials}
+            color={activeContactInfo.color}
+            size="xs"
+            className="!h-6.5 !w-6.5 !text-[12px] !font-normal shrink-0"
+          />
+          <span className="text-[15.5px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
+            {activeContactInfo.name}
+          </span>
+          {simVerified && (
+            <span className="text-[11.5px] text-[var(--sp-text-muted)] truncate hidden xs:inline">
+              • {circle} ({simNetworkType})
+            </span>
+          )}
+        </span>
+        <ChevronDown className="h-4.5 w-4.5 text-[#444746] shrink-0" />
+      </button>
 
-        {/* Verified SIM Carrier + Number + Operator Switch Bar */}
-        <div className="px-4 pb-3 space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setNumberModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text)]"
-            >
-              <span>+91 {mobileNumber}</span>
-              <span className="text-[#0B57D0] dark:text-[#A8C7FA] font-semibold">Edit</span>
-            </button>
+      {/* Middle Recharge Order Chat Thread Area */}
+      <div
+        className="flex-1 relative overflow-y-auto px-4 pt-3 pb-[52dvh] space-y-4 bg-[var(--sp-bg)]"
+        onClick={() => {
+          if (sheetExpanded) setSheetExpanded(false);
+        }}
+      >
+        {/* Subtle decorative curved background arc matching screenshot */}
+        <svg
+          viewBox="0 0 300 220"
+          className="absolute left-0 top-1/3 w-52 h-40 opacity-[0.06] pointer-events-none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="20" cy="140" r="110" stroke="#1F1F1F" strokeWidth="1.5" />
+          <circle cx="20" cy="140" r="145" stroke="#1F1F1F" strokeWidth="1.2" />
+        </svg>
 
-            <div className="flex items-center gap-1.5">
+        {rechargeOrders.map((order) => (
+          <div key={order.id} className="space-y-3 relative z-10">
+            {/* Timestamp Separator */}
+            <div className="flex items-center gap-3 px-2">
+              <span className="h-px flex-1 bg-[#E0E2E0]/70 dark:bg-[var(--sp-border)]" />
+              <span className="text-[12.5px] text-[#444746] dark:text-[var(--sp-text-muted)] whitespace-nowrap">
+                {order.dateTimeLabel}
+              </span>
+              <span className="h-px flex-1 bg-[#E0E2E0]/70 dark:bg-[var(--sp-border)]" />
+            </div>
+
+            {/* Right-aligned Recharge order card */}
+            <div className="ml-auto w-[248px] rounded-[22px] bg-[#F2F5FA] dark:bg-[var(--sp-surface)] border border-[#E6EAF2] dark:border-[var(--sp-border)] p-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+              <p className="text-[15.5px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)]">
+                Recharge order
+              </p>
+              <p className="mt-1 text-[28px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] tabular-nums leading-tight">
+                ₹{order.amount}
+              </p>
+
               <button
                 type="button"
-                onClick={() => setOperatorModalOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text)]"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (order.isRealTx) {
+                    navigate(`/transactions/${order.id}`);
+                  } else {
+                    showToast(`Paid ₹${order.amount} on ${order.paidDateLabel}`, 'default');
+                  }
+                }}
+                className="mt-2.5 w-full flex items-center justify-between text-[13px] text-[#444746] dark:text-[var(--sp-text-muted)]"
               >
-                {operator} <ChevronDown className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-4 w-4 rounded-full bg-[#188038] text-white flex items-center justify-center">
+                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                  </span>
+                  <span>Paid • {order.paidDateLabel}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#444746]" />
               </button>
+
               <button
                 type="button"
-                onClick={() => setCircleModalOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--sp-surface)] border border-[var(--sp-border)] px-3 py-1.5 font-medium text-[var(--sp-text-muted)] truncate max-w-[115px]"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const match =
+                    RECHARGE_PLANS.find((p) => p.operator === operator && p.price === order.amount) ??
+                    {
+                      id: `repeat-${order.amount}`,
+                      operator,
+                      category: 'Top-up' as const,
+                      price: order.amount,
+                      data: order.amount <= 10 ? 'NA' : '1.5 GB/day',
+                      validity: order.amount <= 10 ? 'Existing' : '28 days',
+                      calls: order.amount <= 10 ? 'Standard Talktime' : 'Unlimited',
+                    };
+                  handleSelectPlan(match);
+                }}
+                className="mt-3 w-full h-9.5 rounded-full bg-[#D3E3FD] dark:bg-[#004A77] text-[#041E49] dark:text-[#C2E7FF] text-[14px] font-medium hover:brightness-97 sp-press"
               >
-                <span className="truncate">{circle}</span>
+                Repeat recharge
               </button>
             </div>
           </div>
+        ))}
+      </div>
 
-          {simVerified && (
-            <div className="flex items-center justify-between rounded-xl bg-[#E6F4EA] dark:bg-[#102A1B] px-3 py-1.5 text-[11.5px] text-[#137333] dark:text-[#81C995]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                SIM verified: {operator} Prepaid • {circle} ({simNetworkType})
-              </span>
-              <button
-                type="button"
-                onClick={() => setOperatorModalOpen(true)}
-                className="font-semibold underline shrink-0 ml-2"
-              >
-                Ported?
-              </button>
-            </div>
-          )}
+      {/* Expandable Bottom Plans Sheet matching GPay screenshot */}
+      <div
+        className={`fixed bottom-0 inset-x-0 mx-auto w-full max-w-[430px] z-30 rounded-t-[28px] bg-[var(--sp-bg)] shadow-[0_-4px_24px_rgba(0,0,0,0.10)] border-t border-[#E8EAED] dark:border-[var(--sp-border)] flex flex-col transition-[height] duration-300 ease-out ${
+          sheetExpanded ? 'h-[88dvh]' : 'h-[48dvh]'
+        }`}
+      >
+        {/* Drag Handle */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={sheetExpanded ? 'Collapse plans sheet' : 'Expand plans sheet'}
+          onClick={() => setSheetExpanded((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSheetExpanded((v) => !v);
+            }
+          }}
+          onPointerDown={(e) => {
+            dragStartYRef.current = e.clientY;
+          }}
+          onPointerUp={(e) => {
+            if (dragStartYRef.current !== null) {
+              const delta = e.clientY - dragStartYRef.current;
+              if (delta < -24) setSheetExpanded(true);
+              else if (delta > 24) setSheetExpanded(false);
+            }
+            dragStartYRef.current = null;
+          }}
+          className="pt-2.5 pb-2.5 flex justify-center cursor-grab active:cursor-grabbing touch-none shrink-0"
+        >
+          <span className="w-8 h-1 rounded-full bg-[#C4C7C5] dark:bg-[#5F6368]" />
         </div>
 
-        {/* Pill Search Input matching Image 3 */}
-        <div className="px-4 pb-2">
+        {/* Pill Search Input matching screenshot */}
+        <div className="px-4 pb-2 shrink-0">
           <div className="relative">
-            <Search className="h-4.5 w-4.5 text-[var(--sp-text-muted)] absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="h-4.5 w-4.5 text-[#444746] dark:text-[var(--sp-text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={planQuery}
+              onFocus={() => setSheetExpanded(true)}
               onChange={(e) => setPlanQuery(e.target.value)}
-              placeholder="Search for a plan or enter amount"
-              className="w-full h-11 rounded-full bg-[var(--sp-bg)] border border-[#747775]/55 pl-11 pr-4 text-[14px] text-[var(--sp-text)] placeholder:text-[#747775] focus:border-[#0B57D0] focus:outline-none"
+              placeholder="Search for a plan or enter a..."
+              aria-label="Search for a plan or enter amount"
+              className="w-full h-[46px] rounded-full bg-[var(--sp-bg)] border border-[#747775]/65 dark:border-[var(--sp-border)] pl-11 pr-4 text-[15px] text-[#1F1F1F] dark:text-[var(--sp-text)] placeholder:text-[#5F6368] focus:border-[#0B57D0] focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Underline Category Tabs matching Image 3 */}
+        {/* Underline Category Tabs matching screenshot */}
         {!planQuery && (
-          <div className="border-b border-[var(--sp-border)] px-2">
+          <div
+            role="tablist"
+            aria-label="Plan categories"
+            className="border-b border-[#E0E2E0] dark:border-[var(--sp-border)] px-2 shrink-0"
+          >
             <div className="sp-hscroll gap-1">
               {PLAN_TABS.map((tab) => {
                 const isActive = activeTab === tab;
@@ -900,11 +1070,14 @@ export const MobileRechargePage: React.FC = () => {
                   <button
                     key={tab}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveTab(tab)}
-                    className={`shrink-0 px-3.5 py-3 text-[14px] font-medium relative whitespace-nowrap transition-colors ${isActive
-                      ? 'text-[#0B57D0] dark:text-[#A8C7FA]'
-                      : 'text-[var(--sp-text-muted)] hover:text-[var(--sp-text)]'
-                      }`}
+                    className={`shrink-0 px-3.5 py-2.5 text-[14.5px] font-medium relative whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'text-[#0B57D0] dark:text-[#A8C7FA]'
+                        : 'text-[#444746] dark:text-[var(--sp-text-muted)] hover:text-[var(--sp-text)]'
+                    }`}
                   >
                     {tab}
                     {isActive && (
@@ -917,8 +1090,15 @@ export const MobileRechargePage: React.FC = () => {
           </div>
         )}
 
-        {/* Plan Cards List matching Image 3 */}
-        <div className="px-4 pt-4 space-y-3.5">
+        {/* Scrollable Plan Cards List */}
+        <div
+          onScroll={(e) => {
+            if (e.currentTarget.scrollTop > 18 && !sheetExpanded) {
+              setSheetExpanded(true);
+            }
+          }}
+          className="flex-1 overflow-y-auto px-4 pt-3.5 pb-6 space-y-3.5"
+        >
           {filteredPlans.length === 0 ? (
             <div className="rounded-2xl border border-[var(--sp-border)] p-8 text-center">
               <Smartphone className="h-8 w-8 text-[var(--sp-text-subtle)] mx-auto" />
@@ -933,29 +1113,35 @@ export const MobileRechargePage: React.FC = () => {
                 className="rounded-2xl border border-[#E8EAED] dark:border-[var(--sp-border)] bg-[var(--sp-bg)] dark:bg-[var(--sp-surface)] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden"
               >
                 {/* Top Card Body */}
-                <div className="p-4 flex items-start gap-3">
+                <div className="p-4 flex items-start gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleSelectPlan(plan)}
-                    className="flex-1 flex items-start gap-3 text-left min-w-0"
+                    className="flex-1 flex items-start gap-2.5 text-left min-w-0"
                   >
-                    <span className="text-[26px] font-normal tracking-tight text-[var(--sp-text)] tabular-nums w-[76px] shrink-0 leading-none pt-0.5">
+                    <span className="text-[22px] font-normal tracking-tight text-[#1F1F1F] dark:text-[var(--sp-text)] tabular-nums w-[68px] shrink-0 leading-none pt-0.5">
                       ₹{plan.price}
                     </span>
 
-                    <div className="grid grid-cols-[58px_1fr] gap-y-2 gap-x-2 text-[13px] flex-1 min-w-0">
-                      <span className="text-[var(--sp-text-muted)]">Data</span>
-                      <span className="font-medium text-[var(--sp-text)] leading-snug">
+                    <div className="grid grid-cols-[62px_1fr] gap-y-1.5 gap-x-2 text-[13.5px] flex-1 min-w-0">
+                      <span className="text-[#444746] dark:text-[var(--sp-text-muted)] whitespace-nowrap">
+                        Data
+                      </span>
+                      <span className="font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
                         {plan.data}
                       </span>
 
-                      <span className="text-[var(--sp-text-muted)]">Validity</span>
-                      <span className="font-medium text-[var(--sp-text)] leading-snug">
+                      <span className="text-[#444746] dark:text-[var(--sp-text-muted)] whitespace-nowrap">
+                        Validity
+                      </span>
+                      <span className="font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
                         {plan.validity}
                       </span>
 
-                      <span className="text-[var(--sp-text-muted)]">Calls</span>
-                      <span className="font-medium text-[var(--sp-text)] truncate">
+                      <span className="text-[#444746] dark:text-[var(--sp-text-muted)] whitespace-nowrap">
+                        Calls
+                      </span>
+                      <span className="font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] truncate">
                         {plan.calls}
                       </span>
                     </div>
@@ -971,7 +1157,7 @@ export const MobileRechargePage: React.FC = () => {
                   </button>
                 </div>
 
-                {/* Bottom Perks Footer Strip matching Image 3 */}
+                {/* Bottom Perks Footer Strip */}
                 {(plan.perks?.length || plan.perkSummary) && (
                   <button
                     type="button"
@@ -997,11 +1183,11 @@ export const MobileRechargePage: React.FC = () => {
                           )}
                         </div>
                       )}
-                      <span className="text-[12px] text-[var(--sp-text-muted)] truncate">
+                      <span className="text-[12.5px] text-[#444746] dark:text-[var(--sp-text-muted)] truncate">
                         {plan.perkSummary || plan.perks?.join(', ')}
                       </span>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)] shrink-0" />
+                    <ChevronRight className="h-4 w-4 text-[#444746] dark:text-[var(--sp-text-muted)] shrink-0" />
                   </button>
                 )}
               </div>
@@ -1111,7 +1297,7 @@ export const MobileRechargePage: React.FC = () => {
               type="button"
               onClick={() => {
                 setOperator(op);
-                setActiveTab('Popular');
+                setActiveTab('Unlimited 4G+5G');
                 setOperatorModalOpen(false);
               }}
               className="w-full flex items-center justify-between p-3 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"

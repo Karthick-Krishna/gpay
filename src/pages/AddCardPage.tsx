@@ -214,7 +214,7 @@ export const AddCardPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => navigate('/banks')}
+          onClick={() => navigate('/banks', { replace: true })}
           className="w-full h-11 rounded-full bg-[#0B57D0] text-white text-[14px] font-medium"
         >
           Done

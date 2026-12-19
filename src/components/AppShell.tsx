@@ -14,12 +14,25 @@ export const SubPageHeader: React.FC<{
 }> = ({ title, subtitle, rightSlot, backTo }) => {
   const navigate = useNavigate();
 
+  const handleBack = () => {
+    if (backTo) {
+      navigate(backTo, { replace: true });
+      return;
+    }
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/', { replace: true });
+    }
+  };
+
   return (
     <header className="sticky top-0 z-30 bg-[var(--sp-bg)] px-2 py-2.5 flex items-center justify-between gap-2">
       <div className="flex items-center gap-1.5 min-w-0">
         <button
           type="button"
-          onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
+          onClick={handleBack}
           aria-label="Go back"
           className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)] transition-colors shrink-0"
         >

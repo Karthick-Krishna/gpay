@@ -447,6 +447,7 @@ export const RECHARGE_PLANS: RechargePlan[] = [
   { id: 'airtel-50', operator: 'Airtel', category: 'Top-up', price: 50, data: 'NA', validity: 'NA', calls: '₹39.37 Talktime', perkSummary: 'Standard Talktime' },
 
   // VI (VODAFONE IDEA) PLANS
+  { id: 'vi-435', operator: 'Vi', category: 'Unlimited 4G+5G', price: 435, data: 'Unlimited', validity: '28 days', calls: 'Unlimited', sms: '100 SMS/day', perks: ['94', 'Binge', 'Spotify Pro'], perkSummary: 'Spotify Pro' },
   { id: 'vi-349', operator: 'Vi', category: 'Popular', price: 349, data: '1.5 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['Binge', 'Rollover', 'ViMovies'], perkSummary: 'Binge All Night + Weekend Rollover' },
   { id: 'vi-365', operator: 'Vi', category: 'Popular', price: 365, data: '2 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['5G', 'Binge', 'Rollover'], perkSummary: 'Half-Day Unlimited Data' },
   { id: 'vi-299', operator: 'Vi', category: 'Popular', price: 299, data: '1 GB/day', validity: '28 days', calls: 'Unlimited Calls', sms: '100 SMS/day', perks: ['ViMovies'], perkSummary: 'Vi Movies & TV Access' },

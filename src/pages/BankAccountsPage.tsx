@@ -83,13 +83,22 @@ export const BankAccountsPage: React.FC = () => {
     bankAccounts.find((b) => b.id === upiLite.linkedBankId) ?? bankAccounts[0];
   const liteLast2 = liteBank?.maskedAccount.replace(/[^0-9]/g, '').slice(-4, -2) || '90';
 
+  const handleBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/you', { replace: true });
+    }
+  };
+
   return (
     <div className="min-h-dvh bg-[var(--sp-bg)]">
       {/* Top Bar matching uploaded Payment methods image */}
       <header className="px-2 pt-3 pb-1 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           aria-label="Go back"
           className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--sp-text)] hover:bg-[var(--sp-surface-2)]"
         >
@@ -349,8 +358,8 @@ export const BankAccountsPage: React.FC = () => {
 
 export const UpiIdsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'numbers' ? 'numbers' : 'ids';
-  const [tab, setTab] = useState<'ids' | 'numbers'>(initialTab);
+  const tab: 'ids' | 'numbers' = searchParams.get('tab') === 'numbers' ? 'numbers' : 'ids';
+  const paramBankId = searchParams.get('bankId');
 
   const {
     upiIds,
@@ -363,7 +372,12 @@ export const UpiIdsPage: React.FC = () => {
   } = useApp();
 
   const [newHandle, setNewHandle] = useState('@okaxis');
-  const [selectedBankId, setSelectedBankId] = useState(bankAccounts[0]?.id);
+  const [selectedBankId, setSelectedBankId] = useState(
+    () =>
+      (paramBankId && bankAccounts.some((b) => b.id === paramBankId)
+        ? paramBankId
+        : bankAccounts[0]?.id) ?? ''
+  );
 
   return (
     <div>
@@ -374,8 +388,10 @@ export const UpiIdsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setTab('ids');
-              setSearchParams({});
+              setSearchParams(
+                paramBankId ? { bankId: paramBankId } : {},
+                { replace: true }
+              );
             }}
             className={`rounded-xl py-2 text-xs font-semibold ${
               tab === 'ids'
@@ -388,8 +404,10 @@ export const UpiIdsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setTab('numbers');
-              setSearchParams({ tab: 'numbers' });
+              setSearchParams(
+                paramBankId ? { tab: 'numbers', bankId: paramBankId } : { tab: 'numbers' },
+                { replace: true }
+              );
             }}
             className={`rounded-xl py-2 text-xs font-semibold ${
               tab === 'numbers'

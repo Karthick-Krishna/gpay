@@ -42,7 +42,7 @@ export const AddBankAccountPage: React.FC = () => {
       branch: 'Race Course Road, Coimbatore',
       last4: discoveredLast4,
     });
-    navigate('/banks');
+    navigate('/banks', { replace: true });
   };
 
   if (step === 'finding' && selectedCatalogBank) {

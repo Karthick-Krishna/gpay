@@ -65,7 +65,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({ transaction })
         )}
 
         <div className="min-w-0">
-          <p className="text-[16px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
+          <p className="text-[16px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
             {transaction.counterpartyName}
           </p>
           <div className="flex items-center gap-2 mt-0.5">
@@ -88,7 +88,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({ transaction })
 
       <div className="text-right shrink-0 pt-0.5">
         <p
-          className={`text-[15.5px] font-normal tabular-nums ${
+          className={`text-[15.5px] font-medium tabular-nums ${
             transaction.status === 'failed'
               ? 'text-[var(--sp-text-subtle)] line-through'
               : isReceived

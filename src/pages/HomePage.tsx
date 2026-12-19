@@ -14,29 +14,35 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { BottomSheet } from '../components/BottomSheet';
 import { ContactAvatar } from '../components/ContactAvatar';
 import { TransactionItem } from '../components/TransactionItem';
 import {
+  GiftCardLogosCluster,
   HomePromoIllustration,
   IconBankTemple,
   IconFastagCar,
+  IconGiftCardOutline,
   IconMobileBolt,
   IconPayAnyone,
   IconRocketLite,
   IconScanQr,
+  IconSubscriptionsOutline,
   IconTrophyCup,
   IconUpiChevron,
+  SubscriptionLogosCluster,
   TelecomBadge,
 } from '../components/GpayArtwork';
 import { formatINR } from '../utils/format';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, contacts, merchants, transactions, upiLite, scratchCards } = useApp();
+  const { profile, contacts, merchants, transactions, upiLite, scratchCards, showToast } = useApp();
 
   const [query, setQuery] = useState('');
   const [showAllPeople, setShowAllPeople] = useState(false);
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<'subscriptions' | 'gift-cards' | null>(null);
 
   const unrevealedCards = scratchCards.filter((c) => !c.scratched && !c.expired).length;
 
@@ -157,7 +163,7 @@ export const HomePage: React.FC = () => {
               searchResults.transactions.length === 0 ? (
               <div className="p-4 text-center space-y-2">
                 {/^[6-9]\d{9}$/.test(query.replace(/\D/g, '').slice(-10)) &&
-                query.replace(/[\s+\-()]/g, '').length <= 13 ? (
+                  query.replace(/[\s+\-()]/g, '').length <= 13 ? (
                   <>
                     <p className="text-sm text-[var(--sp-text)] font-medium">
                       +91 {query.replace(/\D/g, '').slice(-10)}
@@ -508,6 +514,55 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
+        {/* Gift cards & more Section */}
+        <section aria-labelledby="gift-cards-heading" className="pt-2">
+          <h2
+            id="gift-cards-heading"
+            className="text-[22px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] mb-3.5"
+          >
+            Gift cards &amp; more
+          </h2>
+          <div className="sp-hscroll gap-3 -mx-4 px-4 pb-1">
+            <button
+              type="button"
+              onClick={() => setActiveSheet('subscriptions')}
+              className="w-[228px] shrink-0 snap-start rounded-[20px] bg-[#F4F6FA] dark:bg-[var(--sp-surface)] p-4 text-left flex flex-col justify-between min-h-[164px] hover:bg-[#ECEFF5] dark:hover:bg-[var(--sp-surface-2)] sp-press"
+            >
+              <div>
+                <IconSubscriptionsOutline className="h-6 w-6 text-[#0B57D0] dark:text-[#A8C7FA]" />
+                <h3 className="mt-2.5 text-[18px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
+                  Subscriptions
+                </h3>
+                <p className="mt-1 text-[14px] text-[#444746] dark:text-[var(--sp-text-muted)] leading-[1.35]">
+                  Buy plans from leading OTT platforms
+                </p>
+              </div>
+              <div className="mt-3.5">
+                <SubscriptionLogosCluster />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveSheet('gift-cards')}
+              className="w-[228px] shrink-0 snap-start rounded-[20px] bg-[#F4F6FA] dark:bg-[var(--sp-surface)] p-4 text-left flex flex-col justify-between min-h-[164px] hover:bg-[#ECEFF5] dark:hover:bg-[var(--sp-surface-2)] sp-press"
+            >
+              <div>
+                <IconGiftCardOutline className="h-6 w-6 text-[#0B57D0] dark:text-[#A8C7FA]" />
+                <h3 className="mt-2.5 text-[18px] font-medium text-[#1F1F1F] dark:text-[var(--sp-text)] leading-snug">
+                  Gift cards
+                </h3>
+                <p className="mt-1 text-[14px] text-[#444746] dark:text-[var(--sp-text-muted)] leading-[1.35]">
+                  Buy gift cards from the biggest brands
+                </p>
+              </div>
+              <div className="mt-3.5">
+                <GiftCardLogosCluster />
+              </div>
+            </button>
+          </div>
+        </section>
+
         {/* Manage Your Money */}
         <section aria-labelledby="manage-money-heading" className="pt-1">
           <h2 id="manage-money-heading" className="text-[21px] font-bold text-[var(--sp-text)] mb-2">
@@ -550,6 +605,87 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {/* Subscriptions Sheet */}
+      <BottomSheet
+        open={activeSheet === 'subscriptions'}
+        onClose={() => setActiveSheet(null)}
+        title="OTT Subscriptions"
+        subtitle="Buy plans from leading streaming platforms"
+      >
+        <div className="space-y-2.5">
+          {[
+            { name: 'JioHotstar Super', price: '₹299 / 3 mo', color: '#1B3A9C' },
+            { name: 'Amazon Prime Video', price: '₹299 / mo', color: '#1A98FF' },
+            { name: 'SonyLIV Premium', price: '₹399 / mo', color: '#1F1A14' },
+            { name: 'ZEE5 HD', price: '₹199 / mo', color: '#6A1B9A' },
+          ].map((plan) => (
+            <button
+              key={plan.name}
+              type="button"
+              onClick={() => {
+                setActiveSheet(null);
+                showToast(`Opened ${plan.name} (${plan.price})`, 'success');
+              }}
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  style={{ backgroundColor: plan.color }}
+                  className="h-9 w-9 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0"
+                >
+                  {plan.name.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="text-sm font-medium text-[var(--sp-text)]">{plan.name}</span>
+              </div>
+              <span className="text-xs font-semibold text-[#0B57D0] dark:text-[#A8C7FA]">
+                {plan.price}
+              </span>
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
+
+      {/* Gift Cards Sheet */}
+      <BottomSheet
+        open={activeSheet === 'gift-cards'}
+        onClose={() => setActiveSheet(null)}
+        title="Gift cards"
+        subtitle="Instant digital vouchers with cashback offers"
+      >
+        <div className="space-y-2.5">
+          {[
+            { name: 'Flipkart Gift Card', offer: 'Flat 2% off', bg: '#FFE11B', fg: '#2874F0', letter: 'F' },
+            { name: 'Amazon Pay Gift Card', offer: 'Instant delivery', bg: '#1F2937', fg: '#FFFFFF', letter: 'A' },
+            { name: 'Myntra E-Gift Card', offer: 'Up to 5% off', bg: '#FF3F6C', fg: '#FFFFFF', letter: 'M' },
+            { name: 'Google Play Recharge Code', offer: 'Zero fees', bg: '#0F9D58', fg: '#FFFFFF', letter: 'G' },
+          ].map((card) => (
+            <button
+              key={card.name}
+              type="button"
+              onClick={() => {
+                setActiveSheet(null);
+                showToast(`Selected ${card.name}`, 'success');
+              }}
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-[var(--sp-border)] hover:bg-[var(--sp-surface)] text-left"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  style={{ backgroundColor: card.bg, color: card.fg }}
+                  className="h-9 w-9 rounded-full text-sm font-extrabold flex items-center justify-center shrink-0"
+                >
+                  {card.letter}
+                </span>
+                <div>
+                  <p className="text-sm font-medium text-[var(--sp-text)]">{card.name}</p>
+                  <p className="text-xs text-[var(--sp-text-muted)]">{card.offer}</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-[var(--sp-text-muted)]" />
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
     </div>
   );
 };

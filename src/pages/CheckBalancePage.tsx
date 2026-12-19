@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { MonthlyTransactionList } from '../components/MonthlyTransactionList';
+import { TransactionItem } from '../components/TransactionItem';
 import { BottomSheet } from '../components/BottomSheet';
 import { BankLogo } from '../components/BankLogo';
 import { UpiOfficialLogo } from '../components/UpiOfficialLogo';
@@ -63,10 +63,101 @@ const BankCardLogoChip: React.FC<{ bankName?: string; shortName: string; accentC
   />
 );
 
+const FlexRewardsIllustration: React.FC = () => (
+  <svg
+    viewBox="0 0 185 152"
+    className="w-[154px] h-[126px] shrink-0 block select-none"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <radialGradient id="flexSkyGlow" cx="62%" cy="48%" r="55%">
+        <stop offset="0%" stopColor="#9ED2FF" stopOpacity="0.85" />
+        <stop offset="65%" stopColor="#CBE7FF" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#F7F9FC" stopOpacity="0" />
+      </radialGradient>
+      <clipPath id="flexCardClip">
+        <rect x="82" y="20" width="90" height="128" rx="14" />
+      </clipPath>
+    </defs>
+
+    {/* Soft blue glow behind card & character */}
+    <circle cx="115" cy="78" r="74" fill="url(#flexSkyGlow)" />
+
+    {/* Floating Golden Coins & Sparkles */}
+    <circle cx="90" cy="18" r="6" fill="#FBC02D" />
+    <circle cx="90" cy="18" r="3.6" fill="#FDD835" />
+    <circle cx="67" cy="44" r="9.5" fill="#FBC02D" />
+    <circle cx="67" cy="44" r="6" fill="#FDD835" />
+    <circle cx="158" cy="17" r="9" fill="#FBC02D" />
+    <circle cx="158" cy="17" r="5.6" fill="#FDD835" />
+    <path d="M54 22l1.6 4.4L60 28l-4.4 1.6L54 34l-1.6-4.4L48 28l4.4-1.6Z" fill="#FFF9C4" />
+    <path d="M126 11l1.2 3.2L130.5 15.5l-3.3 1.2L126 20l-1.2-3.3-3.3-1.2 3.3-1.3Z" fill="#FFFFFF" />
+    <path d="M168 38l1.2 3.2 3.3 1.2-3.3 1.2L168 47l-1.2-3.4-3.3-1.2 3.3-1.2Z" fill="#FFF9C4" />
+
+    {/* Flex by Google Pay Card */}
+    <rect x="82" y="20" width="90" height="128" rx="14" fill="#FFFFFF" stroke="#E6ECF5" strokeWidth="1" />
+    <g clipPath="url(#flexCardClip)">
+      {/* Card Header: Flex by Google Pay */}
+      <text x="97" y="45" fill="#1F1F1F" fontSize="19" fontWeight="400" fontFamily="Google Sans, Roboto, sans-serif">
+        Flex
+      </text>
+      <text x="97" y="57" fill="#5F6368" fontSize="6.5" fontFamily="Google Sans, Roboto, sans-serif">
+        by
+      </text>
+      {/* Mini GPay ribbon */}
+      <rect x="107" y="52.5" width="3" height="5.5" rx="1" transform="rotate(28 108.5 55)" fill="#4285F4" />
+      <rect x="109.5" y="52" width="3" height="5.5" rx="1" transform="rotate(28 111 54.5)" fill="#34A853" />
+      <rect x="109" y="54.2" width="3" height="5.5" rx="1" transform="rotate(28 110.5 57)" fill="#FBBC04" />
+      <rect x="111.5" y="53.5" width="3" height="5.5" rx="1" transform="rotate(28 113 56)" fill="#EA4335" />
+      <text x="117" y="57" fill="#5F6368" fontSize="7" fontWeight="500" fontFamily="Google Sans, Roboto, sans-serif">
+        Google Pay
+      </text>
+
+      {/* Soft pastel shopping bag + houses + hills inside card */}
+      <rect x="88" y="80" width="22" height="25" rx="3" fill="#F8D8EB" opacity="0.65" />
+      <path d="M94 80c0-4 10-4 10 0" stroke="#E9A8CE" strokeWidth="1.6" fill="none" />
+      <path d="M122 103v-14l9-6 9 6v14h-18Z" fill="#FFF8E1" stroke="#EAE4D3" strokeWidth="0.8" />
+      <path d="M121 89l10-6.5 10 6.5h-20Z" fill="#F6D58E" />
+      <rect x="139" y="96" width="12" height="10" fill="#E8EAF6" />
+      <path d="M82 118c18-9 38-6 58 2 12 4 22 2 32-3v31H82v-30Z" fill="#CFE8BA" />
+      <path d="M82 132c24-11 54-7 90 4v12H82v-16Z" fill="#B5DB9B" />
+
+      {/* Small shop & flower */}
+      <rect x="148" y="114" width="14" height="12" rx="1.5" fill="#FFFFFF" />
+      <path d="M147 114l2-4h12l2 4h-16Z" fill="#D81B60" />
+      <rect x="152.5" y="119" width="5" height="7" fill="#F48FB1" />
+      <path d="M125 135c-4-4-7-1-4 4 3 3 7 3 10 0 3-5 0-8-4-4Z" fill="#FFFFFF" opacity="0.9" />
+    </g>
+
+    {/* Woman in blue t-shirt on left */}
+    {/* Raised right arm */}
+    <path d="M40 107L23 88c-2-2.2-1.5-5.5 1-6.8 2.2-1.1 4.8-.3 6.1 1.7l15 20" fill="#A66D49" />
+    {/* Raised hand fingers */}
+    <circle cx="24.5" cy="83.5" r="3" fill="#A66D49" />
+    {/* Left arm holding phone */}
+    <path d="M64 114l14 4 7-13 5 3-7 17c-1 2.2-3.4 3.2-5.7 2.6l-15-4.5" fill="#A66D49" />
+    {/* Dark phone in hand */}
+    <rect x="83" y="95" width="9" height="15" rx="1.8" transform="rotate(14 83 95)" fill="#2B303A" />
+    {/* Hair back */}
+    <path d="M44 74c-4.5 2-7 8-5.5 15.5 2 3 7 4 12 3 5-1 8.5-3 9.5-7 1-7-2-13.5-8-14.5-3-.5-6 .8-8 3Z" fill="#231F20" />
+    {/* Head & face */}
+    <circle cx="51" cy="82" r="7.5" fill="#A66D49" />
+    <path d="M44 80c1-5 6.5-7.5 11.5-5 2 1 3 3 3 5-3.5-1.5-7-1.5-10.5 0-1.5.7-3 .5-4 0Z" fill="#231F20" />
+    <path d="M48.5 85c1.5 1.4 3.5 1.4 5 0" stroke="#4E2A1E" strokeWidth="1" strokeLinecap="round" />
+    {/* Blue T-shirt & torso */}
+    <path
+      d="M40 99c2-4 6.5-6 11.5-6s9.5 2 12 6l7 13-9 5-1 31H41l-1-31-9-5 9-13Z"
+      fill="#1565C0"
+    />
+    <path d="M47 93c2.5 3.5 6.5 3.5 9 0" fill="#A66D49" />
+  </svg>
+);
+
 export const CheckBalancePage: React.FC = () => {
   const navigate = useNavigate();
   const { bankId } = useParams<{ bankId?: string }>();
-  const { bankAccounts, transactions } = useApp();
+  const { bankAccounts, transactions, showToast } = useApp();
 
   const bank =
     bankAccounts.find((b) => b.id === bankId) ??
@@ -77,6 +168,7 @@ export const CheckBalancePage: React.FC = () => {
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [flexOfferOpen, setFlexOfferOpen] = useState(false);
   const balanceBoxRef = useRef<HTMLDivElement>(null);
   const balanceTextRef = useRef<HTMLParagraphElement>(null);
   const [balanceFontSize, setBalanceFontSize] = useState<number>(40);
@@ -163,6 +255,9 @@ export const CheckBalancePage: React.FC = () => {
   if (step === 'result') {
     const accountSpecific = transactions.filter((t) => t.bankAccountId === bank.id);
     const bankTransactions = accountSpecific.length > 0 ? accountSpecific : transactions;
+    const recentBankTransactions = [...bankTransactions]
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 3);
     const formattedAmount = formatINR(bank.demoBalance, true).replace(/^₹/, '');
 
     return (
@@ -248,8 +343,33 @@ export const CheckBalancePage: React.FC = () => {
                 </button>
               </div>
 
-              <MonthlyTransactionList transactions={bankTransactions} />
+              <div className="-mx-4 divide-y-0">
+                {recentBankTransactions.map((tx) => (
+                  <TransactionItem key={tx.id} transaction={tx} />
+                ))}
+              </div>
             </section>
+
+            {/* Google Pay Flex Promo Card matching uploaded screenshot */}
+            <div className="rounded-[20px] bg-[#F7F9FC] dark:bg-[var(--sp-surface)] overflow-hidden flex items-stretch justify-between">
+              <div className="p-4 pr-2 flex flex-col justify-between min-h-[136px] flex-1">
+                <p className="text-[15px] font-normal text-[#1F1F1F] dark:text-[var(--sp-text)] leading-[1.35]">
+                  You&apos;re eligible for ₹2,500
+                  <br />
+                  in Flex rewards
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFlexOfferOpen(true)}
+                  className="mt-5 text-left text-[14.5px] font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:underline self-start"
+                >
+                  Check offer
+                </button>
+              </div>
+              <div className="self-end shrink-0">
+                <FlexRewardsIllustration />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -274,6 +394,30 @@ export const CheckBalancePage: React.FC = () => {
             <UpiOfficialLogo className="w-[54px] h-auto" />
           </div>
         </footer>
+
+        <BottomSheet
+          open={flexOfferOpen}
+          onClose={() => setFlexOfferOpen(false)}
+          title="Flex by Google Pay"
+          subtitle="Earn up to ₹2,500 in Flex rewards"
+        >
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-[#F0F4F9] dark:bg-[var(--sp-surface)] p-4 text-sm text-[var(--sp-text-muted)] leading-relaxed">
+              Get instant RuPay credit-on-UPI powered by Flex by Google Pay. Scan any merchant QR code and earn up to ₹2,500 in welcome &amp; milestone rewards.
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFlexOfferOpen(false);
+                showToast('Checked Flex rewards eligibility', 'success');
+                navigate('/money');
+              }}
+              className="w-full h-11 rounded-full bg-[#0B57D0] text-white text-sm font-medium sp-press"
+            >
+              Explore Flex offer
+            </button>
+          </div>
+        </BottomSheet>
 
         <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Options">
           <div className="space-y-1">

@@ -56,7 +56,7 @@ export const MonthlyTransactionList: React.FC<MonthlyTransactionListProps> = ({
       {groups.map((group) => (
         <section key={group.key} aria-label={`${group.month} ${group.year}`}>
           <div
-            className={`sticky ${stickyHeaderTopClass} z-10 -mx-4 px-5 py-3.5 bg-[#F2F4F8] dark:bg-[var(--sp-surface)] flex items-center justify-between`}
+            className={`sticky ${stickyHeaderTopClass} z-10 -mx-4 px-5 py-3.5 bg-[#F8F9FC] dark:bg-[var(--sp-surface)] flex items-center justify-between`}
           >
             <div>
               <p className="text-[13px] font-normal text-[#444746] dark:text-[var(--sp-text-muted)] leading-none">

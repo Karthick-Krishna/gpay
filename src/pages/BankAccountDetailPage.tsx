@@ -110,6 +110,15 @@ export const BankAccountDetailPage: React.FC = () => {
     showToast(`UPI PIN updated for ${bank.bankName}`, 'success');
   };
 
+  const handleClose = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/banks', { replace: true });
+    }
+  };
+
   return (
     <div className="min-h-dvh bg-[var(--sp-bg)] pb-6">
       {/* Top Bar matching uploaded image: X  Payment method ...  ⋮ */}
@@ -117,7 +126,7 @@ export const BankAccountDetailPage: React.FC = () => {
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => navigate('/banks')}
+            onClick={handleClose}
             aria-label="Close"
             className="h-10 w-10 rounded-full flex items-center justify-center text-[#1F1F1F] dark:text-[var(--sp-text)] hover:bg-black/5 shrink-0"
           >
@@ -181,7 +190,7 @@ export const BankAccountDetailPage: React.FC = () => {
       <nav aria-label="Account management actions" className="px-2 pt-2 space-y-0.5">
         <button
           type="button"
-          onClick={() => navigate('/upi-ids')}
+          onClick={() => navigate(`/upi-ids?bankId=${bank.id}`)}
           className="w-full px-3.5 py-3.5 flex items-center gap-4 text-left rounded-2xl hover:bg-[var(--sp-surface)] sp-press"
         >
           <Landmark className="h-5.5 w-5.5 text-[#0B57D0] dark:text-[#A8C7FA] shrink-0 stroke-[1.8]" />
@@ -192,7 +201,7 @@ export const BankAccountDetailPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => navigate('/upi-ids?tab=numbers')}
+          onClick={() => navigate(`/upi-ids?tab=numbers&bankId=${bank.id}`)}
           className="w-full px-3.5 py-3.5 flex items-center gap-4 text-left rounded-2xl hover:bg-[var(--sp-surface)] sp-press"
         >
           <span className="shrink-0">
@@ -514,7 +523,7 @@ export const BankAccountDetailPage: React.FC = () => {
             onClick={() => {
               const ok = removeDemoBankAccount(bank.id);
               setMenuOpen(false);
-              if (ok) navigate('/banks');
+              if (ok) navigate('/banks', { replace: true });
             }}
             className="w-full text-left px-3 py-3 rounded-xl hover:bg-[var(--sp-surface)] text-sm font-medium text-[var(--sp-danger)] flex items-center gap-2"
           >

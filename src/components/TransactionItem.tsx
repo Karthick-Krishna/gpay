@@ -30,13 +30,27 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({ transaction })
     >
       <div className="flex items-start gap-3.5 min-w-0">
         {isMalarVi ? (
-          <div className="h-10.5 w-10.5 rounded-full bg-white border border-[#E0E2E0] flex flex-col items-center justify-center shrink-0">
-            <span className="h-4.5 w-4.5 rounded-[4px] bg-[#E60000] text-white text-[9.5px] font-extrabold flex items-center justify-center leading-none">
-              V!
-            </span>
-            <span className="text-[4.5px] font-semibold text-[#444746] tracking-tight mt-0.5">
-              Vodafone Idea
-            </span>
+          <div className="h-10.5 w-10.5 rounded-full bg-white border border-[#E0E2E0] flex items-center justify-center shrink-0 overflow-hidden">
+            <svg viewBox="0 0 44 44" className="w-full h-full" aria-label="Vodafone Idea">
+              <rect x="12" y="8" width="20" height="19" rx="3.5" fill="#E60000" />
+              <path
+                d="M16.2 12.8L19.4 22.2h2.2l3.2-9.4h-2.5l-1.8 6.1-1.8-6.1h-2.5Z"
+                fill="#FFFFFF"
+              />
+              <rect x="25.9" y="16.2" width="2.2" height="6" rx="0.6" fill="#FFFFFF" />
+              <circle cx="27" cy="13.5" r="1.4" fill="#FFD500" />
+              <text
+                x="22"
+                y="34.5"
+                textAnchor="middle"
+                fill="#444746"
+                fontSize="5.2"
+                fontWeight="600"
+                fontFamily="Google Sans, Roboto, sans-serif"
+              >
+                Vodafone Idea
+              </text>
+            </svg>
           </div>
         ) : isBsnl ? (
           <div className="scale-[0.82] -m-1 shrink-0">

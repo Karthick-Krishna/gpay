@@ -95,9 +95,15 @@ export const TelecomBadge: React.FC<{ brand: 'Jio' | 'BSNL' | 'Vi' | 'Airtel' }>
   }
   if (brand === 'Vi') {
     return (
-      <div className="h-13 w-13 rounded-full bg-[#E60000] text-white flex items-center justify-center font-extrabold text-xl tracking-tight relative shrink-0 shadow-xs">
-        Vi
-        <span className="absolute top-3 right-3.5 h-2 w-2 rounded-full bg-[#FFD500]" />
+      <div className="h-13 w-13 rounded-full bg-[#E60000] flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+        <svg viewBox="0 0 48 48" className="w-full h-full" aria-label="Vi">
+          <path
+            d="M12.5 14.5L19.2 33.5h4.2l6.7-19h-4.7l-4.1 12.6-4.1-12.6h-4.7Z"
+            fill="#FFFFFF"
+          />
+          <rect x="31.3" y="21" width="4.2" height="12.5" rx="0.9" fill="#FFFFFF" />
+          <circle cx="33.4" cy="15.8" r="2.7" fill="#FFD500" />
+        </svg>
       </div>
     );
   }

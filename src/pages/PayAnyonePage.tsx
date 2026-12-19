@@ -51,13 +51,27 @@ const InlineUpiWordmark: React.FC = () => (
 const RecentContactAvatar: React.FC<{ contact: Contact }> = ({ contact }) => {
   if (contact.subtitle?.toLowerCase().includes('vi')) {
     return (
-      <div className="h-11 w-11 rounded-full bg-white border border-[#E0E2E0] flex flex-col items-center justify-center shrink-0 overflow-hidden">
-        <span className="h-5 w-5 rounded-[4px] bg-[#E60000] text-white text-[10px] font-extrabold flex items-center justify-center leading-none">
-          V!
-        </span>
-        <span className="text-[5px] font-semibold text-[#444746] tracking-tight mt-0.5">
-          SSCELLCOM
-        </span>
+      <div className="h-11 w-11 rounded-full bg-white border border-[#E0E2E0] flex items-center justify-center shrink-0 overflow-hidden">
+        <svg viewBox="0 0 44 44" className="w-full h-full" aria-label="Vi SSCELLCOM">
+          <rect x="12" y="8" width="20" height="19" rx="3.5" fill="#E60000" />
+          <path
+            d="M16.2 12.8L19.4 22.2h2.2l3.2-9.4h-2.5l-1.8 6.1-1.8-6.1h-2.5Z"
+            fill="#FFFFFF"
+          />
+          <rect x="25.9" y="16.2" width="2.2" height="6" rx="0.6" fill="#FFFFFF" />
+          <circle cx="27" cy="13.5" r="1.4" fill="#FFD500" />
+          <text
+            x="22"
+            y="34.5"
+            textAnchor="middle"
+            fill="#444746"
+            fontSize="5.4"
+            fontWeight="600"
+            fontFamily="Google Sans, Roboto, sans-serif"
+          >
+            SSCELLCOM
+          </text>
+        </svg>
       </div>
     );
   }
